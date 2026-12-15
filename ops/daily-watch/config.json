@@ -1,0 +1,50 @@
+{
+  "product": "NeuroPredict-AI",
+  "slug": "npa-neuro-predict",
+  "trl_current": "3-4",
+  "clinical_use_allowed": false,
+  "competitors": [
+    {
+      "name": "Quibim QP-Brain",
+      "homepage": "https://quibim.ai/",
+      "news": "https://quibim.ai/newsroom/",
+      "notes": "FDA 510(k) K232231 structural MRI quantitation"
+    },
+    {
+      "name": "Cortechs NeuroQuant",
+      "homepage": "https://www.cortechs.ai/neuroquant/",
+      "news": "https://www.cortechs.ai/",
+      "notes": "FDA-cleared brain volumetrics"
+    },
+    {
+      "name": "Kiomedical",
+      "homepage": "https://kiomedical.ir/",
+      "news": "https://kiomedical.ir/",
+      "notes": "Iran knowledge-based AD MRI aid"
+    }
+  ],
+  "keywords": [
+    "Alzheimer AI FDA 510k",
+    "Parkinson AI SaMD",
+    "brain MRI volumetry AI",
+    "multimodal dementia CDSS"
+  ],
+  "tech_sources": [
+    {
+      "name": "PyTorch releases",
+      "url": "https://github.com/pytorch/pytorch/releases.atom"
+    },
+    {
+      "name": "FastAPI releases",
+      "url": "https://github.com/tiangolo/fastapi/releases.atom"
+    },
+    {
+      "name": "MONAI releases",
+      "url": "https://github.com/Project-MONAI/MONAI/releases.atom"
+    }
+  ],
+  "search_urls": [
+    "https://pubmed.ncbi.nlm.nih.gov/?term=Alzheimer+multimodal+deep+learning&sort=date",
+    "https://pubmed.ncbi.nlm.nih.gov/?term=Parkinson+MRI+machine+learning&sort=date"
+  ]
+}
