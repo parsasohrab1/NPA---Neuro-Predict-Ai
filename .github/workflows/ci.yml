@@ -62,6 +62,10 @@ jobs:
           pip install -r requirements.txt
           pip install ruff bandit pip-audit
 
+      - name: Test doctor workflow (login, patient, prediction, report)
+        working-directory: backend
+        run: pytest tests/e2e/test_complete_workflows.py::TestDoctorWorkflow::test_complete_doctor_workflow -q --no-cov
+
       - name: Lint (ruff)
         working-directory: backend
         run: ruff check app
