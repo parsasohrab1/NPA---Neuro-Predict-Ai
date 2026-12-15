@@ -66,6 +66,10 @@ jobs:
         working-directory: backend
         run: pytest tests/e2e/test_complete_workflows.py::TestDoctorWorkflow::test_complete_doctor_workflow -q --no-cov
 
+      - name: Measure patient API p95 (100,000 rows)
+        working-directory: backend
+        run: pytest tests/performance/test_patient_directory.py -q -s --no-cov
+
       - name: Lint (ruff)
         working-directory: backend
         run: ruff check app
