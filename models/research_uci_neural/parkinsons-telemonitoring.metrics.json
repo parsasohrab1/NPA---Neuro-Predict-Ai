@@ -1,0 +1,25 @@
+{
+  "dataset": "parkinsons-telemonitoring",
+  "research_only": true,
+  "architecture": "NeuroPredict feature extractor and task head",
+  "seed": 42,
+  "best_epoch": 13,
+  "validation_loss": 1.3385392427444458,
+  "archive_sha256": "2f82bb0ef96fa7d8d7edf4d97b89173e07c2cca7723440a64bc38918a83345df",
+  "license": "CC BY 4.0",
+  "split": "25% held-out subject codes; 20% of remaining codes for early stopping",
+  "subject_codes": {
+    "fit": 24,
+    "validation": 7,
+    "test": 11
+  },
+  "torch_version": "2.6.0+cpu",
+  "hidden_dims": [
+    64,
+    32
+  ],
+  "heldout_subject_macro_mae": {
+    "motor_UPDRS": 7.044703483581543,
+    "total_UPDRS": 9.108285903930664
+  }
+}

@@ -1,0 +1,476 @@
+[
+  {
+    "name": "participants.tsv",
+    "url": "https://github.com/data-others/disease/releases/download/ubc-ad_bd/participants.tsv",
+    "sha256": "7232c793c04919cb8658fcb2955ad7fba5739ecd74b146dd238a2b1183fa570f",
+    "size": 7455
+  },
+  {
+    "name": "sub-104_T1w.nii.gz",
+    "url": "https://github.com/data-others/disease/releases/download/ubc-ad_bd/sub-104_T1w.nii.gz",
+    "sha256": "8552696520bd73ecf2900fbf6050758653e5a746a386b706b0c34f2a9525c9bc",
+    "size": 3034835
+  },
+  {
+    "name": "sub-105_T1w.nii.gz",
+    "url": "https://github.com/data-others/disease/releases/download/ubc-ad_bd/sub-105_T1w.nii.gz",
+    "sha256": "d2304427825c2a8dfea75a0bd2701a02931adfe502a0d54f2d5296b3f63e4dc1",
+    "size": 3154827
+  },
+  {
+    "name": "sub-106_T1w.nii.gz",
+    "url": "https://github.com/data-others/disease/releases/download/ubc-ad_bd/sub-106_T1w.nii.gz",
+    "sha256": "0326f39a7283fd6da8058e1697195be1269ac7dff59b6da9ce53ddae16fb1464",
+    "size": 3023753
+  },
+  {
+    "name": "sub-111_T1w.nii.gz",
+    "url": "https://github.com/data-others/disease/releases/download/ubc-ad_bd/sub-111_T1w.nii.gz",
+    "sha256": "5007a607cfc3f3abe01e36ff0270abccf75677712a951ee43a7fa6090e88be37",
+    "size": 2937991
+  },
+  {
+    "name": "sub-112_T1w.nii.gz",
+    "url": "https://github.com/data-others/disease/releases/download/ubc-ad_bd/sub-112_T1w.nii.gz",
+    "sha256": "006625cfce545c28b36037ad386d360681de5afc391a22b984518665ee4fb54e",
+    "size": 3642818
+  },
+  {
+    "name": "sub-117_T1w.nii.gz",
+    "url": "https://github.com/data-others/disease/releases/download/ubc-ad_bd/sub-117_T1w.nii.gz",
+    "sha256": "f10fe5123163bab7bf1feff8a5719d6c90e36da4e597c68a61623d8771aa6ee9",
+    "size": 2712915
+  },
+  {
+    "name": "sub-118_T1w.nii.gz",
+    "url": "https://github.com/data-others/disease/releases/download/ubc-ad_bd/sub-118_T1w.nii.gz",
+    "sha256": "7865c0aadc71a5752594fe33be6c2c3d39668cbcecae6cb03cf2e9e26454dedf",
+    "size": 3070632
+  },
+  {
+    "name": "sub-122_T1w.nii.gz",
+    "url": "https://github.com/data-others/disease/releases/download/ubc-ad_bd/sub-122_T1w.nii.gz",
+    "sha256": "3cbfadf497102eb6a1aae99fe5b7ef34df9b999b8b2172a017566f31f659f2d6",
+    "size": 2817303
+  },
+  {
+    "name": "sub-124_T1w.nii.gz",
+    "url": "https://github.com/data-others/disease/releases/download/ubc-ad_bd/sub-124_T1w.nii.gz",
+    "sha256": "11f9f01ff47ed1154ba2498971bb89e61045730c2fa10255d5d704f9c87ba995",
+    "size": 2971134
+  },
+  {
+    "name": "sub-128_T1w.nii.gz",
+    "url": "https://github.com/data-others/disease/releases/download/ubc-ad_bd/sub-128_T1w.nii.gz",
+    "sha256": "d739131960f5c3f8e1fb7e9a0f13cffb06801ea9e9033fd25022e43c3c97971b",
+    "size": 3010788
+  },
+  {
+    "name": "sub-129_T1w.nii.gz",
+    "url": "https://github.com/data-others/disease/releases/download/ubc-ad_bd/sub-129_T1w.nii.gz",
+    "sha256": "193da6d302d4e2cc60e638d4db6c108733963b90b269c2d553fee7b75201b6d1",
+    "size": 3281863
+  },
+  {
+    "name": "sub-130_T1w.nii.gz",
+    "url": "https://github.com/data-others/disease/releases/download/ubc-ad_bd/sub-130_T1w.nii.gz",
+    "sha256": "a4dd5d5e61472b3f04b133935880701ac5dd8308a1a0d49c087819b97bd62636",
+    "size": 3578922
+  },
+  {
+    "name": "sub-132_T1w.nii.gz",
+    "url": "https://github.com/data-others/disease/releases/download/ubc-ad_bd/sub-132_T1w.nii.gz",
+    "sha256": "35b2439049c9d2662f57c82345067ddfbe956659c99b6bc148b660134491e40a",
+    "size": 3575602
+  },
+  {
+    "name": "sub-138_T1w.nii.gz",
+    "url": "https://github.com/data-others/disease/releases/download/ubc-ad_bd/sub-138_T1w.nii.gz",
+    "sha256": "5de67ffa5cb6177e389ae7fd4918872aa25c8e6f4c9f2b97e683ab09a90e3f7d",
+    "size": 3668106
+  },
+  {
+    "name": "sub-139_T1w.nii.gz",
+    "url": "https://github.com/data-others/disease/releases/download/ubc-ad_bd/sub-139_T1w.nii.gz",
+    "sha256": "cb86e0b3d0caef10f8cfde2e0ca58767f8a33212e0cbdaa31eb5e90215c6fc4f",
+    "size": 3019159
+  },
+  {
+    "name": "sub-140_T1w.nii.gz",
+    "url": "https://github.com/data-others/disease/releases/download/ubc-ad_bd/sub-140_T1w.nii.gz",
+    "sha256": "420a4daabd4cf09d6dbca66f1b569ea664fb3bb1c3bb8059acf111c204e2d21c",
+    "size": 2890004
+  },
+  {
+    "name": "sub-142_T1w.nii.gz",
+    "url": "https://github.com/data-others/disease/releases/download/ubc-ad_bd/sub-142_T1w.nii.gz",
+    "sha256": "a02d07efb1644d1a5f2cc072ac50b96c3306e4759fa1c9af40fadb6f982d678b",
+    "size": 2939250
+  },
+  {
+    "name": "sub-144_T1w.nii.gz",
+    "url": "https://github.com/data-others/disease/releases/download/ubc-ad_bd/sub-144_T1w.nii.gz",
+    "sha256": "db1b13ae03ba72a362c84f7c019328dbea17933fcc1b1ae9762a4492ec3dc04c",
+    "size": 3447305
+  },
+  {
+    "name": "sub-146_T1w.nii.gz",
+    "url": "https://github.com/data-others/disease/releases/download/ubc-ad_bd/sub-146_T1w.nii.gz",
+    "sha256": "a0aebcc6346ffb13e0a964ae052018b4d7bc7a1f0ffbb0297145bf1ef1bb7979",
+    "size": 3192802
+  },
+  {
+    "name": "sub-148_T1w.nii.gz",
+    "url": "https://github.com/data-others/disease/releases/download/ubc-ad_bd/sub-148_T1w.nii.gz",
+    "sha256": "622ef0798c4e715ffa918630c00b2429464376828f3dea1a4942799972a9de52",
+    "size": 2924488
+  },
+  {
+    "name": "sub-201_T1w.nii.gz",
+    "url": "https://github.com/data-others/disease/releases/download/ubc-ad_bd/sub-201_T1w.nii.gz",
+    "sha256": "c98ca29d97c21a3d8173af5f4138486a500f4175aaf9610ad53cd3dc346c4943",
+    "size": 3175391
+  },
+  {
+    "name": "sub-204_T1w.nii.gz",
+    "url": "https://github.com/data-others/disease/releases/download/ubc-ad_bd/sub-204_T1w.nii.gz",
+    "sha256": "a4fe3b611002e31b2b8c3db2b1462dd5c3baddbd0ce0be11303c7fa64891066e",
+    "size": 3222794
+  },
+  {
+    "name": "sub-206_T1w.nii.gz",
+    "url": "https://github.com/data-others/disease/releases/download/ubc-ad_bd/sub-206_T1w.nii.gz",
+    "sha256": "ab0d0b86ff0991984a04813f67ffc453c27d5ab7bb14cda2ecf02d3e0b6c620a",
+    "size": 2913035
+  },
+  {
+    "name": "sub-208_T1w.nii.gz",
+    "url": "https://github.com/data-others/disease/releases/download/ubc-ad_bd/sub-208_T1w.nii.gz",
+    "sha256": "7f9b0c1501057fd5dfa77674d7bf807f3815e04f076324aad270c17af52e7623",
+    "size": 3200225
+  },
+  {
+    "name": "sub-209_T1w.nii.gz",
+    "url": "https://github.com/data-others/disease/releases/download/ubc-ad_bd/sub-209_T1w.nii.gz",
+    "sha256": "a50195aa6ee552e31afa640b40cff20bd28b4324691b16344f8d57a46870a0bb",
+    "size": 3483282
+  },
+  {
+    "name": "sub-210_T1w.nii.gz",
+    "url": "https://github.com/data-others/disease/releases/download/ubc-ad_bd/sub-210_T1w.nii.gz",
+    "sha256": "4ad86b5dc989ef2326feddcb9c3361e04d030afd03f225ac7c10ac7cb7b22311",
+    "size": 3166666
+  },
+  {
+    "name": "sub-211_T1w.nii.gz",
+    "url": "https://github.com/data-others/disease/releases/download/ubc-ad_bd/sub-211_T1w.nii.gz",
+    "sha256": "fd374fb5eddd609952de56ba7c1f13a499cd42c78f536cd89389f2791a48f2c7",
+    "size": 2778396
+  },
+  {
+    "name": "sub-213_T1w.nii.gz",
+    "url": "https://github.com/data-others/disease/releases/download/ubc-ad_bd/sub-213_T1w.nii.gz",
+    "sha256": "175be420c9e74c09e3b75672294bf7794143b103b5ae66b4cc2c1cc2cd577b41",
+    "size": 3326555
+  },
+  {
+    "name": "sub-214_T1w.nii.gz",
+    "url": "https://github.com/data-others/disease/releases/download/ubc-ad_bd/sub-214_T1w.nii.gz",
+    "sha256": "6bae4e5ea1ae7e3b10a35a6682c0453dc19703f4dce5ec6674ae9c698d25317e",
+    "size": 2927390
+  },
+  {
+    "name": "sub-215_T1w.nii.gz",
+    "url": "https://github.com/data-others/disease/releases/download/ubc-ad_bd/sub-215_T1w.nii.gz",
+    "sha256": "c56709c1202225cf7d11f764cdb971b1cd7e7ed1923175e4504b8c7154bc7240",
+    "size": 3273389
+  },
+  {
+    "name": "sub-216_T1w.nii.gz",
+    "url": "https://github.com/data-others/disease/releases/download/ubc-ad_bd/sub-216_T1w.nii.gz",
+    "sha256": "3cc1f4480471652e37ac9e9600bc92c82633b44ff6f6bf9260f196072df294ef",
+    "size": 3790723
+  },
+  {
+    "name": "sub-217_T1w.nii.gz",
+    "url": "https://github.com/data-others/disease/releases/download/ubc-ad_bd/sub-217_T1w.nii.gz",
+    "sha256": "7c433578006ed3d047172ea664fcb9f447aa86b3be3e56dd955d40d62a7998ab",
+    "size": 3003369
+  },
+  {
+    "name": "sub-218_T1w.nii.gz",
+    "url": "https://github.com/data-others/disease/releases/download/ubc-ad_bd/sub-218_T1w.nii.gz",
+    "sha256": "e9beca11357ecc551677dab5392a0823befab895a48e81f3e4b9e0da4e22b4a1",
+    "size": 3025768
+  },
+  {
+    "name": "sub-219_T1w.nii.gz",
+    "url": "https://github.com/data-others/disease/releases/download/ubc-ad_bd/sub-219_T1w.nii.gz",
+    "sha256": "4a912b483fe6c9523c508ee4f85d57db8d1038ea8d13019faff806c746fdf410",
+    "size": 3445962
+  },
+  {
+    "name": "sub-221_T1w.nii.gz",
+    "url": "https://github.com/data-others/disease/releases/download/ubc-ad_bd/sub-221_T1w.nii.gz",
+    "sha256": "4b1fec666b3f448049645ec612310f0977df8ceea4f4019c60ada6919196f092",
+    "size": 3181423
+  },
+  {
+    "name": "sub-222_T1w.nii.gz",
+    "url": "https://github.com/data-others/disease/releases/download/ubc-ad_bd/sub-222_T1w.nii.gz",
+    "sha256": "eecce7acd4556128a3fcc87f7b06bacb2b33a69714e30dfac0de1694c0720141",
+    "size": 3155046
+  },
+  {
+    "name": "sub-223_T1w.nii.gz",
+    "url": "https://github.com/data-others/disease/releases/download/ubc-ad_bd/sub-223_T1w.nii.gz",
+    "sha256": "579ea30ec0489ad2abd94c59157cd430391fd0b1eb8370a2d25ace80f81e9fb4",
+    "size": 2739919
+  },
+  {
+    "name": "sub-224_T1w.nii.gz",
+    "url": "https://github.com/data-others/disease/releases/download/ubc-ad_bd/sub-224_T1w.nii.gz",
+    "sha256": "bf6f540d1746cf04ba361e519b28831fa8a9d48e87370fd57920e96c71b1dc06",
+    "size": 2712340
+  },
+  {
+    "name": "sub-225_T1w.nii.gz",
+    "url": "https://github.com/data-others/disease/releases/download/ubc-ad_bd/sub-225_T1w.nii.gz",
+    "sha256": "d2d48467c8d413163c7064f057782c9639597913c0bc084127fcf4d407722b71",
+    "size": 3181835
+  },
+  {
+    "name": "sub-228_T1w.nii.gz",
+    "url": "https://github.com/data-others/disease/releases/download/ubc-ad_bd/sub-228_T1w.nii.gz",
+    "sha256": "4ae1b2a3d02d4d1a446de993090174fa6547e086872e00d0a9d44c6751efd918",
+    "size": 3147210
+  },
+  {
+    "name": "sub-229_T1w.nii.gz",
+    "url": "https://github.com/data-others/disease/releases/download/ubc-ad_bd/sub-229_T1w.nii.gz",
+    "sha256": "a73191d098ad7e2f87b18c8dd46f836dc64232182095f73eec38856f444a7a58",
+    "size": 3013139
+  },
+  {
+    "name": "sub-231_T1w.nii.gz",
+    "url": "https://github.com/data-others/disease/releases/download/ubc-ad_bd/sub-231_T1w.nii.gz",
+    "sha256": "e8694a8f4ba1ac05ae5d75dc794e198285bc41be1392d25151680205184711d1",
+    "size": 3567040
+  },
+  {
+    "name": "sub-232_T1w.nii.gz",
+    "url": "https://github.com/data-others/disease/releases/download/ubc-ad_bd/sub-232_T1w.nii.gz",
+    "sha256": "312226bd317ae8d40b887c6eae916572bcc441582b848d5405160fa07a2850c2",
+    "size": 2837372
+  },
+  {
+    "name": "sub-233_T1w.nii.gz",
+    "url": "https://github.com/data-others/disease/releases/download/ubc-ad_bd/sub-233_T1w.nii.gz",
+    "sha256": "141d56feab1ac59453afe71c4323b3389b3c9514eb5c924bb1d8be70489c5d6e",
+    "size": 3420208
+  },
+  {
+    "name": "sub-235_T1w.nii.gz",
+    "url": "https://github.com/data-others/disease/releases/download/ubc-ad_bd/sub-235_T1w.nii.gz",
+    "sha256": "9f504c5a061fd7e5994f98f83f3b75d9565301dbf9c600f358ddb044c02e0a7b",
+    "size": 2805200
+  },
+  {
+    "name": "sub-237_T1w.nii.gz",
+    "url": "https://github.com/data-others/disease/releases/download/ubc-ad_bd/sub-237_T1w.nii.gz",
+    "sha256": "651816fd5d649f84e3dcd34a05758a2132d5961b695386bb105018446855e83b",
+    "size": 3696152
+  },
+  {
+    "name": "sub-238_T1w.nii.gz",
+    "url": "https://github.com/data-others/disease/releases/download/ubc-ad_bd/sub-238_T1w.nii.gz",
+    "sha256": "bdde637b8e6477a9170929bdd6b3ab2cfac8177593aa30ca90041d1b0836a7fc",
+    "size": 3094982
+  },
+  {
+    "name": "sub-240_T1w.nii.gz",
+    "url": "https://github.com/data-others/disease/releases/download/ubc-ad_bd/sub-240_T1w.nii.gz",
+    "sha256": "87f7a29c5f9051cd018f894b6e2ae4a96e06259aac3b20c46d3a6c3d3693873f",
+    "size": 2716137
+  },
+  {
+    "name": "sub-242_T1w.nii.gz",
+    "url": "https://github.com/data-others/disease/releases/download/ubc-ad_bd/sub-242_T1w.nii.gz",
+    "sha256": "c3a182d3f553d954bb7b8d59a1d2549bd01576f83601540fee88f4093f1f71a7",
+    "size": 2890903
+  },
+  {
+    "name": "sub-243_T1w.nii.gz",
+    "url": "https://github.com/data-others/disease/releases/download/ubc-ad_bd/sub-243_T1w.nii.gz",
+    "sha256": "46a4330da657899945226735fafe6d48164e11aa7deebd3f31adf2c53707a52f",
+    "size": 3646962
+  },
+  {
+    "name": "sub-244_T1w.nii.gz",
+    "url": "https://github.com/data-others/disease/releases/download/ubc-ad_bd/sub-244_T1w.nii.gz",
+    "sha256": "f1d4ef6bfa38465fb8cd46596f2e9749159f464910f8bd5d55e69e7e154df81c",
+    "size": 3059540
+  },
+  {
+    "name": "sub-249_T1w.nii.gz",
+    "url": "https://github.com/data-others/disease/releases/download/ubc-ad_bd/sub-249_T1w.nii.gz",
+    "sha256": "69288e8045835160c3edd98cd2bd3f0b5646351109fb17915889c698b6ee9858",
+    "size": 3326474
+  },
+  {
+    "name": "sub-253_T1w.nii.gz",
+    "url": "https://github.com/data-others/disease/releases/download/ubc-ad_bd/sub-253_T1w.nii.gz",
+    "sha256": "85a2793f8b3b39a995e1a9b7b2cd94238bcdf8388aea5714486d2a2e733db4af",
+    "size": 3210426
+  },
+  {
+    "name": "sub-254_T1w.nii.gz",
+    "url": "https://github.com/data-others/disease/releases/download/ubc-ad_bd/sub-254_T1w.nii.gz",
+    "sha256": "a7ba2a237acba453705be19c033bddbc8fc04988ee47277e35e9c635a47a05d1",
+    "size": 2714316
+  },
+  {
+    "name": "sub-301_T1w.nii.gz",
+    "url": "https://github.com/data-others/disease/releases/download/ubc-ad_bd/sub-301_T1w.nii.gz",
+    "sha256": "616862e37e66bd68bfd29a6739602c8fd6fa37bebfc024c0621cf5b0cbbd194d",
+    "size": 3422671
+  },
+  {
+    "name": "sub-302_T1w.nii.gz",
+    "url": "https://github.com/data-others/disease/releases/download/ubc-ad_bd/sub-302_T1w.nii.gz",
+    "sha256": "f3da73bcba4f194c32aa675945153783879392d6ecce0f152f97abf182d051da",
+    "size": 3466141
+  },
+  {
+    "name": "sub-304_T1w.nii.gz",
+    "url": "https://github.com/data-others/disease/releases/download/ubc-ad_bd/sub-304_T1w.nii.gz",
+    "sha256": "38a4824fa2cb5cb1ec842fbca80892d5b9ac2e8a49d502483d0dc8498134d9ac",
+    "size": 3090781
+  },
+  {
+    "name": "sub-305_T1w.nii.gz",
+    "url": "https://github.com/data-others/disease/releases/download/ubc-ad_bd/sub-305_T1w.nii.gz",
+    "sha256": "04bf0fbd2d399df44f67e9a8d04d74edad3f0c5e91f6841a22f0c15cdd5aa8f6",
+    "size": 3660430
+  },
+  {
+    "name": "sub-306_T1w.nii.gz",
+    "url": "https://github.com/data-others/disease/releases/download/ubc-ad_bd/sub-306_T1w.nii.gz",
+    "sha256": "57680269548128a4db5a23358dde32c5df7d99ee1e097d80e284c1d0c38ffb1f",
+    "size": 3162226
+  },
+  {
+    "name": "sub-307_T1w.nii.gz",
+    "url": "https://github.com/data-others/disease/releases/download/ubc-ad_bd/sub-307_T1w.nii.gz",
+    "sha256": "3a85abb5ec364c26f85ef14b20cdbd4ff4de2985a3a74fd96bf67bda8941dacc",
+    "size": 3119676
+  },
+  {
+    "name": "sub-310_T1w.nii.gz",
+    "url": "https://github.com/data-others/disease/releases/download/ubc-ad_bd/sub-310_T1w.nii.gz",
+    "sha256": "8be0e6b851e37f574b1e68fa6128f80a7045a0fb6972bb8e720d4f7b8ea5734d",
+    "size": 2849799
+  },
+  {
+    "name": "sub-315_T1w.nii.gz",
+    "url": "https://github.com/data-others/disease/releases/download/ubc-ad_bd/sub-315_T1w.nii.gz",
+    "sha256": "5ec3aaf738f05a6aea57797d4aa4f9efa35b1aac9f23a012a84d637b13d86556",
+    "size": 3548710
+  },
+  {
+    "name": "sub-317_T1w.nii.gz",
+    "url": "https://github.com/data-others/disease/releases/download/ubc-ad_bd/sub-317_T1w.nii.gz",
+    "sha256": "c5f81067b2868d89f31768e7b687cc160431d7ebf6c1dbd684be3f80e06e1649",
+    "size": 3059998
+  },
+  {
+    "name": "sub-322_T1w.nii.gz",
+    "url": "https://github.com/data-others/disease/releases/download/ubc-ad_bd/sub-322_T1w.nii.gz",
+    "sha256": "e24b24b8f59f4b7fecefa49ee14e774995e09a71c78455a3e75a9aa315bdb9ca",
+    "size": 3726704
+  },
+  {
+    "name": "sub-323_T1w.nii.gz",
+    "url": "https://github.com/data-others/disease/releases/download/ubc-ad_bd/sub-323_T1w.nii.gz",
+    "sha256": "9d956136c0fcbca2a43abcdcf3f07f10e42aab588370e026986e6ac363fe160a",
+    "size": 3660942
+  },
+  {
+    "name": "sub-325_T1w.nii.gz",
+    "url": "https://github.com/data-others/disease/releases/download/ubc-ad_bd/sub-325_T1w.nii.gz",
+    "sha256": "64e02b7da4ec8fbdc0c5141bab8700921ab822b1ea95ba87b5f0479ca3da5d61",
+    "size": 3328309
+  },
+  {
+    "name": "sub-326_T1w.nii.gz",
+    "url": "https://github.com/data-others/disease/releases/download/ubc-ad_bd/sub-326_T1w.nii.gz",
+    "sha256": "70cc19bd55fd03b25ee63e90d9562fb5528ae4b05588fa8c83a1e28b27a5987b",
+    "size": 3337623
+  },
+  {
+    "name": "sub-327_T1w.nii.gz",
+    "url": "https://github.com/data-others/disease/releases/download/ubc-ad_bd/sub-327_T1w.nii.gz",
+    "sha256": "b014013612a549a5add243ca85030195bed13fcf42c9134ddedcef6141482e88",
+    "size": 3386296
+  },
+  {
+    "name": "sub-328_T1w.nii.gz",
+    "url": "https://github.com/data-others/disease/releases/download/ubc-ad_bd/sub-328_T1w.nii.gz",
+    "sha256": "5e8b86f35da895aaf64be3e47eacaf458d0dccc024fb3572533c5edd4dfe8037",
+    "size": 3475482
+  },
+  {
+    "name": "sub-330_T1w.nii.gz",
+    "url": "https://github.com/data-others/disease/releases/download/ubc-ad_bd/sub-330_T1w.nii.gz",
+    "sha256": "c4cfd5ea3db5de97b557c81c5f3ae6dd29fc30c80b15142950edf10764dce1fa",
+    "size": 3106087
+  },
+  {
+    "name": "sub-331_T1w.nii.gz",
+    "url": "https://github.com/data-others/disease/releases/download/ubc-ad_bd/sub-331_T1w.nii.gz",
+    "sha256": "c0e5221a0f63ec5acb11a9a911ffd50a717f770518af8a60dab13506919c6db6",
+    "size": 3439895
+  },
+  {
+    "name": "sub-332_T1w.nii.gz",
+    "url": "https://github.com/data-others/disease/releases/download/ubc-ad_bd/sub-332_T1w.nii.gz",
+    "sha256": "558d18524604ae4a20cea9535c8da31d008cb0ffe909a60c7a4faccdcbf0c083",
+    "size": 2866926
+  },
+  {
+    "name": "sub-333_T1w.nii.gz",
+    "url": "https://github.com/data-others/disease/releases/download/ubc-ad_bd/sub-333_T1w.nii.gz",
+    "sha256": "cd9aecc025e6f3ace85e7da3416c8b0b4a7f8bf5bb354487b19d6f35a382e790",
+    "size": 3274859
+  },
+  {
+    "name": "sub-334_T1w.nii.gz",
+    "url": "https://github.com/data-others/disease/releases/download/ubc-ad_bd/sub-334_T1w.nii.gz",
+    "sha256": "9839efe502e38dd563844434e36c5aa4fd57f7a7566b09557dd0a9cd42847109",
+    "size": 3303397
+  },
+  {
+    "name": "sub-336_T1w.nii.gz",
+    "url": "https://github.com/data-others/disease/releases/download/ubc-ad_bd/sub-336_T1w.nii.gz",
+    "sha256": "725eee18e0fa638227cf6803a48ecb4a632d327d551f721ab5bd4e1e7b65f262",
+    "size": 3379333
+  },
+  {
+    "name": "sub-338_T1w.nii.gz",
+    "url": "https://github.com/data-others/disease/releases/download/ubc-ad_bd/sub-338_T1w.nii.gz",
+    "sha256": "cd4ac659f2d50f246345e4a6561fdaeaaf0352d14018559f3052b041787033a7",
+    "size": 3333932
+  },
+  {
+    "name": "sub-339_T1w.nii.gz",
+    "url": "https://github.com/data-others/disease/releases/download/ubc-ad_bd/sub-339_T1w.nii.gz",
+    "sha256": "da9bd9918a5cf0d77cd97096c49cacd3976c96451e4ebb19a7a08449a7a3e171",
+    "size": 3313679
+  },
+  {
+    "name": "sub-340_T1w.nii.gz",
+    "url": "https://github.com/data-others/disease/releases/download/ubc-ad_bd/sub-340_T1w.nii.gz",
+    "sha256": "19cf0c014e97546e23bc59b1797baac747198eb53d79d90f01d7696636b6d6f7",
+    "size": 3429437
+  }
+]

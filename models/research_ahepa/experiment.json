@@ -1,0 +1,56 @@
+{
+  "research_only": true,
+  "source_doi": "10.18112/openneuro.ds004504.v1.0.8",
+  "target": "AD versus FTD or healthy control",
+  "fit_count": 66,
+  "test_count": 22,
+  "warning": "MMSE may contribute to diagnostic labels and inflate performance. No MRI is paired with this cohort.",
+  "models": {
+    "demographics": {
+      "features": [
+        "age",
+        "gender_encoded"
+      ],
+      "scaler_mean": [
+        65.60606060606061,
+        0.48484848484848486
+      ],
+      "scaler_scale": [
+        7.261101819468622,
+        0.4997703788627466
+      ],
+      "coefficient": [
+        0.13849590475749135,
+        -0.46865543112961555
+      ],
+      "intercept": -0.3917387060854405,
+      "heldout_auc": 0.4102564102564102,
+      "heldout_balanced_accuracy": 0.3632478632478633
+    },
+    "with_mmse_exploratory": {
+      "features": [
+        "age",
+        "gender_encoded",
+        "mmse_score"
+      ],
+      "scaler_mean": [
+        65.60606060606061,
+        0.48484848484848486,
+        22.954545454545453
+      ],
+      "scaler_scale": [
+        7.261101819468622,
+        0.4997703788627466,
+        6.270256430360671
+      ],
+      "coefficient": [
+        0.1825931941690915,
+        -0.3825952032863094,
+        -0.9282193077673785
+      ],
+      "intercept": -0.44483390988447863,
+      "heldout_auc": 0.8717948717948717,
+      "heldout_balanced_accuracy": 0.717948717948718
+    }
+  }
+}

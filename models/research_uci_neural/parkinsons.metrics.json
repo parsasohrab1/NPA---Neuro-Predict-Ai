@@ -1,0 +1,42 @@
+{
+  "dataset": "parkinsons",
+  "research_only": true,
+  "architecture": "NeuroPredict feature extractor and task head",
+  "seed": 42,
+  "best_epoch": 19,
+  "validation_loss": 0.6629679799079895,
+  "archive_sha256": "9baccfbcdac15d6d9347b37c2a352fb31d65c52e367df5a47d7543a55c75b0ab",
+  "license": "CC BY 4.0",
+  "split": "25% held-out subject codes; 20% of remaining codes for early stopping",
+  "subject_codes": {
+    "fit": 19,
+    "validation": 5,
+    "test": 8
+  },
+  "torch_version": "2.6.0+cpu",
+  "hidden_dims": [
+    64,
+    32
+  ],
+  "heldout_subject_metrics": {
+    "auc": 1.0,
+    "balanced_accuracy": 0.75,
+    "sensitivity": 1.0,
+    "specificity": 0.5
+  },
+  "heldout_ci": {
+    "valid_resamples": 896,
+    "method": "subject bootstrap, percentile 95%",
+    "intervals": {
+      "auc": [
+        1.0,
+        1.0
+      ],
+      "balanced_accuracy": [
+        0.5,
+        1.0
+      ]
+    }
+  },
+  "warning": "Very small holdout; estimates and bootstrap intervals are unstable."
+}
