@@ -1,4 +1,0 @@
-"""
-Streaming API Endpoints
-"""
-
