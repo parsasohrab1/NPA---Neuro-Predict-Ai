@@ -1,0 +1,44 @@
+{
+  "dataset": "darwin",
+  "research_only": true,
+  "seed": 42,
+  "archive_sha256": "5a728d6c2bfbf7bce8f52b0d4f188b4c35857d4653c47eff12d4a5ef3d9c1acf",
+  "license": "CC BY 4.0",
+  "split": "fixed 25% held-out subjects; 4-fold group CV on training subjects",
+  "train_rows": 130,
+  "test_rows": 44,
+  "train_subject_codes": 130,
+  "test_subject_codes": 44,
+  "best_parameters": {
+    "model__C": 0.01
+  },
+  "cv_scoring": "roc_auc",
+  "best_cv_score": 0.9479549632352942,
+  "versions": {
+    "python": "3.12.16",
+    "sklearn": "1.8.0",
+    "numpy": "2.3.5",
+    "pandas": "2.2.3"
+  },
+  "heldout_subject_metrics": {
+    "auc": 0.8240165631469979,
+    "balanced_accuracy": 0.7049689440993789,
+    "sensitivity": 0.6956521739130435,
+    "specificity": 0.7142857142857143
+  },
+  "heldout_ci": {
+    "valid_resamples": 1000,
+    "method": "subject bootstrap, percentile 95%",
+    "intervals": {
+      "auc": [
+        0.6914349314605069,
+        0.9359727055241409
+      ],
+      "balanced_accuracy": [
+        0.5624901315789473,
+        0.8410679824561402
+      ]
+    }
+  },
+  "aggregation": "mean probability per subject code; threshold 0.5"
+}

@@ -1,0 +1,51 @@
+{
+  "dataset": "parkinsons-telemonitoring",
+  "research_only": true,
+  "seed": 42,
+  "archive_sha256": "2f82bb0ef96fa7d8d7edf4d97b89173e07c2cca7723440a64bc38918a83345df",
+  "license": "CC BY 4.0",
+  "split": "fixed 25% held-out subjects; 4-fold group CV on training subjects",
+  "train_rows": 4345,
+  "test_rows": 1530,
+  "train_subject_codes": 31,
+  "test_subject_codes": 11,
+  "best_parameters": {
+    "model__alpha": 1000
+  },
+  "cv_scoring": "neg_mean_absolute_error",
+  "best_cv_score": -8.40846841185568,
+  "versions": {
+    "python": "3.12.16",
+    "sklearn": "1.8.0",
+    "numpy": "2.3.5",
+    "pandas": "2.2.3"
+  },
+  "heldout_row_metrics": {
+    "motor_UPDRS": {
+      "mae": 7.776432281382482,
+      "rmse": 8.543788509378707,
+      "r2": -0.2835479508283918
+    },
+    "total_UPDRS": {
+      "mae": 9.562542098886283,
+      "rmse": 10.620599321912932,
+      "r2": -0.4785700325455897
+    }
+  },
+  "heldout_subject_macro_mae": {
+    "motor_UPDRS": {
+      "mae": 7.798816722993839,
+      "ci95": [
+        6.386459256914214,
+        9.411294722025184
+      ]
+    },
+    "total_UPDRS": {
+      "mae": 9.572504370164438,
+      "ci95": [
+        7.880736668946528,
+        11.65719234827893
+      ]
+    }
+  }
+}

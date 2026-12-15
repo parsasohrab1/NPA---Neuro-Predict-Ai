@@ -1,0 +1,45 @@
+{
+  "dataset": "parkinsons",
+  "research_only": true,
+  "seed": 42,
+  "archive_sha256": "9baccfbcdac15d6d9347b37c2a352fb31d65c52e367df5a47d7543a55c75b0ab",
+  "license": "CC BY 4.0",
+  "split": "fixed 25% held-out subjects; 4-fold group CV on training subjects",
+  "train_rows": 146,
+  "test_rows": 49,
+  "train_subject_codes": 24,
+  "test_subject_codes": 8,
+  "best_parameters": {
+    "model__C": 0.001
+  },
+  "cv_scoring": "roc_auc",
+  "best_cv_score": 0.7008333333333333,
+  "versions": {
+    "python": "3.12.16",
+    "sklearn": "1.8.0",
+    "numpy": "2.3.5",
+    "pandas": "2.2.3"
+  },
+  "heldout_subject_metrics": {
+    "auc": 1.0,
+    "balanced_accuracy": 1.0,
+    "sensitivity": 1.0,
+    "specificity": 1.0
+  },
+  "heldout_ci": {
+    "valid_resamples": 896,
+    "method": "subject bootstrap, percentile 95%",
+    "intervals": {
+      "auc": [
+        1.0,
+        1.0
+      ],
+      "balanced_accuracy": [
+        1.0,
+        1.0
+      ]
+    }
+  },
+  "aggregation": "mean probability per subject code; threshold 0.5",
+  "warning": "Very small holdout; bootstrap intervals can be degenerate and overoptimistic."
+}
