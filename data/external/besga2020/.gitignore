@@ -1,0 +1,4 @@
+raw/
+*.nii.gz
+participants.tsv
+__pycache__/

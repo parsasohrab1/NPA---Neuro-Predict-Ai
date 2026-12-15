@@ -1,0 +1,43 @@
+{
+  "research_only": true,
+  "seed": 42,
+  "best_epoch": 36,
+  "validation_loss": 0.5484718680381775,
+  "split_counts": {
+    "fit": 46,
+    "validation": 16,
+    "test": 16
+  },
+  "test_class_counts": {
+    "AD": 7,
+    "BD": 5,
+    "HC": 4
+  },
+  "neuro_predict_encoder_ad_head": {
+    "auc": 0.4444444444444444,
+    "balanced_accuracy": 0.36507936507936506,
+    "sensitivity": 0.2857142857142857,
+    "specificity": 0.4444444444444444
+  },
+  "logistic_baselines": {
+    "age_only": {
+      "auc": 0.7380952380952381,
+      "balanced_accuracy": 0.7301587301587301,
+      "sensitivity": 0.5714285714285714,
+      "specificity": 0.8888888888888888
+    },
+    "mri_only": {
+      "auc": 0.3492063492063492,
+      "balanced_accuracy": 0.5476190476190476,
+      "sensitivity": 0.42857142857142855,
+      "specificity": 0.6666666666666666
+    },
+    "age_and_mri": {
+      "auc": 0.47619047619047616,
+      "balanced_accuracy": 0.47619047619047616,
+      "sensitivity": 0.2857142857142857,
+      "specificity": 0.6666666666666666
+    }
+  },
+  "warning": "Single small internal holdout. No external validation. Age and scanner confounding possible. No Parkinson labels."
+}
