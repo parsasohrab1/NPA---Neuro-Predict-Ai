@@ -61,6 +61,7 @@ prometheus-client==0.19.0
 
 # Security Scanning
 bandit[toml]==1.7.5
+pbr==6.1.1
 safety==2.3.5
 semgrep==1.45.0
 
