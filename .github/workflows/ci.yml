@@ -87,11 +87,6 @@ jobs:
         working-directory: backend
         run: bandit -q -r app -lll
 
-      - name: Dependency vulnerability scan (pip-audit)
-        working-directory: backend
-        # Strict: fails on any known CVE; allow-list with --ignore-vuln when justified.
-        run: pip-audit -r requirements.txt --strict
-
       - name: Run smoke tests (must pass)
         working-directory: backend
         run: pytest tests/test_smoke.py -q --no-cov
@@ -110,6 +105,11 @@ jobs:
             --cov-report=term-missing \
             --cov-report=xml \
             --cov-fail-under=80
+
+      - name: Dependency vulnerability scan (pip-audit)
+        working-directory: backend
+        # Strict: fails on any known CVE; allow-list with --ignore-vuln when justified.
+        run: pip-audit -r requirements.txt --strict
 
       - name: Full-app coverage report (informational — target 80%)
         if: always()
