@@ -112,3 +112,23 @@ def copy_checkpoint(source, destination):
     shutil.copyfile(preprocessing_path(source), preprocessing_path(destination))
     shutil.copyfile(source, destination)
     load_preprocessing(destination)
+
+
+def validate_training_frame(frame):
+    """Require observed clinical inputs and explicit binary labels before training."""
+    import pandas as pd
+    required = set(CLINICAL_DEFAULTS) | {"alzheimer_label", "parkinson_label"}
+    if "gender_encoded" not in frame and "gender" in frame:
+        required.remove("gender_encoded")
+        if not frame["gender"].isin(["male", "female"]).all():
+            raise ValueError("gender must contain only male or female")
+    missing = sorted(required - set(frame.columns))
+    if missing:
+        raise ValueError("Missing training columns: " + ", ".join(missing))
+    for name in sorted(required):
+        values = pd.to_numeric(frame[name], errors="raise").to_numpy(dtype=float)
+        if not np.isfinite(values).all():
+            raise ValueError("Non-finite training values: " + name)
+    for name in ("alzheimer_label", "parkinson_label"):
+        if set(frame[name].unique()) != {0, 1}:
+            raise ValueError(name + " must contain both binary classes")

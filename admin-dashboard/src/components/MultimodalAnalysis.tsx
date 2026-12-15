@@ -81,7 +81,7 @@ export default function MultimodalAnalysis() {
           <p className="text-slate-600 text-sm leading-relaxed">
             This section combines <strong>multimodal data</strong> (MRI imaging, biomarkers, cognitive) to support clinical
             <strong> prediction decisions</strong> and <strong>disease probability</strong> for Alzheimer&apos;s and Parkinson&apos;s.
-            <strong> Model accuracy and confidence</strong> per disease and each modality&apos;s contribution to prediction are shown below.
+            Model evaluation and modality attribution require independent validation.
           </p>
         </div>
       </section>
@@ -89,23 +89,23 @@ export default function MultimodalAnalysis() {
       {/* Accuracy and probability cards */}
       <section className="bg-white rounded-2xl border border-slate-200/60 shadow-sm overflow-hidden">
         <div className="px-6 py-4 border-b border-slate-100">
-          <h3 className="text-base font-semibold text-slate-800">Model Accuracy and Disease Probability</h3>
+          <h3 className="text-base font-semibold text-slate-800">Prediction Summary</h3>
         </div>
         <div className="p-6">
           <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4 mb-6">
             <div className="rounded-xl border border-violet-200 bg-gradient-to-br from-violet-50 to-white p-4 text-center">
-              <p className="text-xs font-medium text-slate-500 uppercase tracking-wide">Model Accuracy — Alzheimer</p>
+              <p className="text-xs font-medium text-slate-500 uppercase tracking-wide">Legacy Confidence — Alzheimer</p>
               <p className="text-2xl font-bold text-violet-600 mt-1">
                 {alzConfPct != null ? `${alzConfPct}%` : '—'}
               </p>
-              <p className="text-xs text-slate-500 mt-1">Average prediction confidence</p>
+              <p className="text-xs text-slate-500 mt-1">Uncalibrated historical scores may be present</p>
             </div>
             <div className="rounded-xl border border-rose-200 bg-gradient-to-br from-rose-50 to-white p-4 text-center">
-              <p className="text-xs font-medium text-slate-500 uppercase tracking-wide">Model Accuracy — Parkinson</p>
+              <p className="text-xs font-medium text-slate-500 uppercase tracking-wide">Legacy Confidence — Parkinson</p>
               <p className="text-2xl font-bold text-rose-600 mt-1">
                 {parkConfPct != null ? `${parkConfPct}%` : '—'}
               </p>
-              <p className="text-xs text-slate-500 mt-1">Average prediction confidence</p>
+              <p className="text-xs text-slate-500 mt-1">Uncalibrated historical scores may be present</p>
             </div>
             <div className="rounded-xl border border-slate-200 bg-slate-50/50 p-4 text-center">
               <p className="text-xs font-medium text-slate-500 uppercase tracking-wide">Predictions (24h)</p>
@@ -208,8 +208,8 @@ export default function MultimodalAnalysis() {
             <li className="flex items-start gap-2">
               <span className="text-emerald-500 mt-0.5">●</span>
               <span>
-                <strong>Accuracy (model confidence)</strong> shows how confident the model is in predicting each disease;
-                higher value means more confidence.
+                <strong>Confidence</strong> is a historical score and does not measure model accuracy.
+                Accuracy requires evaluation against independent labels.
               </span>
             </li>
             <li className="flex items-start gap-2">

@@ -1,4 +1,4 @@
-from fastapi import APIRouter, Depends, Query, status
+from fastapi import APIRouter, Depends, Query, status, HTTPException
 from sqlalchemy.ext.asyncio import AsyncSession
 from sqlalchemy import select, func
 from typing import Dict, Any, List, Optional
@@ -22,7 +22,7 @@ async def get_3d_analysis_data(
     y_feature: str = Query("amyloid_beta", description="Y-axis feature"),
     z_feature: str = Query("hippocampal_volume", description="Z-axis feature"),
     db: AsyncSession = Depends(get_db),
-    # current_user=Depends(require_role("doctor")),  # Disabled for development
+    current_user=Depends(require_role("admin")),
 ) -> Dict[str, Any]:
     """
     Get 3D analysis data based on selected features and filters
@@ -42,9 +42,7 @@ async def get_3d_analysis_data(
         elif disease_filter == "parkinson":
             query = query.where(Prediction.disease_type == DiseaseType.PARKINSON)
         elif disease_filter == "normal":
-            query = query.where(
-                (Prediction.risk_level == RiskLevel.LOW) | (Prediction.id == None)
-            )
+            raise HTTPException(status_code=422, detail="A low prediction score does not establish a normal diagnosis.")
     
     result = await db.execute(query)
     rows = result.all()
@@ -83,7 +81,7 @@ def generate_scatter_plot(rows, x_feature, y_feature, z_feature) -> Dict[str, An
         if x_val is None or y_val is None or z_val is None:
             continue
         
-        text = f"Patient: {patient.first_name} {patient.last_name}<br>"
+        text = "Research record<br>"
         text += f"{x_feature}: {x_val:.2f}<br>"
         text += f"{y_feature}: {y_val:.2f}<br>"
         text += f"{z_feature}: {z_val:.2f}"
@@ -145,7 +143,7 @@ def generate_scatter_plot(rows, x_feature, y_feature, z_feature) -> Dict[str, An
         traces.append({
             "type": "scatter3d",
             "mode": "markers",
-            "name": "Normal",
+            "name": "Unclassified",
             "x": normal_data["x"],
             "y": normal_data["y"],
             "z": normal_data["z"],
@@ -168,220 +166,58 @@ def generate_scatter_plot(rows, x_feature, y_feature, z_feature) -> Dict[str, An
     return {"traces": traces, "stats": stats}
 
 
-def generate_surface_plot(rows) -> Dict[str, Any]:
-    """Generate 3D surface plot for brain regions"""
-    
-    # Create synthetic brain surface data
-    x = np.linspace(-3, 3, 50)
-    y = np.linspace(-3, 3, 50)
-    X, Y = np.meshgrid(x, y)
-    
-    # Simulate brain surface with Gaussian-like distribution
-    Z = np.exp(-(X**2 + Y**2) / 4) * 100  # Hippocampal volume
-    
-    # Add variations based on patient data
-    if rows:
-        avg_volume = 0
-        count = 0
-        for patient, medical_record, prediction in rows:
-            if medical_record and medical_record.hippocampal_volume:
-                avg_volume += medical_record.hippocampal_volume
-                count += 1
-        
-        if count > 0:
-            avg_volume /= count
-            Z = Z * (avg_volume / 100)
-    
-    traces = [{
-        "type": "surface",
-        "x": x.tolist(),
-        "y": y.tolist(),
-        "z": Z.tolist(),
-        "colorscale": [
-            [0, "#1e1b4b"],     # dark blue
-            [0.25, "#3730a3"],  # blue
-            [0.5, "#0ea5e9"],   # sky
-            [0.75, "#fbbf24"],  # amber
-            [1, "#dc2626"],     # red
-        ],
-        "showscale": True,
-        "colorbar": {
-            "title": "Volume",
-            "titleside": "right",
-        },
-    }]
-    
-    stats = {
-        "total_points": len(rows),
-        "alzheimer_count": sum(1 for _, _, p in rows if p and p.disease_type == DiseaseType.ALZHEIMER),
-        "parkinson_count": sum(1 for _, _, p in rows if p and p.disease_type == DiseaseType.PARKINSON),
-        "normal_count": sum(1 for _, _, p in rows if not p or p.risk_level == RiskLevel.LOW),
-    }
-    
-    return {"traces": traces, "stats": stats}
+ANALYSIS_FEATURES = ("mmse_score", "moca_score", "amyloid_beta", "tau_protein", "hippocampal_volume")
 
 
-def generate_correlation_plot(rows) -> Dict[str, Any]:
-    """Generate 3D correlation matrix"""
-    
-    # Features to correlate
-    features = ["mmse_score", "moca_score", "amyloid_beta", "tau_protein", "hippocampal_volume"]
-    n_features = len(features)
-    
-    # Build correlation matrix
-    correlation_matrix = np.random.rand(n_features, n_features)
-    # Make it symmetric
-    correlation_matrix = (correlation_matrix + correlation_matrix.T) / 2
-    # Diagonal is 1
-    np.fill_diagonal(correlation_matrix, 1.0)
-    
-    # Create meshgrid for 3D bars
-    x_pos = []
-    y_pos = []
-    z_vals = []
-    colors = []
-    
-    for i in range(n_features):
-        for j in range(n_features):
-            x_pos.append(i)
-            y_pos.append(j)
-            z_vals.append(correlation_matrix[i, j])
-            # Color based on correlation strength
-            if correlation_matrix[i, j] > 0.7:
-                colors.append("#dc2626")  # red - strong
-            elif correlation_matrix[i, j] > 0.4:
-                colors.append("#fbbf24")  # amber - moderate
-            else:
-                colors.append("#0ea5e9")  # sky - weak
-    
-    traces = [{
-        "type": "scatter3d",
-        "mode": "markers",
-        "x": x_pos,
-        "y": y_pos,
-        "z": z_vals,
-        "marker": {
-            "size": 10,
-            "color": colors,
-            "opacity": 0.8,
-        },
-        "text": [f"Corr: {z:.2f}" for z in z_vals],
-    }]
-    
-    stats = {
-        "total_points": len(rows),
-        "alzheimer_count": sum(1 for _, _, p in rows if p and p.disease_type == DiseaseType.ALZHEIMER),
-        "parkinson_count": sum(1 for _, _, p in rows if p and p.disease_type == DiseaseType.PARKINSON),
-        "normal_count": sum(1 for _, _, p in rows if not p or p.risk_level == RiskLevel.LOW),
-    }
-    
-    return {"traces": traces, "stats": stats}
-
-
-def generate_feature_space_plot(rows) -> Dict[str, Any]:
-    """Generate 3D PCA feature space"""
-    
-    # Simulate PCA-reduced data
-    alzheimer_pca = {"x": [], "y": [], "z": [], "text": []}
-    parkinson_pca = {"x": [], "y": [], "z": [], "text": []}
-    normal_pca = {"x": [], "y": [], "z": [], "text": []}
-    
-    for patient, medical_record, prediction in rows:
-        if not medical_record:
+def complete_feature_rows(rows):
+    values = []
+    for _, record, _ in rows:
+        if record is None:
             continue
-        
-        # Simulate PCA coordinates based on disease type
-        if prediction and prediction.disease_type == DiseaseType.ALZHEIMER:
-            # Alzheimer cluster
-            pc1 = np.random.normal(2, 0.5)
-            pc2 = np.random.normal(1, 0.5)
-            pc3 = np.random.normal(-1, 0.5)
-            alzheimer_pca["x"].append(pc1)
-            alzheimer_pca["y"].append(pc2)
-            alzheimer_pca["z"].append(pc3)
-            alzheimer_pca["text"].append(f"Patient: {patient.first_name} {patient.last_name}")
-            
-        elif prediction and prediction.disease_type == DiseaseType.PARKINSON:
-            # Parkinson cluster
-            pc1 = np.random.normal(-1, 0.5)
-            pc2 = np.random.normal(2, 0.5)
-            pc3 = np.random.normal(1, 0.5)
-            parkinson_pca["x"].append(pc1)
-            parkinson_pca["y"].append(pc2)
-            parkinson_pca["z"].append(pc3)
-            parkinson_pca["text"].append(f"Patient: {patient.first_name} {patient.last_name}")
-            
-        else:
-            # Normal cluster
-            pc1 = np.random.normal(0, 0.7)
-            pc2 = np.random.normal(-1, 0.7)
-            pc3 = np.random.normal(0, 0.7)
-            normal_pca["x"].append(pc1)
-            normal_pca["y"].append(pc2)
-            normal_pca["z"].append(pc3)
-            normal_pca["text"].append(f"Patient: {patient.first_name} {patient.last_name}")
-    
-    traces = []
-    
-    if alzheimer_pca["x"]:
-        traces.append({
-            "type": "scatter3d",
-            "mode": "markers",
-            "name": "Alzheimer's Cluster",
-            "x": alzheimer_pca["x"],
-            "y": alzheimer_pca["y"],
-            "z": alzheimer_pca["z"],
-            "text": alzheimer_pca["text"],
-            "marker": {
-                "size": 8,
-                "color": "#fbbf24",
-                "opacity": 0.7,
-                "symbol": "circle",
-            },
-        })
-    
-    if parkinson_pca["x"]:
-        traces.append({
-            "type": "scatter3d",
-            "mode": "markers",
-            "name": "Parkinson's Cluster",
-            "x": parkinson_pca["x"],
-            "y": parkinson_pca["y"],
-            "z": parkinson_pca["z"],
-            "text": parkinson_pca["text"],
-            "marker": {
-                "size": 8,
-                "color": "#a78bfa",
-                "opacity": 0.7,
-                "symbol": "diamond",
-            },
-        })
-    
-    if normal_pca["x"]:
-        traces.append({
-            "type": "scatter3d",
-            "mode": "markers",
-            "name": "Normal Cluster",
-            "x": normal_pca["x"],
-            "y": normal_pca["y"],
-            "z": normal_pca["z"],
-            "text": normal_pca["text"],
-            "marker": {
-                "size": 8,
-                "color": "#34d399",
-                "opacity": 0.7,
-                "symbol": "square",
-            },
-        })
-    
-    stats = {
-        "total_points": len(alzheimer_pca["x"]) + len(parkinson_pca["x"]) + len(normal_pca["x"]),
-        "alzheimer_count": len(alzheimer_pca["x"]),
-        "parkinson_count": len(parkinson_pca["x"]),
-        "normal_count": len(normal_pca["x"]),
-    }
-    
-    return {"traces": traces, "stats": stats}
+        row = [getattr(record, name, None) for name in ANALYSIS_FEATURES]
+        try:
+            row = np.asarray(row, dtype=float)
+        except (ValueError, TypeError):
+            continue
+        if np.isfinite(row).all():
+            values.append(row)
+    return np.asarray(values, dtype=float).reshape(-1, len(ANALYSIS_FEATURES))
+
+
+def generate_surface_plot(rows):
+    raise HTTPException(status_code=422, detail="A spatial image is required for a brain surface plot.")
+
+
+def generate_correlation_plot(rows):
+    values = complete_feature_rows(rows)
+    if len(values) < 3:
+        return {"traces": [], "stats": {"complete_records": len(values)}, "message": "Insufficient complete records"}
+    varying = np.std(values, axis=0) > 0
+    x, y, z, labels = [], [], [], []
+    for i in range(len(ANALYSIS_FEATURES)):
+        for j in range(len(ANALYSIS_FEATURES)):
+            if not (varying[i] and varying[j]):
+                continue
+            corr = float(np.corrcoef(values[:, i], values[:, j])[0, 1])
+            x.append(i); y.append(j); z.append(corr)
+            labels.append(f"{ANALYSIS_FEATURES[i]} / {ANALYSIS_FEATURES[j]}: {corr:.3f}")
+    return {"traces": [{"type":"scatter3d", "mode":"markers", "x":x, "y":y, "z":z, "text":labels}],
+            "stats": {"complete_records":len(values), "features":list(ANALYSIS_FEATURES)}}
+
+
+def generate_feature_space_plot(rows):
+    values = complete_feature_rows(rows)
+    if len(values) < 3:
+        return {"traces": [], "stats": {"complete_records": len(values)}, "message": "Insufficient complete records"}
+    scale = np.std(values, axis=0)
+    standardized = (values - np.mean(values, axis=0)) / np.where(scale > 0, scale, 1)
+    if not np.any(standardized):
+        return {"traces": [], "stats": {"complete_records":len(values)}, "message":"No feature variation"}
+    u, singular, _ = np.linalg.svd(standardized, full_matrices=False)
+    coords = u[:, :3] * singular[:3]
+    return {"traces":[{"type":"scatter3d", "mode":"markers", "name":"Research PCA",
+                       "x":coords[:,0].tolist(), "y":coords[:,1].tolist(), "z":coords[:,2].tolist()}],
+            "stats":{"complete_records":len(values), "features":list(ANALYSIS_FEATURES)}}
 
 
 def get_feature_value(patient, medical_record, prediction, feature_name: str) -> Optional[float]:
@@ -422,156 +258,5 @@ def get_feature_value(patient, medical_record, prediction, feature_name: str) ->
     return None
 
 
-def generate_quality_control_view(rows) -> Dict[str, Any]:
-    """Generate quality control comparison view for imaging pipelines"""
-    
-    # Define the three main pipelines with sample data
-    pipelines = [
-        {
-            "name": "FreeSurfer",
-            "description": "Brain Segmentation & Volumetry",
-            "acceptable": {
-                "patient_id": "PT001",
-                "patient_name": "Sample Patient A",
-                "scan_date": "2024-01-15",
-                "image_url": "/static/qc/freesurfer_acceptable.png",  # Placeholder
-                "metrics": {
-                    "SNR": 28.5,
-                    "Euler_Number": -12.0,
-                    "Cortical_Thickness_Mean": 2.45,
-                    "WM_Segmentation_Quality": 0.95,
-                    "Pial_Surface_Quality": 0.92,
-                },
-                "notes": "High quality segmentation with accurate pial and white matter surfaces. All subcortical structures properly delineated.",
-            },
-            "discarded": {
-                "patient_id": "PT042",
-                "patient_name": "Sample Patient B",
-                "scan_date": "2024-02-03",
-                "image_url": "/static/qc/freesurfer_discarded.png",  # Placeholder
-                "metrics": {
-                    "SNR": 15.2,
-                    "Euler_Number": -89.0,
-                    "Cortical_Thickness_Mean": 3.12,
-                    "WM_Segmentation_Quality": 0.62,
-                    "Pial_Surface_Quality": 0.58,
-                },
-                "issues": [
-                    "Significant segmentation error in posterior ventricular region",
-                    "Incorrect boundary detection between WM and CSF",
-                    "Unrealistic cortical thickness values in temporal lobe",
-                    "Poor Euler number indicates topology defects",
-                    "Motion artifacts affecting surface reconstruction",
-                ],
-                "notes": "Failed quality control due to multiple topology errors and incorrect tissue classification in ventricles.",
-            },
-        },
-        {
-            "name": "LPA",
-            "description": "Lesion & White Matter Hyperintensity Analysis",
-            "acceptable": {
-                "patient_id": "PT007",
-                "patient_name": "Sample Patient C",
-                "scan_date": "2024-01-20",
-                "image_url": "/static/qc/lpa_acceptable.png",  # Placeholder
-                "metrics": {
-                    "Lesion_Count": 8,
-                    "Total_Lesion_Volume": 2.3,
-                    "Dice_Coefficient": 0.89,
-                    "False_Positive_Rate": 0.08,
-                    "Sensitivity": 0.91,
-                },
-                "notes": "Accurate detection of periventricular white matter hyperintensities. Minimal false positives. Lesion boundaries well-defined.",
-            },
-            "discarded": {
-                "patient_id": "PT055",
-                "patient_name": "Sample Patient D",
-                "scan_date": "2024-02-18",
-                "image_url": "/static/qc/lpa_discarded.png",  # Placeholder
-                "metrics": {
-                    "Lesion_Count": 127,
-                    "Total_Lesion_Volume": 45.8,
-                    "Dice_Coefficient": 0.42,
-                    "False_Positive_Rate": 0.73,
-                    "Sensitivity": 0.52,
-                },
-                "issues": [
-                    "Extensive over-segmentation of normal white matter as lesions",
-                    "Poor tissue contrast leading to false positive detections",
-                    "Unrealistic total lesion volume (>40ml)",
-                    "Low Dice coefficient indicates poor agreement with manual segmentation",
-                    "Diffuse highlighting not consistent with expected WMH patterns",
-                ],
-                "notes": "Rejected due to severe over-segmentation. FLAIR sequence may have insufficient quality or incorrect parameters.",
-            },
-        },
-        {
-            "name": "TRACULA",
-            "description": "Diffusion Tractography & White Matter Pathways",
-            "acceptable": {
-                "patient_id": "PT012",
-                "patient_name": "Sample Patient E",
-                "scan_date": "2024-01-25",
-                "image_url": "/static/qc/tracula_acceptable.png",  # Placeholder
-                "metrics": {
-                    "FA_Mean": 0.42,
-                    "Tract_Volume": 15600,
-                    "Streamline_Count": 5200,
-                    "Anatomical_Plausibility": 0.94,
-                    "Connection_Strength": 0.88,
-                },
-                "notes": "Well-formed coherent fiber tracts. Major pathways (CST, ILF, SLF) correctly reconstructed with anatomically plausible trajectories.",
-            },
-            "discarded": {
-                "patient_id": "PT068",
-                "patient_name": "Sample Patient F",
-                "scan_date": "2024-03-05",
-                "image_url": "/static/qc/tracula_discarded.png",  # Placeholder
-                "metrics": {
-                    "FA_Mean": 0.28,
-                    "Tract_Volume": 8900,
-                    "Streamline_Count": 1850,
-                    "Anatomical_Plausibility": 0.51,
-                    "Connection_Strength": 0.44,
-                },
-                "issues": [
-                    "Fragmented and discontinuous fiber tracts",
-                    "Missing major white matter pathways (corpus callosum incomplete)",
-                    "Spurious tracts with non-anatomical trajectories",
-                    "Low FA values indicate poor diffusion signal quality",
-                    "Insufficient streamline density for reliable connectivity analysis",
-                ],
-                "notes": "Tractography failed quality control. Possible motion artifacts or insufficient b-values in DTI acquisition.",
-            },
-        },
-    ]
-    
-    stats = {
-        "total_points": len(rows),
-        "alzheimer_count": sum(1 for _, _, p in rows if p and p.disease_type == DiseaseType.ALZHEIMER),
-        "parkinson_count": sum(1 for _, _, p in rows if p and p.disease_type == DiseaseType.PARKINSON),
-        "normal_count": sum(1 for _, _, p in rows if not p or p.risk_level == RiskLevel.LOW),
-    }
-    
-    return {
-        "qc_data": {"pipelines": pipelines},
-        "stats": stats,
-    }
-
-
-@router.post("/load-sample-data", status_code=status.HTTP_201_CREATED)
-async def load_sample_data(
-    db: AsyncSession = Depends(get_db),
-    # current_user=Depends(require_role("admin")),  # Disabled for development
-):
-    """Load sample 3D analysis data"""
-    
-    # This would typically load additional structured data for 3D visualization
-    # For now, we'll just return success as the main data comes from existing patients
-    
-    return {
-        "message": "Sample data loaded successfully",
-        "data_loaded": True,
-    }
-
-
+def generate_quality_control_view(rows):
+    raise HTTPException(status_code=422, detail="Imaging pipeline QC measurements are not available in this dataset.")

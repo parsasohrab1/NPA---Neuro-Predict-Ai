@@ -92,7 +92,7 @@ class TestAIModelService:
         assert 'risk_level' in result['alzheimer']
         assert 'confidence' in result['alzheimer']
         assert 0 <= result['alzheimer']['risk_score'] <= 1
-        assert 0 <= result['alzheimer']['confidence'] <= 1
+        assert result['alzheimer']['confidence'] is None
     
     def test_prediction_with_missing_data(self):
         """Test prediction with missing optional data"""
@@ -123,17 +123,11 @@ class TestAIModelService:
         # High risk
         assert service._determine_risk_level(0.8).value == "high"
     
-    def test_confidence_calculation(self):
-        """Test confidence score calculation"""
+    def test_uncalibrated_confidence_is_unavailable(self):
         service = AIModelService()
-        
-        # High confidence (close to 0 or 1)
-        assert service._calculate_confidence(0.9) > 0.7
-        assert service._calculate_confidence(0.1) > 0.7
-        
-        # Low confidence (close to 0.5)
-        assert service._calculate_confidence(0.5) < 0.3
-    
+        assert service._calculate_confidence(0.9) is None
+        assert service._calculate_confidence(0.5) is None
+
     def test_feature_importance_calculation(self):
         """Test feature importance calculation"""
         service = AIModelService()

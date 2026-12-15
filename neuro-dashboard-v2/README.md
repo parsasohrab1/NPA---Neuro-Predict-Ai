@@ -36,3 +36,12 @@ recreate voice.js from the checksum-verified archive. UCI describes 31 people;
 the downloaded file contains 32 distinct subject codes across 195 recordings.
 These data are separate from synthetic clinical records. Repeated recordings
 must not be treated as independent participants for model evaluation.
+
+## Optional authenticated backend connection
+
+Set the Worker variable `BACKEND_ORIGIN` to the HTTPS origin of a deployed
+NeuroPredict backend. The Worker proxies only login and the authenticated patient
+list. It does not store tokens or cache API responses. The backend must enforce
+patient assignments. Without an origin the connection panel reports unavailable.
+Use a trusted HTTPS backend and validate its security and clinical governance
+before processing patient records. The public research cohort remains separate.

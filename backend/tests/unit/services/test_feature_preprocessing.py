@@ -65,3 +65,22 @@ def test_promote_checkpoint_with_sidecar(tmp_path):
     save_preprocessing(source, scaler)
     copy_checkpoint(source, target)
     np.testing.assert_array_equal(load_preprocessing(source)[0], load_preprocessing(target)[0])
+
+
+def test_training_rejects_missing_labels_and_features():
+    from app.services.feature_preprocessing import validate_training_frame
+    with pytest.raises(ValueError, match="Missing training columns"):
+        validate_training_frame(pd.DataFrame({"age":[40,60]}))
+
+
+def test_training_rejects_nonbinary_labels_and_missing_values():
+    from app.services.feature_preprocessing import CLINICAL_DEFAULTS, validate_training_frame
+    frame = pd.DataFrame([{**CLINICAL_DEFAULTS, "alzheimer_label":i, "parkinson_label":i} for i in [0,1]])
+    validate_training_frame(frame)
+    frame.loc[1, "age"] = float("nan")
+    with pytest.raises(ValueError, match="Non-finite"):
+        validate_training_frame(frame)
+    frame.loc[1, "age"] = 60
+    frame.loc[1, "alzheimer_label"] = 2
+    with pytest.raises(ValueError, match="binary"):
+        validate_training_frame(frame)

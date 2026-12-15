@@ -1,5 +1,4 @@
 import { create } from 'zustand'
-import { persist } from 'zustand/middleware'
 import axios from 'axios'
 
 const API_URL = '/api/v1'
@@ -21,9 +20,11 @@ interface AuthState {
   setUser: (user: User) => void
 }
 
-export const useAuthStore = create<AuthState>()(
-  persist(
-    (set) => ({
+// Remove tokens persisted by older versions.
+try { localStorage.removeItem('auth-storage') } catch { /* Storage may be unavailable. */ }
+
+// Keep access tokens in memory. Reloading the page requires signing in again.
+export const useAuthStore = create<AuthState>()((set) => ({
       user: null,
       token: null,
       isAuthenticated: false,
@@ -40,8 +41,14 @@ export const useAuthStore = create<AuthState>()(
         axios.defaults.headers.common['Authorization'] = `Bearer ${access_token}`
 
         // Get user info
-        const userResponse = await axios.get(`${API_URL}/auth/me`)
-        const user = userResponse.data
+        let user: User
+        try {
+          const userResponse = await axios.get(`${API_URL}/auth/me`)
+          user = userResponse.data
+        } catch (error) {
+          delete axios.defaults.headers.common['Authorization']
+          throw error
+        }
 
         set({ 
           token: access_token, 
@@ -62,16 +69,4 @@ export const useAuthStore = create<AuthState>()(
       setUser: (user: User) => {
         set({ user })
       },
-    }),
-    {
-      name: 'auth-storage',
-    }
-  )
-)
-
-// Set token from storage on app load
-const token = useAuthStore.getState().token
-if (token) {
-  axios.defaults.headers.common['Authorization'] = `Bearer ${token}`
-}
-
+ }))

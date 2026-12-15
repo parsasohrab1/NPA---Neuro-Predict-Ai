@@ -141,40 +141,13 @@ class AIModelService:
         else:
             return RiskLevel.HIGH
     
-    def _calculate_confidence(self, probability: float) -> float:
-        """
-        Return a heuristic score extremity, not calibrated clinical confidence.
-        """
-        return 2.0 * abs(probability - 0.5)
-    
-    def _calculate_feature_importance(self, features: np.ndarray, 
-                                     alzheimer_prob: float, 
-                                     parkinson_prob: float) -> Dict[str, float]:
-        """
-        Calculate feature importance using simple attribution
-        In production, use methods like SHAP or Integrated Gradients
-        """
-        importance = {}
-        
-        # Simple feature importance based on feature values and prediction
-        # This is a placeholder - in production use proper explainability methods
-        for i, (feat_name, feat_value) in enumerate(zip(self.feature_names, features)):
-            # Simple heuristic importance
-            if 'alzheimer' in feat_name.lower() or feat_name in ['mmse_score', 'hippocampal_volume', 'tau_protein']:
-                importance[feat_name] = float(abs(feat_value - 0.5) * alzheimer_prob)
-            elif 'parkinson' in feat_name.lower() or feat_name in ['dopamine_level']:
-                importance[feat_name] = float(abs(feat_value - 0.5) * parkinson_prob)
-            else:
-                importance[feat_name] = float(abs(feat_value - 0.5) * max(alzheimer_prob, parkinson_prob))
-        
-        # Normalize importance scores
-        total = sum(importance.values())
-        if total > 0:
-            importance = {k: v/total for k, v in importance.items()}
-        
-        # Return top 10 most important features
-        sorted_importance = sorted(importance.items(), key=lambda x: x[1], reverse=True)
-        return dict(sorted_importance[:10])
+    def _calculate_confidence(self, probability: float):
+        """No calibrated uncertainty estimate is available for this model."""
+        return None
+
+    def _calculate_feature_importance(self, features, alzheimer_prob, parkinson_prob):
+        """No validated attribution method is configured."""
+        return {}
 
     def _compute_attention_scores(self, feature_importance: Dict[str, float]) -> Dict[str, float]:
         """The current network has no attention mechanism. Do not invent weights."""
@@ -183,42 +156,9 @@ class AIModelService:
     def _generate_recommendations(self, alzheimer_risk: float, 
                                  parkinson_risk: float,
                                  patient_data: Dict) -> str:
-        """Generate clinical recommendations based on predictions"""
-        recommendations = []
-        
-        if alzheimer_risk > 0.66:
-            recommendations.append("⚠️ High Alzheimer's risk detected:")
-            recommendations.append("- Immediate neurological consultation recommended")
-            recommendations.append("- Consider comprehensive neuropsychological testing")
-            recommendations.append("- Evaluate for amyloid PET imaging")
-            recommendations.append("- Discuss treatment options and clinical trial eligibility")
-        elif alzheimer_risk > 0.33:
-            recommendations.append("⚡ Moderate Alzheimer's risk detected:")
-            recommendations.append("- Schedule follow-up cognitive assessment in 6 months")
-            recommendations.append("- Implement cognitive training programs")
-            recommendations.append("- Consider lifestyle interventions (exercise, diet, social engagement)")
-        
-        if parkinson_risk > 0.66:
-            recommendations.append("\n⚠️ High Parkinson's risk detected:")
-            recommendations.append("- Immediate movement disorder specialist consultation")
-            recommendations.append("- Consider DaT scan for dopamine transporter imaging")
-            recommendations.append("- Evaluate motor symptoms and potential treatment")
-        elif parkinson_risk > 0.33:
-            recommendations.append("\n⚡ Moderate Parkinson's risk detected:")
-            recommendations.append("- Monitor for motor symptoms development")
-            recommendations.append("- Schedule neurological follow-up in 6 months")
-        
-        # General recommendations
-        if not recommendations:
-            recommendations.append("✓ Low risk detected - Continue regular health monitoring")
-        
-        recommendations.append("\n📋 General recommendations:")
-        recommendations.append("- Maintain cognitive and physical activity")
-        recommendations.append("- Ensure adequate sleep and stress management")
-        recommendations.append("- Follow Mediterranean diet rich in omega-3 fatty acids")
-        recommendations.append("- Regular cardiovascular exercise (150 min/week)")
-        
-        return "\n".join(recommendations)
+        """Avoid patient-specific recommendations from unvalidated scores."""
+        return ("Research output only. These scores are not clinically validated "
+                "and must not be used for diagnosis or treatment decisions.")
 
     def _run_inference_sync(self, patient_data: Dict) -> Dict:
         """
@@ -301,17 +241,7 @@ class AIModelService:
                 alzheimer_confidence = self._calculate_confidence(alzheimer_prob)
                 parkinson_confidence = self._calculate_confidence(parkinson_prob)
                 
-                feature_importance = {
-                    'age': 0.25,
-                    'mmse_score': 0.20,
-                    'tau_protein': 0.15,
-                    'hippocampal_volume': 0.12,
-                    'moca_score': 0.10,
-                    'dopamine_level': 0.08,
-                    'apoe_e4_status': 0.05,
-                    'cortical_thickness': 0.03,
-                    'ventricular_volume': 0.02
-                }
+                feature_importance = {}
                 attention_scores = self._compute_attention_scores(feature_importance)
                 recommendations = self._generate_recommendations(
                     alzheimer_prob, parkinson_prob, patient_data

@@ -41,7 +41,7 @@ const records = window.NP_DATA.map((row,index) =>
 let nextIndex = records.length;
 const format = value => new Intl.NumberFormat("fa-IR").format(value);
 const decimal = value => new Intl.NumberFormat("fa-IR", { maximumFractionDigits: 1 }).format(value);
-const viewNames = { overview: "نمای کلی", patients: "بیماران", analytics: "تحلیل داده‌ها", model: "وضعیت مدل", quality: "کیفیت داده", import: "ورود داده محلی", voice: "داده واقعی صوت", mri: "MRI واقعی" };
+const viewNames = { live: "اتصال به سامانه", overview: "نمای کلی", patients: "بیماران", analytics: "تحلیل داده‌ها", model: "وضعیت مدل", quality: "کیفیت داده", import: "ورود داده محلی", voice: "داده واقعی صوت", mri: "MRI واقعی" };
 let view = "overview";
 let search = "";
 let filter = "all";
@@ -399,6 +399,73 @@ function qualityPanel() {
     results.map(([title,n]) => '<div class="quality-row"><span>' + title + '</span><b class="' + (n ? 'quality-warn' : 'quality-ok') + '">' + format(n) + ' مورد</b></div>').join("") +
     '<p class="sub">این بررسی‌ها اعتبار بالینی یا صحت تشخیص را تأیید نمی‌کنند.</p></section>';
 }
+// Live records remain separate from the illustrative cohort. Tokens stay in memory.
+let liveToken = null;
+let liveRows = [];
+let liveMessage = "";
+let liveConfigured = false;
+
+function livePanel() {
+  return heading("اتصال به سامانه", "دسترسی امن به پرونده‌های تخصیص‌یافته") +
+    '<section class="panel"><p class="sub" id="live-status" role="status"></p>' +
+    '<form id="live-login"><label>نام کاربری <input name="username" autocomplete="username" required></label> ' +
+    '<label>رمز عبور <input name="password" type="password" autocomplete="current-password" required></label> ' +
+    '<button class="secondary" type="submit">ورود</button></form>' +
+    '<button class="secondary" id="live-logout" hidden>خروج</button><ul id="live-results"></ul></section>';
+}
+function updateLivePanel() {
+  const status = document.getElementById("live-status");
+  if (!status) return;
+  status.textContent = liveMessage || (liveConfigured ? "برای ورود مشخصات را وارد کنید." : "نشانی سامانه پیکربندی نشده است.");
+  document.getElementById("live-login").hidden = !liveConfigured || !!liveToken;
+  document.getElementById("live-logout").hidden = !liveToken;
+  const list = document.getElementById("live-results");
+  list.replaceChildren();
+  liveRows.forEach(row => {
+    const item = document.createElement("li");
+    item.textContent = "شناسه پرونده: " + row.id;
+    list.append(item);
+  });
+}
+async function checkLiveConnection() {
+  try {
+    const response = await fetch("/api/connection", {cache:"no-store"});
+    liveConfigured = response.ok && (await response.json()).configured === true;
+  } catch { liveConfigured = false; }
+  updateLivePanel();
+}
+document.addEventListener("submit", async event => {
+  if (event.target.id !== "live-login") return;
+  event.preventDefault();
+  const form = event.target;
+  const data = new FormData(form);
+  const credentials = new URLSearchParams({username:data.get("username"), password:data.get("password")});
+  form.reset();
+  liveMessage = "در حال اتصال…"; updateLivePanel();
+  try {
+    const login = await fetch("/api/v1/auth/login", {method:"POST", body:credentials, cache:"no-store"});
+    if (!login.ok) throw new Error("ورود انجام نشد.");
+    const result = await login.json();
+    if (typeof result.access_token !== "string") throw new Error("پاسخ ورود نامعتبر است.");
+    const response = await fetch("/api/v1/patients/?limit=100", {
+      headers:{Authorization:"Bearer " + result.access_token}, cache:"no-store"
+    });
+    if (!response.ok) throw new Error("دریافت پرونده‌ها انجام نشد.");
+    const rows = await response.json();
+    if (!Array.isArray(rows)) throw new Error("پاسخ پرونده‌ها نامعتبر است.");
+    liveToken = result.access_token;
+    liveRows = rows.map(r => ({id:r.id}));
+    liveMessage = "تعداد پرونده‌های این صفحه: " + format(liveRows.length);
+  } catch (error) {
+    liveToken = null; liveRows = []; liveMessage = error.message || "خطای اتصال";
+  }
+  updateLivePanel();
+});
+document.addEventListener("click", event => {
+  if (!event.target.closest("#live-logout")) return;
+  liveToken = null; liveRows = []; liveMessage = "از سامانه خارج شدید."; updateLivePanel();
+});
+
 function render() {
   document.getElementById("crumb").textContent = viewNames[view];
   document.querySelectorAll(".nav").forEach(button => {
@@ -415,6 +482,10 @@ function render() {
   } else if (view === "analytics") {
     content.innerHTML = heading("تحلیل داده‌ها", "تحلیل توصیفی گروه‌های پژوهشی", exportButton()) +
       cohortControls() + '<section class="charts">' + trendPanel() + cohortPanel() + '</section>' + analysisPanel() + distributionPanel();
+  } else if (view === "live") {
+    content.innerHTML = livePanel();
+    updateLivePanel();
+    checkLiveConnection();
   } else if (view === "mri") {
     content.innerHTML = mriPanel();
   } else if (view === "voice") {

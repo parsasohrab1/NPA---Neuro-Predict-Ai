@@ -46,6 +46,7 @@ export default function PredictionResultPage() {
           ← Back to Patient
         </Link>
         <h1 className="text-3xl font-bold text-gray-900 mb-2">Prediction Results</h1>
+        <p className="text-amber-700">Research only. Clinical validity has not been established.</p>
         <p className="text-gray-600">
           {patient && `${patient.first_name} ${patient.last_name} • `}
           {new Date(prediction.created_at).toLocaleString()}
@@ -79,20 +80,22 @@ export default function PredictionResultPage() {
               </div>
             </div>
 
+            {prediction.alzheimer_prediction.confidence != null ? (
             <div>
               <span className="text-sm text-gray-600">Confidence</span>
               <div className="flex items-center mt-1">
                 <div className="flex-1 bg-gray-200 rounded-full h-2">
                   <div
                     className="bg-primary-500 h-2 rounded-full"
-                    style={{ width: `${prediction.alzheimer_prediction.confidence * 100}%` }}
+                    style={{ width: `${prediction.alzheimer_prediction.confidence! * 100}%` }}
                   ></div>
                 </div>
                 <span className="ml-3 text-sm font-medium">
-                  {(prediction.alzheimer_prediction.confidence * 100).toFixed(0)}%
+                  {(prediction.alzheimer_prediction.confidence! * 100).toFixed(0)}%
                 </span>
               </div>
             </div>
+            ) : <p className="text-sm text-gray-600">Calibrated confidence unavailable</p>}
           </div>
         )}
 
@@ -121,20 +124,22 @@ export default function PredictionResultPage() {
               </div>
             </div>
 
+            {prediction.parkinson_prediction.confidence != null ? (
             <div>
               <span className="text-sm text-gray-600">Confidence</span>
               <div className="flex items-center mt-1">
                 <div className="flex-1 bg-gray-200 rounded-full h-2">
                   <div
                     className="bg-primary-500 h-2 rounded-full"
-                    style={{ width: `${prediction.parkinson_prediction.confidence * 100}%` }}
+                    style={{ width: `${prediction.parkinson_prediction.confidence! * 100}%` }}
                   ></div>
                 </div>
                 <span className="ml-3 text-sm font-medium">
-                  {(prediction.parkinson_prediction.confidence * 100).toFixed(0)}%
+                  {(prediction.parkinson_prediction.confidence! * 100).toFixed(0)}%
                 </span>
               </div>
             </div>
+            ) : <p className="text-sm text-gray-600">Calibrated confidence unavailable</p>}
           </div>
         )}
       </div>

@@ -290,6 +290,22 @@ async def health_check():
     }
 
 
+@app.get("/ready", tags=["Health"])
+async def readiness_check():
+    """Report infrastructure and checkpoint readiness without clinical claims."""
+    from .services.ai_model_service import ai_model_service
+    health = await health_check()
+    if isinstance(health, JSONResponse):
+        return health
+    if ai_model_service.availability() != "checkpoint_loaded":
+        return JSONResponse(status_code=503, content={
+            "status": "not_ready", "model": "unavailable",
+            "clinical_validation": "not_established",
+        })
+    return {"status": "ready", "model": "checkpoint_loaded",
+            "clinical_validation": "not_established"}
+
+
 # Prometheus metrics endpoint
 @app.get("/metrics", tags=["Monitoring"])
 async def metrics():
@@ -320,7 +336,8 @@ app.include_router(analytics.router, prefix=settings.API_V1_PREFIX)
 app.include_router(users.router, prefix=settings.API_V1_PREFIX)
 app.include_router(monitoring.router, prefix=settings.API_V1_PREFIX)
 app.include_router(websocket.router, prefix=settings.API_V1_PREFIX)
-app.include_router(mock_data.router, prefix=settings.API_V1_PREFIX)  # Mock data for development
+if settings.ENVIRONMENT in {"development", "test"} and settings.ALLOW_MOCK_PREDICTIONS:
+    app.include_router(mock_data.router, prefix=settings.API_V1_PREFIX)
 app.include_router(optimization.router, prefix=settings.API_V1_PREFIX)
 app.include_router(disease_tracking.router, prefix=settings.API_V1_PREFIX)
 app.include_router(data_monitoring.router, prefix=settings.API_V1_PREFIX)

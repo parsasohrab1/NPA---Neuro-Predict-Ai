@@ -1,7 +1,7 @@
 """
 Generate 100,000 patients for NPA project
 - 50,000 Synthetic (3,000 AD + 3,000 PD + 44,000 Normal)
-- 50,000 Real (7,000 AD + 7,000 PD + 36,000 Normal)
+- 50,000 additional synthetic (7,000 AD + 7,000 PD + 36,000 Normal)
 """
 import pandas as pd
 import numpy as np
@@ -264,7 +264,7 @@ print(f"      To use actual real data, uncomment the real data loading section."
 print(f"\n   Creating real-based dataset structure...")
 df_real = generate_synthetic_patients(36000, 7000, 7000)
 df_real['patient_id'] = 'REAL_' + df_real['patient_id'].str[4:]
-df_real['data_source'] = 'Real-Based'
+df_real['data_source'] = 'Synthetic-RealInspired'
 
 # Save in batches
 print(f"\n   💾 Saving real-based data in batches...")
