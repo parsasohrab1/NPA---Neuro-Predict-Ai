@@ -4,7 +4,6 @@ Patient Management API Endpoints
 from fastapi import APIRouter, Depends, HTTPException, status, Query
 from sqlalchemy.ext.asyncio import AsyncSession
 from sqlalchemy import select
-from sqlalchemy.orm import selectinload
 from typing import List, Optional
 
 from ..db.session import get_db
@@ -65,8 +64,8 @@ async def get_patients(
             (Patient.patient_id.ilike(f"%{search}%"))
         )
     
-    # Apply pagination
-    query = query.offset(skip).limit(limit)
+    # Use a unique ordering before applying offset pagination.
+    query = query.order_by(Patient.id).offset(skip).limit(limit)
     
     result = await db.execute(query)
     patients = result.scalars().all()
