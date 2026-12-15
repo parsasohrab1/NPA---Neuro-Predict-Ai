@@ -1,0 +1,135 @@
+name: Daily product watch
+
+on:
+  schedule:
+    - cron: "30 5 * * *" # 05:30 UTC daily
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  issues: write
+
+concurrency:
+  group: daily-product-watch
+  cancel-in-progress: false
+
+jobs:
+  daily-watch:
+    name: Smoke, deps, competitor watch, scorecard
+    runs-on: ubuntu-latest
+    timeout-minutes: 40
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+          cache: "pip"
+          cache-dependency-path: backend/requirements.txt
+
+      - name: Install backend tooling (light)
+        working-directory: backend
+        run: |
+          python -m pip install --upgrade pip
+          pip install -r requirements.txt
+          pip install ruff pip-audit pytest
+
+      - name: Setup Node (for frontend outdated/audit when lockfile present)
+        uses: actions/setup-node@v4
+        with:
+          node-version: "20"
+          cache: "npm"
+          cache-dependency-path: frontend/package-lock.json
+
+      - name: Install frontend deps (if lockfile)
+        working-directory: frontend
+        run: |
+          if [ -f package-lock.json ]; then npm ci; else npm install --no-fund --no-audit; fi
+        continue-on-error: true
+
+      - name: Ensure daily-watch label exists
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          gh label create daily-watch --color B60205 --description "Automated daily product watch" 2>/dev/null || true
+
+      - name: Run daily watch
+        env:
+          DAILY_WATCH_STRICT: "1"
+          PYTHONPATH: ${{ github.workspace }}/backend
+        run: |
+          chmod +x ops/daily-watch/smoke_checks.sh
+          python3 ops/daily-watch/run_daily_watch.py
+
+      - name: Upload report artifact
+        uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: daily-watch-report
+          path: |
+            ops/daily-watch/out/
+            ops/daily-watch/maturity-scorecard.md
+          retention-days: 30
+
+      - name: Upsert single daily-watch issue
+        if: always()
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -euo pipefail
+          BODY_FILE=$(mktemp)
+          {
+            echo "## NeuroPredict-AI daily watch"
+            echo
+            echo "**Regulatory:** TRL 3–4 — research use only. Not for clinical diagnosis. No clinical accuracy claimed."
+            echo
+            echo "Run: \`${GITHUB_SERVER_URL}/${GITHUB_REPOSITORY}/actions/runs/${GITHUB_RUN_ID}\`"
+            echo
+            if [ -f ops/daily-watch/out/report.md ]; then
+              echo "### Report"
+              echo
+              # Keep issue body bounded
+              head -n 120 ops/daily-watch/out/report.md
+            else
+              echo "_report.md missing — see workflow logs / artifact_"
+            fi
+            echo
+            echo "---"
+            echo "_Automated issue — label \`daily-watch\`. Do not open duplicates; this job updates the open issue._"
+          } > "$BODY_FILE"
+
+          ISSUE_NUM=$(gh issue list --label daily-watch --state open --json number --jq '.[0].number' || true)
+          TITLE="Daily product watch — NeuroPredict-AI"
+          if [ -n "${ISSUE_NUM}" ] && [ "${ISSUE_NUM}" != "null" ]; then
+            gh issue edit "$ISSUE_NUM" --title "$TITLE" --body-file "$BODY_FILE"
+            gh issue comment "$ISSUE_NUM" --body "Updated by workflow run ${GITHUB_RUN_ID} ($(date -u +%Y-%m-%dT%H:%MZ)). Artifact: daily-watch-report."
+          else
+            gh issue create --title "$TITLE" --label daily-watch --body-file "$BODY_FILE"
+          fi
+
+      - name: Optional webhook summary
+        continue-on-error: true
+        env:
+          NPA_WATCH_WEBHOOK_URL: ${{ secrets.NPA_WATCH_WEBHOOK_URL }}
+        run: |
+          python3 - <<'PY'
+          import json, os, urllib.request
+          url = os.environ.get("NPA_WATCH_WEBHOOK_URL")
+          if not url:
+              print("NPA_WATCH_WEBHOOK_URL not set; skipping")
+              raise SystemExit(0)
+          payload = {
+              "product": "NeuroPredict-AI",
+              "trl": "3-4",
+              "disclaimer": "Research use only. Not for clinical diagnosis.",
+              "run_id": os.environ.get("GITHUB_RUN_ID"),
+          }
+          req = urllib.request.Request(
+              url,
+              data=json.dumps(payload).encode(),
+              headers={"Content-Type": "application/json"},
+              method="POST",
+          )
+          urllib.request.urlopen(req, timeout=20)
+          PY
