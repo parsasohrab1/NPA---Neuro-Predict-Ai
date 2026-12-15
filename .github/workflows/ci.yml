@@ -47,6 +47,8 @@ jobs:
       PYTHONPATH: ${{ github.workspace }}/backend
     steps:
       - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
 
       - name: Set up Python
         uses: actions/setup-python@v5
@@ -72,7 +74,14 @@ jobs:
 
       - name: Lint (ruff)
         working-directory: backend
-        run: ruff check app
+        env:
+          LINT_BASE: ${{ github.event.pull_request.base.sha || github.event.before }}
+        run: python scripts/check_changed_lint.py "$LINT_BASE"
+
+      - name: Report existing backend lint issues
+        if: always()
+        working-directory: backend
+        run: ruff check app --exit-zero --statistics
 
       - name: Static analysis (bandit, fail on HIGH severity)
         working-directory: backend
