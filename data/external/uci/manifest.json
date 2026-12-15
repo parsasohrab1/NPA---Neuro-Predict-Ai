@@ -1,0 +1,42 @@
+{
+  "darwin": {
+    "file": "darwin.zip",
+    "url": "https://archive.ics.uci.edu/static/public/732/darwin.zip",
+    "source": "https://archive.ics.uci.edu/dataset/732/darwin",
+    "doi": "10.24432/C55D0K",
+    "license": "CC BY 4.0",
+    "citation": "Fontanella, F. (2022). DARWIN [Dataset]. UCI Machine Learning Repository. https://doi.org/10.24432/C55D0K",
+    "sha256": "5a728d6c2bfbf7bce8f52b0d4f188b4c35857d4653c47eff12d4a5ef3d9c1acf",
+    "member": "data.csv",
+    "rows": 174,
+    "subjects": 174,
+    "task": "Alzheimer versus healthy handwriting classification"
+  },
+  "parkinsons-telemonitoring": {
+    "file": "parkinsons-telemonitoring.zip",
+    "url": "https://archive.ics.uci.edu/static/public/189/parkinsons+telemonitoring.zip",
+    "source": "https://archive.ics.uci.edu/dataset/189/parkinsons+telemonitoring",
+    "doi": "10.24432/C5ZS3N",
+    "license": "CC BY 4.0",
+    "citation": "Tsanas, A. & Little, M. (2009). Parkinsons Telemonitoring [Dataset]. UCI Machine Learning Repository. https://doi.org/10.24432/C5ZS3N",
+    "sha256": "2f82bb0ef96fa7d8d7edf4d97b89173e07c2cca7723440a64bc38918a83345df",
+    "member": "parkinsons_updrs.data",
+    "rows": 5875,
+    "subjects": 42,
+    "task": "Motor and total UPDRS regression in Parkinson disease"
+  },
+  "parkinsons": {
+    "file": "parkinsons.zip",
+    "url": "https://archive.ics.uci.edu/static/public/174/parkinsons.zip",
+    "source": "https://archive.ics.uci.edu/dataset/174/Parkinson",
+    "doi": "10.24432/C59C74",
+    "license": "CC BY 4.0",
+    "citation": "Little, M. (2007). Parkinsons [Dataset]. UCI Machine Learning Repository. https://doi.org/10.24432/C59C74",
+    "sha256": "9baccfbcdac15d6d9347b37c2a352fb31d65c52e367df5a47d7543a55c75b0ab",
+    "member": "parkinsons.data",
+    "rows": 195,
+    "subjects": 32,
+    "task": "Parkinson versus healthy voice classification",
+    "subject_count_note": "32 distinct recording-name subject codes; UCI describes 31 participants."
+  }
+}
