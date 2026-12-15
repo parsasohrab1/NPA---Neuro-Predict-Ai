@@ -8,7 +8,7 @@ from sqlalchemy import select
 from datetime import datetime
 
 from ..db.session import get_db
-from ..models.user import User
+from ..models.user import User, UserRole
 from ..schemas.user import UserCreate, UserResponse, Token
 from ..core.security import (
     verify_password,
@@ -27,6 +27,9 @@ async def register(
     db: AsyncSession = Depends(get_db)
 ):
     """Register a new user"""
+    if user_data.role != UserRole.VIEWER:
+        raise HTTPException(status_code=403, detail="Role assignment requires an administrator")
+
     # Check if user already exists
     result = await db.execute(
         select(User).where(
@@ -48,7 +51,9 @@ async def register(
         username=user_data.username,
         full_name=user_data.full_name,
         hashed_password=hashed_password,
-        role=user_data.role,
+        role=UserRole.VIEWER,
+        is_active=False,
+        is_verified=False,
         license_number=user_data.license_number,
         department=user_data.department,
         institution=user_data.institution
@@ -114,45 +119,4 @@ async def logout(current_user: User = Depends(get_current_user)):
     """Logout current user (client should discard tokens)"""
     return {"message": "Successfully logged out"}
 
-
-@router.post("/create-test-admin", response_model=UserResponse, status_code=status.HTTP_201_CREATED)
-async def create_test_admin(
-    db: AsyncSession = Depends(get_db)
-):
-    """Create a test admin user (Development only)"""
-    from ..models.user import UserRole
-    from ..core.config import settings
-    
-    if not settings.DEBUG:
-        raise HTTPException(
-            status_code=status.HTTP_403_FORBIDDEN,
-            detail="This endpoint is only available in development mode"
-        )
-    
-    # Check if admin exists
-    result = await db.execute(
-        select(User).where(User.username == 'admin')
-    )
-    existing = result.scalar_one_or_none()
-    
-    if existing:
-        return existing
-    
-    # Create admin
-    admin = User(
-        email="admin@neuropredict.ai",
-        username="admin",
-        full_name="System Administrator",
-        hashed_password=get_password_hash("admin123"),
-        role=UserRole.ADMIN,
-        is_active=True,
-        is_verified=True,
-        institution="NeuroPredict-AI"
-    )
-    
-    db.add(admin)
-    await db.commit()
-    await db.refresh(admin)
-    
-    return admin
 

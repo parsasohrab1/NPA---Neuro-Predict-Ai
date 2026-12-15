@@ -13,7 +13,8 @@ from ..models.patient import Patient
 from ..models.medical_record import MedicalRecord
 from ..schemas.patient import PatientCreate, PatientUpdate, PatientResponse
 from ..schemas.medical_record import MedicalRecordCreate, MedicalRecordResponse
-from ..core.security import get_current_user, require_role
+from ..core.security import require_role
+from ..services.prediction_access import can_access_patient
 
 router = APIRouter(prefix="/patients", tags=["Patients"])
 
@@ -22,7 +23,7 @@ router = APIRouter(prefix="/patients", tags=["Patients"])
 async def create_patient(
     patient_data: PatientCreate,
     db: AsyncSession = Depends(get_db),
-    current_user: User = Depends(require_role("nurse"))
+    current_user: User = Depends(require_role("doctor"))
 ):
     """Create a new patient (requires nurse role or higher)"""
     # Check if patient_id already exists
@@ -38,7 +39,12 @@ async def create_patient(
         )
     
     # Create new patient
-    new_patient = Patient(**patient_data.model_dump())
+    values = patient_data.model_dump()
+    if current_user.role != "admin":
+        if values.get("assigned_doctor_id") not in (None, current_user.id) or current_user.role != "doctor":
+            raise HTTPException(status_code=403, detail="Cannot assign another clinician")
+        values["assigned_doctor_id"] = current_user.id
+    new_patient = Patient(**values)
     db.add(new_patient)
     await db.commit()
     await db.refresh(new_patient)
@@ -52,11 +58,16 @@ async def get_patients(
     limit: int = Query(100, ge=1, le=1000),
     search: Optional[str] = None,
     db: AsyncSession = Depends(get_db),
-    current_user: User = Depends(get_current_user)
+    current_user: User = Depends(require_role("doctor"))
 ):
     """Get list of patients with pagination"""
     query = select(Patient)
-    
+    if current_user.role != "admin":
+        if current_user.role != "doctor":
+            query = query.where(False)
+        else:
+            query = query.where(Patient.assigned_doctor_id == current_user.id)
+
     # Search filter
     if search:
         query = query.where(
@@ -78,14 +89,14 @@ async def get_patients(
 async def get_patient_medical_records(
     patient_id: int,
     db: AsyncSession = Depends(get_db),
-    current_user: User = Depends(get_current_user)
+    current_user: User = Depends(require_role("doctor"))
 ):
     """Get medical records for a patient"""
     result = await db.execute(
         select(Patient).where(Patient.id == patient_id)
     )
     patient = result.scalar_one_or_none()
-    if not patient:
+    if not patient or not can_access_patient(current_user, patient):
         raise HTTPException(
             status_code=status.HTTP_404_NOT_FOUND,
             detail=f"Patient with ID {patient_id} not found"
@@ -104,14 +115,14 @@ async def create_patient_medical_record(
     patient_id: int,
     record_data: MedicalRecordCreate,
     db: AsyncSession = Depends(get_db),
-    current_user: User = Depends(require_role("nurse"))
+    current_user: User = Depends(require_role("doctor"))
 ):
     """Create a new medical record for a patient"""
     result = await db.execute(
         select(Patient).where(Patient.id == patient_id)
     )
     patient = result.scalar_one_or_none()
-    if not patient:
+    if not patient or not can_access_patient(current_user, patient):
         raise HTTPException(
             status_code=status.HTTP_404_NOT_FOUND,
             detail=f"Patient with ID {patient_id} not found"
@@ -130,7 +141,7 @@ async def create_patient_medical_record(
 async def get_patient(
     patient_id: int,
     db: AsyncSession = Depends(get_db),
-    current_user: User = Depends(get_current_user)
+    current_user: User = Depends(require_role("doctor"))
 ):
     """Get patient by ID"""
     result = await db.execute(
@@ -138,7 +149,7 @@ async def get_patient(
     )
     patient = result.scalar_one_or_none()
     
-    if not patient:
+    if not patient or not can_access_patient(current_user, patient):
         raise HTTPException(
             status_code=status.HTTP_404_NOT_FOUND,
             detail=f"Patient with ID {patient_id} not found"
@@ -152,7 +163,7 @@ async def update_patient(
     patient_id: int,
     patient_data: PatientUpdate,
     db: AsyncSession = Depends(get_db),
-    current_user: User = Depends(require_role("nurse"))
+    current_user: User = Depends(require_role("doctor"))
 ):
     """Update patient information"""
     result = await db.execute(
@@ -160,7 +171,7 @@ async def update_patient(
     )
     patient = result.scalar_one_or_none()
     
-    if not patient:
+    if not patient or not can_access_patient(current_user, patient):
         raise HTTPException(
             status_code=status.HTTP_404_NOT_FOUND,
             detail=f"Patient with ID {patient_id} not found"
@@ -168,6 +179,8 @@ async def update_patient(
     
     # Update fields
     update_data = patient_data.model_dump(exclude_unset=True)
+    if "assigned_doctor_id" in update_data and current_user.role != "admin":
+        raise HTTPException(status_code=403, detail="Only administrators can change assignments")
     for field, value in update_data.items():
         setattr(patient, field, value)
     
@@ -189,7 +202,7 @@ async def delete_patient(
     )
     patient = result.scalar_one_or_none()
     
-    if not patient:
+    if not patient or not can_access_patient(current_user, patient):
         raise HTTPException(
             status_code=status.HTTP_404_NOT_FOUND,
             detail=f"Patient with ID {patient_id} not found"

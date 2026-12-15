@@ -70,13 +70,13 @@ class PredictionRequest(BaseModel):
 class AlzheimerPrediction(BaseModel):
     risk_score: float = Field(..., ge=0.0, le=1.0)
     risk_level: RiskLevel
-    confidence: float = Field(..., ge=0.0, le=1.0)
+    confidence: Optional[float] = Field(None, ge=0.0, le=1.0)
 
 
 class ParkinsonPrediction(BaseModel):
     risk_score: float = Field(..., ge=0.0, le=1.0)
     risk_level: RiskLevel
-    confidence: float = Field(..., ge=0.0, le=1.0)
+    confidence: Optional[float] = Field(None, ge=0.0, le=1.0)
 
 
 class PredictionResponse(BaseModel):

@@ -21,7 +21,7 @@ import seaborn as sns
 
 from ...core.config import settings
 from ..ai_model_service import MultiModalNeuralNetwork
-from ..feature_preprocessing import frame_matrix, save_preprocessing, fit_training_scaler
+from ..feature_preprocessing import frame_matrix, save_preprocessing, fit_training_scaler, validate_training_frame
 
 logger = logging.getLogger(__name__)
 
@@ -85,6 +85,7 @@ class ModelTrainer:
         """
         if self.input_dim != 50:
             raise ValueError("The clinical feature schema requires input_dim=50")
+        validate_training_frame(df)
         X = frame_matrix(df)
         y_alzheimer = df['alzheimer_label'].values.astype(np.float32) if 'alzheimer_label' in df.columns else np.zeros(len(df), dtype=np.float32)
         y_parkinson = df['parkinson_label'].values.astype(np.float32) if 'parkinson_label' in df.columns else np.zeros(len(df), dtype=np.float32)

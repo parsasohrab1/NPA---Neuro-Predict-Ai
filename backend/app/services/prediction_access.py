@@ -1,0 +1,21 @@
+"""Patient-scoped access for prediction records."""
+from sqlalchemy import select
+from ..models.prediction import Prediction
+from ..models.patient import Patient
+
+def can_access_patient(user, patient):
+    """Prediction access is limited to the assigned clinician or an administrator."""
+    return user.role == "admin" or (
+        user.role == "doctor" and patient.assigned_doctor_id == user.id
+    )
+
+
+def scoped_predictions(user):
+    query = select(Prediction).join(Patient, Patient.id == Prediction.patient_id)
+    if user.role != "admin":
+        if user.role != "doctor":
+            return query.where(False)
+        query = query.where(Patient.assigned_doctor_id == user.id)
+    return query
+
+

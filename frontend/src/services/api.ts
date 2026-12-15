@@ -2,11 +2,8 @@ import axios from 'axios'
 import { mockDataService } from './mockData'
 
 const API_URL = '/api/v1'
-const USE_MOCK_DATA =
-  import.meta.env.VITE_USE_MOCK_DATA === undefined
-    ? true
-    :       import.meta.env.VITE_USE_MOCK_DATA === 'true' ||
-      import.meta.env.VITE_USE_MOCK_DATA === true
+// Live API is the default. Demo data requires an explicit build flag.
+const USE_MOCK_DATA = import.meta.env.VITE_USE_MOCK_DATA === 'true'
 
 /** Backend health check (proxied to backend /health) */
 export const backendHealthApi = {
@@ -85,12 +82,12 @@ export interface Prediction {
   alzheimer_prediction?: {
     risk_score: number
     risk_level: string
-    confidence: number
+    confidence: number | null
   }
   parkinson_prediction?: {
     risk_score: number
     risk_level: string
-    confidence: number
+    confidence: number | null
   }
   recommendations?: string
   feature_importance?: Record<string, number>

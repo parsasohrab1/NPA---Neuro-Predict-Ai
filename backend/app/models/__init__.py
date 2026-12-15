@@ -22,3 +22,7 @@ __all__ = [
     "AuditLog",
 ]
 
+
+# Register models referenced by relationship names before SQLAlchemy configures
+# mappers. Importing only an individual API module must also work.
+from . import security, longitudinal, data_fusion_report

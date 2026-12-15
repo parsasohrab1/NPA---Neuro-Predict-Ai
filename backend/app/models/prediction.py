@@ -81,6 +81,20 @@ class Prediction(Base):
     created_by_user = relationship("User", foreign_keys=[created_by], back_populates="predictions")
     longitudinal_visit = relationship("LongitudinalVisit", back_populates="prediction", uselist=False)
     
+    @property
+    def alzheimer_prediction(self):
+        if self.alzheimer_risk_score is None or self.alzheimer_risk_level is None:
+            return None
+        return {"risk_score": self.alzheimer_risk_score, "risk_level": self.alzheimer_risk_level,
+                "confidence": self.alzheimer_confidence}
+
+    @property
+    def parkinson_prediction(self):
+        if self.parkinson_risk_score is None or self.parkinson_risk_level is None:
+            return None
+        return {"risk_score": self.parkinson_risk_score, "risk_level": self.parkinson_risk_level,
+                "confidence": self.parkinson_confidence}
+
     def __repr__(self):
         return f"<Prediction(id={self.id}, patient_id={self.patient_id}, disease_type={self.disease_type})>"
 
