@@ -7,7 +7,7 @@ Download and verify with Python and pandas:
 
     python3 data/external/uci/loaders.py --download
 
-The original ZIPs are kept locally and excluded from Git. The loader keeps
+The original ZIPs are included with attribution. Keep the manifest and this README with any redistributed copies. The loader keeps
 subject identifiers separate from model features. Split repeated recordings by
 subject. DARWIN is handwriting data, Parkinsons is voice classification, and
 Telemonitoring is voice-based UPDRS regression in people with Parkinson disease.

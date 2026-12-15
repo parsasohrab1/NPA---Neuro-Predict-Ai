@@ -127,5 +127,3 @@ synthetic_neuro_dataset.csv
 alembic/versions/*.py
 !alembic/versions/
 
-# Licensed participant-level UCI data are downloaded locally.
-data/external/uci/*.zip
