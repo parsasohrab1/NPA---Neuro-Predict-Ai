@@ -14,7 +14,11 @@ import importlib
 import pytest
 from fastapi.testclient import TestClient
 
+from app.core.config import settings
+from app.core.security import get_current_user
+from app.db.session import get_db
 from app.main import app
+from app.models.user import User, UserRole
 
 
 @pytest.fixture(scope="module")
@@ -61,8 +65,6 @@ def test_critical_modules_importable(module_path: str) -> None:
 
 
 def test_secret_key_is_not_default() -> None:
-    from app.core.config import settings
-
     assert settings.SECRET_KEY, "SECRET_KEY must be configured"
     assert "CHANGE_THIS" not in settings.SECRET_KEY, (
         "Refusing to run with the placeholder SECRET_KEY from .env.example"
@@ -77,3 +79,47 @@ def test_debug_disabled_in_non_dev_env() -> None:
         assert settings.DEBUG is False, (
             f"DEBUG must be False in {settings.ENVIRONMENT} environment"
         )
+
+
+@pytest.mark.parametrize(
+    "path",
+    [
+        "/patients/",
+        "/patients/1",
+        "/patients/1/medical-records",
+        "/predictions/",
+        "/predictions/1",
+    ],
+)
+def test_medical_reads_require_login(smoke_client: TestClient, path: str) -> None:
+    response = smoke_client.get(f"{settings.API_V1_PREFIX}{path}")
+
+    assert response.status_code == 401
+    assert response.headers["www-authenticate"] == "Bearer"
+
+
+@pytest.mark.parametrize(
+    ("method", "path", "role", "payload"),
+    [
+        ("DELETE", "/patients/1", UserRole.DOCTOR, None),
+        ("POST", "/predictions/", UserRole.NURSE, {"patient_id": 1}),
+        ("POST", "/predictions/1/review", UserRole.NURSE, {"review_notes": "Reviewed"}),
+    ],
+)
+def test_medical_writes_enforce_role(
+    smoke_client: TestClient,
+    monkeypatch: pytest.MonkeyPatch,
+    method: str,
+    path: str,
+    role: UserRole,
+    payload: dict | None,
+) -> None:
+    # Supply an identity while keeping each route's real role dependency active.
+    monkeypatch.setitem(
+        app.dependency_overrides, get_current_user, lambda: User(role=role, is_active=True)
+    )
+    monkeypatch.setitem(app.dependency_overrides, get_db, lambda: None)
+
+    response = smoke_client.request(method, f"{settings.API_V1_PREFIX}{path}", json=payload)
+
+    assert response.status_code == 403
