@@ -23,3 +23,21 @@ contains 32 distinct codes although UCI describes 31 participants.
 These evaluations are internal holdouts from each source. Independent clinical
 validation and validation on the intended population remain outstanding.
 Attribution and licenses are in `data/external/uci/manifest.json`.
+
+## Neural research adaptations
+
+`neural.py` trains the NeuroPredict feature extractor and the appropriate
+Alzheimer or Parkinson head on each dataset's observed features. Telemonitoring
+uses a two-output linear regression head for motor and total UPDRS. The
+unobserved disease head is excluded from each checkpoint. This is not a trained
+50-input multimodal clinical checkpoint.
+
+Install CPU PyTorch 2.6 and the dependencies above, then run
+
+    python3 research/uci/neural.py --seed 42
+    python3 research/uci/check_neural.py
+
+The second command reloads the saved checkpoints and reproduces the reported
+holdout metrics. Feature schemas, scaler parameters and SHA-256 hashes accompany
+each checkpoint in `models/research_uci_neural`. Early stopping uses a separate
+subject-grouped validation split. All outputs are research-only.

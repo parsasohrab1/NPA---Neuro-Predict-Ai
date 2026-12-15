@@ -1,0 +1,41 @@
+{
+  "dataset": "darwin",
+  "research_only": true,
+  "architecture": "NeuroPredict feature extractor and task head",
+  "seed": 42,
+  "best_epoch": 28,
+  "validation_loss": 0.4672107994556427,
+  "archive_sha256": "5a728d6c2bfbf7bce8f52b0d4f188b4c35857d4653c47eff12d4a5ef3d9c1acf",
+  "license": "CC BY 4.0",
+  "split": "25% held-out subject codes; 20% of remaining codes for early stopping",
+  "subject_codes": {
+    "fit": 104,
+    "validation": 26,
+    "test": 44
+  },
+  "torch_version": "2.6.0+cpu",
+  "hidden_dims": [
+    64,
+    32
+  ],
+  "heldout_subject_metrics": {
+    "auc": 0.8322981366459627,
+    "balanced_accuracy": 0.7267080745341614,
+    "sensitivity": 0.7391304347826086,
+    "specificity": 0.7142857142857143
+  },
+  "heldout_ci": {
+    "valid_resamples": 1000,
+    "method": "subject bootstrap, percentile 95%",
+    "intervals": {
+      "auc": [
+        0.7020833333333333,
+        0.9410770404271548
+      ],
+      "balanced_accuracy": [
+        0.5908995215311004,
+        0.8625
+      ]
+    }
+  }
+}
