@@ -1,0 +1,12 @@
+{
+  "source": "https://openneuro.org/datasets/ds004504/versions/1.0.8",
+  "doi": "10.18112/openneuro.ds004504.v1.0.8",
+  "license": "CC0",
+  "citation": "Miltiadous et al. (2023), Data 8(6), 95. https://doi.org/10.3390/data8060095",
+  "sha256": {
+    "participants.tsv": "bd17cf02ec9733c9029d4a6d977b2918309b3c667ff9ceb1b5dce6e3cebccbc1",
+    "dataset_description.json": "062dbd4c3b815ed84caf23abf34d262aeb22081e8d75b19374a115a410dedfdd",
+    "README": "a551f7e4844f09515499da342605cbdc8aff86a627057048da95748ea6d3b48a",
+    "participants.json": "e479ba99b89ca756d8894ec14665780eada7c0e831ca2422699439d9ae98740c"
+  }
+}

@@ -1,0 +1,39 @@
+{
+  "research_only": true,
+  "seed": 42,
+  "best_epoch": 1,
+  "validation_loss": 0.6933099031448364,
+  "excluded_missing_education": 1,
+  "split_counts": {
+    "fit": 27,
+    "validation": 9,
+    "test": 9
+  },
+  "neuro_predict_encoder_pd_head": {
+    "auc": 0.9500000000000001,
+    "balanced_accuracy": 0.5,
+    "sensitivity": 1.0,
+    "specificity": 0.0
+  },
+  "logistic_baselines": {
+    "clinical_only": {
+      "auc": 0.65,
+      "balanced_accuracy": 0.65,
+      "sensitivity": 0.5,
+      "specificity": 0.8
+    },
+    "mri_only": {
+      "auc": 0.6,
+      "balanced_accuracy": 0.55,
+      "sensitivity": 0.5,
+      "specificity": 0.6
+    },
+    "clinical_and_mri": {
+      "auc": 0.65,
+      "balanced_accuracy": 0.45,
+      "sensitivity": 0.5,
+      "specificity": 0.4
+    }
+  },
+  "warning": "Small single-site internal holdout. No external validation. Scanner and cognitive confounding possible."
+}
