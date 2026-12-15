@@ -7,44 +7,56 @@ from httpx import AsyncClient
 
 class TestDoctorWorkflow:
     """E2E tests for doctor workflow"""
-    
+
     @pytest.mark.asyncio
     @pytest.mark.e2e
-    async def test_complete_doctor_workflow(self, client: AsyncClient, test_user, test_db):
+    async def test_complete_doctor_workflow(self, client: AsyncClient, test_user, monkeypatch):
         """Test complete doctor workflow: Login -> Dashboard -> Patient Management -> Prediction"""
-        from app.core.security import create_access_token
-        
+        from unittest.mock import AsyncMock
+
+        from app.api.predictions import ai_model_service
+
+        predict = AsyncMock(return_value={
+            "alzheimer": {"risk_score": 0.8, "risk_level": "high", "confidence": 0.9},
+            "parkinson": {"risk_score": 0.2, "risk_level": "low", "confidence": 0.9},
+            "model_version": "test-version",
+            "model_name": "test-model",
+            "feature_importance": {},
+            "recommendations": "Test recommendation",
+        })
+        monkeypatch.setattr(ai_model_service, "predict", predict)
+
         # 1. Login
         login_response = await client.post(
             "/api/v1/auth/login",
             data={
-                "username": test_user.email,
+                "username": test_user.username,
                 "password": "testpass123"
             }
         )
         assert login_response.status_code == 200
         token = login_response.json()["access_token"]
         headers = {"Authorization": f"Bearer {token}"}
-        
+
         # 2. View Dashboard (Get current user)
         me_response = await client.get("/api/v1/auth/me", headers=headers)
         assert me_response.status_code == 200
         user_data = me_response.json()
         assert user_data["role"] == "doctor"
-        
+
         # 3. View Patients List
-        patients_response = await client.get("/api/v1/patients", headers=headers)
+        patients_response = await client.get("/api/v1/patients/", headers=headers)
         assert patients_response.status_code == 200
-        
+
         # 4. Create New Patient
         patient_response = await client.post(
-            "/api/v1/patients",
+            "/api/v1/patients/",
             json={
+                "patient_id": "WORKFLOW-001",
                 "first_name": "E2E",
                 "last_name": "Patient",
                 "date_of_birth": "1955-03-15",
                 "gender": "male",
-                "email": "e2e.patient@test.com",
                 "phone": "+1234567890",
                 "address": "123 Test St"
             },
@@ -52,46 +64,29 @@ class TestDoctorWorkflow:
         )
         assert patient_response.status_code == 201
         patient_id = patient_response.json()["id"]
-        
-        # 5. Add Medical Record
-        from app.models.medical_record import MedicalRecord
-        from datetime import datetime
-        
-        medical_record = MedicalRecord(
-            patient_id=patient_id,
-            visit_date=datetime.now(),
-            visit_type="Initial",
-            mmse_score=24.0,
-            moca_score=23.0,
-            memory_score=48.0,
-            attention_score=48.0,
-            executive_function_score=48.0,
-            amyloid_beta=650.0,
-            tau_protein=220.0,
-            dopamine_level=95.0,
-            apoe_e4_status=True,
-            hippocampal_volume=3300.0,
-            cortical_thickness=2.2,
-            ventricular_volume=32000.0,
-            white_matter_hyperintensities=3.0,
-            brain_volume_total=1080000.0
+
+        # 5. Add a medical record through the API
+        record_response = await client.post(
+            f"/api/v1/patients/{patient_id}/medical-records",
+            json={"visit_date": "2025-01-15T10:00:00", "mmse_score": 24.0},
+            headers=headers,
         )
-        test_db.add(medical_record)
-        await test_db.commit()
-        
+        assert record_response.status_code == 201, record_response.text
+
         # 6. Create Prediction
         prediction_response = await client.post(
-            "/api/v1/predictions",
+            "/api/v1/predictions/",
             json={
                 "patient_id": patient_id,
                 "disease_type": "alzheimer"
             },
             headers=headers
         )
-        assert prediction_response.status_code == 201
+        assert prediction_response.status_code == 201, prediction_response.text
+        predict.assert_awaited_once()
         prediction_data = prediction_response.json()
         prediction_id = prediction_data["id"]
-        
+
         # 7. View Prediction Results
         view_prediction = await client.get(
             f"/api/v1/predictions/{prediction_id}",
@@ -99,26 +94,36 @@ class TestDoctorWorkflow:
         )
         assert view_prediction.status_code == 200
         pred_data = view_prediction.json()
-        assert "alzheimer" in pred_data
+        assert pred_data["patient_id"] == patient_id
+        assert pred_data["model_version"] == "test-version"
         assert "recommendations" in pred_data
-        
+
         # 8. Review Prediction
         review_response = await client.post(
             f"/api/v1/predictions/{prediction_id}/review",
             json={
                 "review_notes": "E2E test review - confirmed high risk",
-                "is_reviewed": True
+                "approved": True
             },
             headers=headers
         )
         assert review_response.status_code == 200
-        
+
         # 9. View Patient with Predictions
         patient_with_preds = await client.get(
             f"/api/v1/patients/{patient_id}",
             headers=headers
         )
         assert patient_with_preds.status_code == 200
+
+        report = await client.get("/api/v1/reports/summary", headers=headers)
+        assert report.status_code == 200, report.text
+        assert report.json()["statistics"] == {
+            "total_patients": 1,
+            "total_predictions": 1,
+            "high_risk_cases": 1,
+            "low_risk_cases": 0,
+        }
 
 
 class TestAdminWorkflow:

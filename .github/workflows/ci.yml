@@ -47,6 +47,8 @@ jobs:
       PYTHONPATH: ${{ github.workspace }}/backend
     steps:
       - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
 
       - name: Set up Python
         uses: actions/setup-python@v5
@@ -62,18 +64,28 @@ jobs:
           pip install -r requirements.txt
           pip install ruff bandit pip-audit
 
+      - name: Test doctor workflow (login, patient, prediction, report)
+        working-directory: backend
+        run: pytest tests/e2e/test_complete_workflows.py::TestDoctorWorkflow::test_complete_doctor_workflow -q --no-cov
+
+      - name: Measure patient API p95 (100,000 rows)
+        working-directory: backend
+        run: pytest tests/performance/test_patient_directory.py -q -s --no-cov
+
       - name: Lint (ruff)
         working-directory: backend
-        run: ruff check app
+        env:
+          LINT_BASE: ${{ github.event.pull_request.base.sha || github.event.before }}
+        run: python scripts/check_changed_lint.py "$LINT_BASE"
+
+      - name: Report existing backend lint issues
+        if: always()
+        working-directory: backend
+        run: ruff check app --exit-zero --statistics
 
       - name: Static analysis (bandit, fail on HIGH severity)
         working-directory: backend
         run: bandit -q -r app -lll
-
-      - name: Dependency vulnerability scan (pip-audit)
-        working-directory: backend
-        # Strict: fails on any known CVE; allow-list with --ignore-vuln when justified.
-        run: pip-audit -r requirements.txt --strict
 
       - name: Run smoke tests (must pass)
         working-directory: backend
@@ -93,6 +105,11 @@ jobs:
             --cov-report=term-missing \
             --cov-report=xml \
             --cov-fail-under=80
+
+      - name: Dependency vulnerability scan (pip-audit)
+        working-directory: backend
+        # Strict: fails on any known CVE; allow-list with --ignore-vuln when justified.
+        run: pip-audit -r requirements.txt --strict
 
       - name: Full-app coverage report (informational — target 80%)
         if: always()

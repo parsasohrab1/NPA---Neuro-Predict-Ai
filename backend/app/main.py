@@ -184,10 +184,6 @@ app.add_middleware(
 from fastapi.middleware.gzip import GZipMiddleware
 app.add_middleware(GZipMiddleware, minimum_size=1000)
 
-# Cache Middleware for GET responses (patients, predictions, analytics)
-from .middleware.cache_middleware import CacheMiddleware
-app.add_middleware(CacheMiddleware, cache_ttl=300)
-
 # Rate limiting for sensitive endpoints (POST /predictions, POST /auth)
 from .middleware.rate_limit_middleware import RateLimitMiddleware
 app.add_middleware(RateLimitMiddleware)

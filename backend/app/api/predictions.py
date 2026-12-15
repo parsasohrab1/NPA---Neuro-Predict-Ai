@@ -50,6 +50,7 @@ async def create_prediction(
     latest_mr_subq = (
         select(MedicalRecord.id)
         .where(MedicalRecord.patient_id == request.patient_id)
+        .correlate(Patient)
         .order_by(MedicalRecord.visit_date.desc())
         .limit(1)
         .scalar_subquery()
