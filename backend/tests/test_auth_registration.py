@@ -47,3 +47,25 @@ async def test_public_registration_cannot_assign_admin_role(monkeypatch):
     assert db.added is created
     assert created.role == UserRole.VIEWER
     assert created.hashed_password == "hashed-password"
+
+
+@pytest.mark.asyncio
+async def test_refresh_token_is_rejected_as_access_credential(monkeypatch):
+    from fastapi import HTTPException
+
+    from app.core import security
+
+    async def unexpected_db_query(_statement):
+        raise AssertionError("database must not be queried for a refresh token")
+
+    db = SimpleNamespace(execute=unexpected_db_query)
+    monkeypatch.setattr(
+        security,
+        "decode_token",
+        lambda _token: {"sub": "123", "type": "refresh"},
+    )
+
+    with pytest.raises(HTTPException) as exc_info:
+        await security.get_current_user(token="refresh-token", db=db)
+
+    assert exc_info.value.status_code == 401
