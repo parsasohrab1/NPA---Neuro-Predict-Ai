@@ -79,6 +79,8 @@ async def get_current_user(
     )
     
     payload = decode_token(token)
+    if payload.get("type") != "access":
+        raise credentials_exception
     user_id: str = payload.get("sub")
     
     if user_id is None:
@@ -101,6 +103,8 @@ async def get_current_user_from_token(token: str) -> Optional[User]:
     """Get user from token (for WebSocket authentication)"""
     try:
         payload = decode_token(token)
+        if payload.get("type") != "access":
+            return None
         user_id: str = payload.get("sub")
         
         if user_id is None:
