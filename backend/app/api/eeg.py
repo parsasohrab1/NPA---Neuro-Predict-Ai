@@ -12,7 +12,6 @@ import zipfile
 from pathlib import Path, PurePosixPath
 
 import joblib
-import numpy as np
 from fastapi import APIRouter, Depends, File, HTTPException, UploadFile, status
 
 from ..core.security import require_role
@@ -42,12 +41,18 @@ async def eeg_pipeline_status(current_user: User = Depends(require_role("doctor"
         except (OSError, json.JSONDecodeError):
             metrics = None
 
+    participant_table_present = (DATASET_DIR / "participants.tsv").is_file()
+    recording_count = len(list(DATASET_DIR.rglob("*_eeg.set"))) if DATASET_DIR.is_dir() else 0
+    dataset_status = "complete" if participant_table_present and recording_count >= 88 else ("partial" if participant_table_present or recording_count else "not_downloaded")
+
     return {
         "pipeline": "ds004504_eeg_research",
         "model_available": MODEL_PATH.is_file(),
         "metrics_available": metrics is not None,
         "training_status": "trained_research_baseline" if MODEL_PATH.is_file() else "not_trained",
-        "dataset_downloaded": (DATASET_DIR / "participants.tsv").is_file(),
+        "dataset_downloaded": dataset_status == "complete",
+        "dataset_status": dataset_status,
+        "recording_count": recording_count,
         "clinical_use": False,
         "metrics": metrics,
     }
