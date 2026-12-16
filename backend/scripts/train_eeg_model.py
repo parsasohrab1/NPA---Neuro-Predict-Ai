@@ -3,13 +3,17 @@ from __future__ import annotations
 
 import argparse
 import json
+import sys
 from pathlib import Path
+
+BACKEND_ROOT = Path(__file__).resolve().parents[1]
+REPOSITORY_ROOT = BACKEND_ROOT.parent
+if str(BACKEND_ROOT) not in sys.path:
+    sys.path.insert(0, str(BACKEND_ROOT))
 
 from app.services.eeg.dataset import build_feature_table
 from app.services.eeg.model import train_evaluate
 
-BACKEND_ROOT = Path(__file__).resolve().parents[1]
-REPOSITORY_ROOT = BACKEND_ROOT.parent
 
 def main() -> None:
     parser = argparse.ArgumentParser(description=__doc__)
@@ -41,6 +45,7 @@ def main() -> None:
     print(json.dumps(metrics, indent=2, ensure_ascii=False))
     print(f"Participant feature table: {feature_path}")
     print(f"Model artifact: {args.output_dir / 'eeg_on004504_logreg.joblib'}")
+
 
 if __name__ == "__main__":
     main()
