@@ -126,3 +126,8 @@ synthetic_neuro_dataset.csv
 # Alembic
 alembic/versions/*.py
 !alembic/versions/
+
+# External research datasets (never commit participant-level EEG/medical data)
+data/external/
+backend/data/external/
+backend/artifacts/eeg_ds004504/
