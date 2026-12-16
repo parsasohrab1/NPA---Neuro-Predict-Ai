@@ -16,10 +16,12 @@ from scipy.signal import welch
 LABEL_ALIASES = {
     "A": "Alzheimer", "AD": "Alzheimer", "ALZHEIMER": "Alzheimer",
     "ALZHEIMERS": "Alzheimer", "ALZHEIMERDISEASE": "Alzheimer",
+    "ALZHEIMERSDISEASE": "Alzheimer",
     "F": "FTD", "FTD": "FTD", "FRONTOTEMPORALDEMENTIA": "FTD",
     "FRONTOTEMPORAL": "FTD",
     "C": "Healthy", "CN": "Healthy", "HC": "Healthy",
     "CONTROL": "Healthy", "HEALTHY": "Healthy", "HEALTHYCONTROL": "Healthy",
+    "HEALTHYCONTROLS": "Healthy",
 }
 LABEL_COLUMNS = ("group", "diagnosis", "condition", "participant_group", "disease")
 RECORDING_SUFFIXES = {".set", ".edf", ".bdf", ".vhdr", ".fif"}
