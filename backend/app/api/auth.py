@@ -8,7 +8,7 @@ from sqlalchemy import select
 from datetime import datetime
 
 from ..db.session import get_db
-from ..models.user import User
+from ..models.user import User, UserRole
 from ..schemas.user import UserCreate, UserResponse, Token
 from ..core.security import (
     verify_password,
@@ -48,7 +48,9 @@ async def register(
         username=user_data.username,
         full_name=user_data.full_name,
         hashed_password=hashed_password,
-        role=user_data.role,
+        # Public self-registration must never grant a privileged role.
+        # Role changes belong to an authenticated administrator workflow.
+        role=UserRole.VIEWER,
         license_number=user_data.license_number,
         department=user_data.department,
         institution=user_data.institution
