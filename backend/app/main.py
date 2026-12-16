@@ -2,7 +2,7 @@
 NeuroPredict-AI Main Application
 FastAPI Backend for Alzheimer's and Parkinson's Disease Prediction
 """
-from fastapi import FastAPI, Request, status, HTTPException
+from fastapi import FastAPI, Depends, Request, status, HTTPException
 from fastapi.middleware.cors import CORSMiddleware
 from fastapi.responses import JSONResponse
 from contextlib import asynccontextmanager
@@ -12,6 +12,7 @@ from pathlib import Path
 from .core.config import settings
 from .db.session import init_db, close_db
 from .core.cache import cache_service
+from .core.security import require_clinical_access, require_role
 from .api import (
     auth,
     patients,
@@ -310,6 +311,9 @@ async def root():
 
 
 # Include routers
+# Every route must be authenticated unless listed in tests/security/test_route_protection.py
+ADMIN_ONLY = [Depends(require_role("admin"))]
+CLINICAL = [Depends(require_clinical_access)]
 app.include_router(auth.router, prefix=settings.API_V1_PREFIX)
 app.include_router(patients.router, prefix=settings.API_V1_PREFIX)
 app.include_router(predictions.router, prefix=settings.API_V1_PREFIX)
@@ -320,29 +324,30 @@ app.include_router(analytics.router, prefix=settings.API_V1_PREFIX)
 app.include_router(users.router, prefix=settings.API_V1_PREFIX)
 app.include_router(monitoring.router, prefix=settings.API_V1_PREFIX)
 app.include_router(websocket.router, prefix=settings.API_V1_PREFIX)
-app.include_router(mock_data.router, prefix=settings.API_V1_PREFIX)  # Mock data for development
+if settings.dev_endpoints_enabled:  # Mock data, development only
+    app.include_router(mock_data.router, prefix=settings.API_V1_PREFIX, dependencies=ADMIN_ONLY)
 app.include_router(optimization.router, prefix=settings.API_V1_PREFIX)
-app.include_router(disease_tracking.router, prefix=settings.API_V1_PREFIX)
-app.include_router(data_monitoring.router, prefix=settings.API_V1_PREFIX)
-app.include_router(admin.router, prefix=settings.API_V1_PREFIX)
-app.include_router(longitudinal.router, prefix=settings.API_V1_PREFIX)
-app.include_router(data_fusion.router, prefix=settings.API_V1_PREFIX)
-app.include_router(imaging.router, prefix=settings.API_V1_PREFIX)
-app.include_router(analysis_3d.router, prefix=settings.API_V1_PREFIX)
+app.include_router(disease_tracking.router, prefix=settings.API_V1_PREFIX, dependencies=CLINICAL)
+app.include_router(data_monitoring.router, prefix=settings.API_V1_PREFIX, dependencies=CLINICAL)
+app.include_router(admin.router, prefix=settings.API_V1_PREFIX, dependencies=ADMIN_ONLY)
+app.include_router(longitudinal.router, prefix=settings.API_V1_PREFIX, dependencies=CLINICAL)
+app.include_router(data_fusion.router, prefix=settings.API_V1_PREFIX, dependencies=CLINICAL)
+app.include_router(imaging.router, prefix=settings.API_V1_PREFIX, dependencies=CLINICAL)
+app.include_router(analysis_3d.router, prefix=settings.API_V1_PREFIX, dependencies=CLINICAL)
 app.include_router(backup.router, prefix=settings.API_V1_PREFIX)
 app.include_router(privacy.router, prefix=settings.API_V1_PREFIX)
 app.include_router(security.router, prefix=settings.API_V1_PREFIX)
-app.include_router(ops.router, prefix=settings.API_V1_PREFIX)
-app.include_router(webhooks.router, prefix=settings.API_V1_PREFIX)
+app.include_router(ops.router, prefix=settings.API_V1_PREFIX, dependencies=ADMIN_ONLY)
+app.include_router(webhooks.router, prefix=settings.API_V1_PREFIX, dependencies=ADMIN_ONLY)
 app.include_router(notifications.router, prefix=settings.API_V1_PREFIX)
-app.include_router(jobs.router, prefix=settings.API_V1_PREFIX)
-app.include_router(maintenance.router, prefix=settings.API_V1_PREFIX)
+app.include_router(jobs.router, prefix=settings.API_V1_PREFIX, dependencies=ADMIN_ONLY)
+app.include_router(maintenance.router, prefix=settings.API_V1_PREFIX, dependencies=ADMIN_ONLY)
 app.include_router(legal.router, prefix=settings.API_V1_PREFIX)
 app.include_router(products.router, prefix=settings.API_V1_PREFIX)
 app.include_router(support.router, prefix=settings.API_V1_PREFIX)
 app.include_router(rum.router, prefix=settings.API_V1_PREFIX)
 app.include_router(comments.router, prefix=settings.API_V1_PREFIX)
-app.include_router(system.router, prefix=settings.API_V1_PREFIX)
+app.include_router(system.router, prefix=settings.API_V1_PREFIX, dependencies=ADMIN_ONLY)
 logger.info("All routers registered")
 
 # Integration routers (optional)

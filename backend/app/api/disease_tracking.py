@@ -19,6 +19,8 @@ from ..models.prediction import Prediction, RiskLevel, DiseaseType
 from ..models.user import User, UserRole
 from ..services.ai_model_service import AIModelService
 
+from ..core.security import require_dev_endpoints, require_role
+
 router = APIRouter(prefix="/disease-tracking", tags=["Disease Tracking"])
 
 # Normal ranges for vital signs (for alerting) - (min, max) per range
@@ -841,7 +843,7 @@ async def get_all_patients_summary(
     return summary
 
 
-@router.post("/load-all-datasets")
+@router.post("/load-all-datasets", dependencies=[Depends(require_dev_endpoints), Depends(require_role("admin"))])
 async def load_all_datasets(
     db: AsyncSession = Depends(get_db),
     # current_user = Depends(require_role("admin")),  # Disabled for development
@@ -1041,7 +1043,7 @@ async def load_all_datasets(
     }
 
 
-@router.post("/load-sample-datasets")
+@router.post("/load-sample-datasets", dependencies=[Depends(require_dev_endpoints), Depends(require_role("admin"))])
 async def load_sample_datasets(
     db: AsyncSession = Depends(get_db),
     # current_user = Depends(require_role("admin")),  # Disabled for development
@@ -1399,7 +1401,7 @@ async def load_sample_datasets(
         )
 
 
-@router.post("/clear-all-data")
+@router.post("/clear-all-data", dependencies=[Depends(require_dev_endpoints), Depends(require_role("admin"))])
 async def clear_all_disease_tracking_data(
     db: AsyncSession = Depends(get_db),
     # current_user = Depends(require_role("admin")),  # Disabled for development
@@ -1464,7 +1466,7 @@ async def clear_all_disease_tracking_data(
         raise HTTPException(status_code=500, detail=f"Failed to clear data: {str(e)}")
 
 
-@router.post("/add-default-data")
+@router.post("/add-default-data", dependencies=[Depends(require_dev_endpoints), Depends(require_role("admin"))])
 async def add_default_data_for_all_patients(
     db: AsyncSession = Depends(get_db),
     # current_user = Depends(require_role("admin")),  # Disabled for development

@@ -28,7 +28,7 @@ spec:
       annotations:
         prometheus.io/scrape: "true"
         prometheus.io/port: "8000"
-        prometheus.io/path: "/api/v1/monitoring/metrics/prometheus"
+        prometheus.io/path: "/metrics"
     spec:
       serviceAccountName: neuropredict-backend
       securityContext:

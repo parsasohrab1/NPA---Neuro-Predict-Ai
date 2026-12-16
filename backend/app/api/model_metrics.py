@@ -11,6 +11,7 @@ import logging
 
 from ..db.session import get_db
 from ..core.security import require_role
+from ..core.security import get_current_active_user
 
 logger = logging.getLogger(__name__)
 
@@ -142,7 +143,7 @@ async def get_training_history(
         )
 
 
-@router.get("/summary")
+@router.get("/summary", dependencies=[Depends(get_current_active_user)])
 async def get_model_summary(
     # Auth disabled for dashboard in dev; enable require_role("admin") in production
 ) -> Dict[str, Any]:

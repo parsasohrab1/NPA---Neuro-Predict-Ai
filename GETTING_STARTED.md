@@ -42,7 +42,7 @@ Both frontends proxy `/api` to the backend, so you normally do not need to set `
 
 ```
 Username: admin
-Password: admin123
+Password: <YOUR_ADMIN_PASSWORD>
 ```
 
 ## What's Next?

@@ -22,6 +22,12 @@ from app.models.imaging import ImagingStudy
 from app.models.patient import Gender, Patient
 
 
+@pytest.fixture(autouse=True)
+def _signed_in(client, admin_auth_headers):
+    """These endpoints require authentication."""
+    client.headers.update(admin_auth_headers)
+
+
 class DummyUser:
     id = 1
     role = "doctor"

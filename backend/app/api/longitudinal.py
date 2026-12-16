@@ -32,6 +32,8 @@ from ..schemas.longitudinal import (
 )
 from ..services.longitudinal_service import longitudinal_service
 
+from ..core.security import require_dev_endpoints, require_role
+
 router = APIRouter(prefix="/longitudinal", tags=["Longitudinal Tracking"])
 
 
@@ -544,7 +546,7 @@ async def get_schedule_monitoring(
 
 
 @router.post(
-    "/load-sample-data",
+    "/load-sample-data", dependencies=[Depends(require_dev_endpoints), Depends(require_role("admin"))],
     status_code=status.HTTP_201_CREATED,
     summary="Load sample longitudinal data for testing",
 )

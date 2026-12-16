@@ -20,7 +20,7 @@ from ..schemas.data_fusion import (
 from ..services.data_fusion_service import DataFusionService
 from ..services.data_fusion_xai_service import get_data_fusion_xai_service
 from ..services.data_fusion_model_service import get_data_fusion_model_service
-from ..core.security import get_current_user
+from ..core.security import get_current_user, require_role
 
 router = APIRouter(prefix="/data-fusion", tags=["Data Fusion Reports"])
 
@@ -128,7 +128,7 @@ async def get_fusion_report(
 async def delete_fusion_report(
     report_id: int,
     db: AsyncSession = Depends(get_db),
-    # current_user: User = Depends(require_role("admin"))  # Disabled for development
+    current_user: User = Depends(require_role("admin")),
 ):
     """Delete a fusion report"""
     result = await db.execute(
@@ -152,7 +152,7 @@ async def delete_fusion_report(
 async def batch_generate_fusion_reports(
     patient_ids: List[int],
     db: AsyncSession = Depends(get_db),
-    # current_user: User = Depends(require_role("doctor"))  # Disabled for development
+    current_user: User = Depends(require_role("doctor")),
 ):
     """
     Batch generate fusion reports for multiple patients

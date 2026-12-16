@@ -11,6 +11,8 @@ from ..models.patient import Patient, Gender
 from ..models.medical_record import MedicalRecord
 from ..models.prediction import Prediction, DiseaseType, RiskLevel
 
+from ..core.security import require_dev_endpoints, require_role
+
 router = APIRouter(prefix="/analysis-3d", tags=["3D Analysis"])
 
 
@@ -559,7 +561,7 @@ def generate_quality_control_view(rows) -> Dict[str, Any]:
     }
 
 
-@router.post("/load-sample-data", status_code=status.HTTP_201_CREATED)
+@router.post("/load-sample-data", dependencies=[Depends(require_dev_endpoints), Depends(require_role("admin"))], status_code=status.HTTP_201_CREATED)
 async def load_sample_data(
     db: AsyncSession = Depends(get_db),
     # current_user=Depends(require_role("admin")),  # Disabled for development

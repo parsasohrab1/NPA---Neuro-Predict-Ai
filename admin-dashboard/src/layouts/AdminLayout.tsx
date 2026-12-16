@@ -1,4 +1,4 @@
-import { NavLink, Outlet } from 'react-router-dom'
+import { Navigate, NavLink, Outlet, useNavigate } from 'react-router-dom'
 import {
   HomeModernIcon,
   UsersIcon,
@@ -80,6 +80,18 @@ const navigation = [
 
 export default function AdminLayout() {
   useKeyboardNavigation()
+  const navigate = useNavigate()
+
+  // The API enforces access; this only sends signed-out users to the login form.
+  if (!localStorage.getItem('auth_token') && !sessionStorage.getItem('auth_token')) {
+    return <Navigate to="/login" replace />
+  }
+
+  const logout = () => {
+    localStorage.removeItem('auth_token')
+    sessionStorage.removeItem('auth_token')
+    navigate('/login', { replace: true })
+  }
 
   return (
     <div className="min-h-screen bg-slate-950 text-slate-100">
@@ -139,7 +151,13 @@ export default function AdminLayout() {
               <div className="rounded-full bg-slate-800 px-3 py-1 text-xs font-semibold text-slate-200">
                 Admin
               </div>
-              {/* Logout button hidden - authentication disabled */}
+              <button
+                type="button"
+                onClick={logout}
+                className="rounded-lg border border-slate-700 px-3 py-1 text-xs font-semibold text-slate-200 hover:bg-slate-800"
+              >
+                Sign out
+              </button>
             </div>
           </header>
 

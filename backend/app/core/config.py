@@ -115,6 +115,13 @@ class Settings(BaseSettings):
     # Mock scores are opt-in and never available in staging or production.
     ALLOW_MOCK_PREDICTIONS: bool = False
 
+    # Mock, sample-data and data-wipe routes: opt-in, never in staging or production.
+    ENABLE_DEV_ENDPOINTS: bool = False
+
+    @property
+    def dev_endpoints_enabled(self) -> bool:
+        return self.ENABLE_DEV_ENDPOINTS and self.ENVIRONMENT.lower() in {"development", "test"}
+
     # Model Configuration
     MODEL_CONFIDENCE_THRESHOLD: float = 0.75
     BATCH_SIZE: int = 32

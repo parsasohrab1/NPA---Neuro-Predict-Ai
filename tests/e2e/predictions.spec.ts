@@ -3,7 +3,7 @@ import { test, expect } from '@playwright/test';
 async function login(page: import('@playwright/test').Page) {
   await page.goto('/login');
   await page.getByLabel('Username').fill('admin');
-  await page.getByLabel('Password').fill('admin123');
+  await page.getByLabel('Password').fill(process.env.E2E_ADMIN_PASSWORD ?? '');
   await page.getByRole('button', { name: /sign in/i }).click();
   await page.waitForURL(/\/(?!login)/, { timeout: 15_000 });
 }

@@ -114,7 +114,7 @@ npm run dev
 ## 🔐 Default Credentials (Development)
 
 - **Username**: admin
-- **Password**: admin123
+- **Password**: <YOUR_ADMIN_PASSWORD>
 
 ## 🛠️ Technology Stack
 

@@ -14,6 +14,8 @@ from ...services.streaming.realtime_service import (
 from ...core.security import get_current_user
 from ...models.user import User
 
+from ...core.security import authenticate_websocket
+
 router = APIRouter(prefix="/streaming", tags=["Real-time Streaming"])
 
 
@@ -34,15 +36,18 @@ class CreateChannelRequest(BaseModel):
 async def websocket_connect(
     websocket: WebSocket,
     channels: Optional[str] = Query(None, description="Comma-separated channel IDs"),
-    user_id: Optional[int] = Query(None)
 ):
     """
     WebSocket endpoint for real-time streaming
     
     Parameters:
         channels: Comma-separated list of channel IDs to subscribe to
-        user_id: User ID (optional, will be extracted from token if available)
+    Requires ?token=<access token>; the user id comes from the token.
     """
+    user = await authenticate_websocket(websocket)
+    if user is None:
+        return
+    user_id = user.id
     await websocket.accept()
     
     connection_id = str(uuid.uuid4())

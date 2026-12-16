@@ -167,7 +167,7 @@ Invoke-WebRequest -Uri "http://localhost:8000/api/v1/disease-tracking/health" -U
 # First login (replace with your credentials)
 curl -X POST http://localhost:8000/api/v1/auth/login \
   -H "Content-Type: application/json" \
-  -d '{"email":"admin@example.com","password":"admin123"}'
+  -d '{"email":"admin@example.com","password":"<YOUR_ADMIN_PASSWORD>"}'
 
 # Use the returned token
 curl -X GET http://localhost:8000/api/v1/disease-tracking/patients-summary \

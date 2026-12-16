@@ -15,6 +15,13 @@ from app.models.data_fusion_report import DataFusionReport
 # API ENDPOINT TESTS
 # ============================================================================
 
+
+@pytest.fixture(autouse=True)
+def _signed_in(client, admin_auth_headers):
+    """These endpoints require authentication."""
+    client.headers.update(admin_auth_headers)
+
+
 class TestDataFusionAPI:
     """Test Data Fusion API endpoints"""
     

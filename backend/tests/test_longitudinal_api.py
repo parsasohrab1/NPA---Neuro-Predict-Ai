@@ -22,6 +22,12 @@ from app.models.user import User, UserRole
 from app.core.config import settings
 
 
+@pytest.fixture(autouse=True)
+def _signed_in(client, admin_auth_headers):
+    """These endpoints require authentication."""
+    client.headers.update(admin_auth_headers)
+
+
 class DummyUser:
     id = 1
     role = "admin"

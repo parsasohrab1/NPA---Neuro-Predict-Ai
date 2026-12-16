@@ -22,7 +22,7 @@ curl -X POST "http://localhost:8000/api/v1/auth/login" \
   -H "Content-Type: application/json" \
   -d '{
     "email": "admin@example.com",
-    "password": "admin123"
+    "password": "<YOUR_ADMIN_PASSWORD>"
   }'
 ```
 
@@ -321,7 +321,7 @@ BASE_URL = "http://localhost:8000/api/v1"
 # Login
 response = requests.post(
     f"{BASE_URL}/auth/login",
-    json={"email": "admin@example.com", "password": "admin123"}
+    json={"email": "admin@example.com", "password": "<YOUR_ADMIN_PASSWORD>"}
 )
 token = response.json()["access_token"]
 headers = {"Authorization": f"Bearer {token}"}
@@ -368,7 +368,7 @@ async def main():
         # Login
         response = await client.post(
             f"{BASE_URL}/auth/login",
-            json={"email": "admin@example.com", "password": "admin123"}
+            json={"email": "admin@example.com", "password": "<YOUR_ADMIN_PASSWORD>"}
         )
         token = response.json()["access_token"]
         headers = {"Authorization": f"Bearer {token}"}
@@ -417,7 +417,7 @@ async function getPredictions(token, patientId) {
 }
 
 // Usage
-const token = await login('admin@example.com', 'admin123');
+const token = await login('admin@example.com', '<YOUR_ADMIN_PASSWORD>');
 const predictions = await getPredictions(token, 1);
 console.log(predictions);
 ```

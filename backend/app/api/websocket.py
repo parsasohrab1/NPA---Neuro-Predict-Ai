@@ -103,7 +103,6 @@ manager = ConnectionManager()
 @router.websocket("/ws/monitoring")
 async def websocket_monitoring(
     websocket: WebSocket,
-    token: str = Query(...),
     channel: str = Query("all", regex="^(all|ai_ml|clinical|system|security)$")
 ):
     """
@@ -113,21 +112,12 @@ async def websocket_monitoring(
     user_id = None
     
     try:
-        # Verify token and get user
-        from ..core.security import decode_token
-        from ..db.session import AsyncSessionLocal
-        from sqlalchemy import select
-        
-        try:
-            payload = decode_token(token)
-            user_id_str = payload.get("sub")
-            if user_id_str:
-                async with AsyncSessionLocal() as db:
-                    result = await db.execute(select(User).where(User.id == int(user_id_str)))
-                    user = result.scalar_one_or_none()
-                    user_id = user.id if user and user.is_active else None
-        except Exception:
-            user_id = None
+        from ..core.security import authenticate_websocket
+
+        user = await authenticate_websocket(websocket)
+        if user is None:
+            return
+        user_id = user.id
         
         await manager.connect(websocket, channel, user_id)
         

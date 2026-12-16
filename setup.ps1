@@ -59,7 +59,7 @@ Write-Host "   API Docs:     http://localhost:8001/api/docs"
 Write-Host ""
 Write-Host "🔐 Default Credentials:" -ForegroundColor Yellow
 Write-Host "   Username: admin"
-Write-Host "   Password: admin123"
+Write-Host "   Password: chosen via backend/scripts/create_admin.py"
 Write-Host ""
 Write-Host "⚠️  Remember to change the default password in production!" -ForegroundColor Red
 Write-Host ""

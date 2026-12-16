@@ -5,7 +5,7 @@ from datetime import datetime, timedelta
 from typing import Optional, Union
 from jose import JWTError, jwt
 from passlib.context import CryptContext
-from fastapi import Depends, HTTPException, status
+from fastapi import Depends, HTTPException, Request, WebSocket, status
 from fastapi.security import OAuth2PasswordBearer
 from sqlalchemy.ext.asyncio import AsyncSession
 
@@ -81,7 +81,8 @@ async def get_current_user(
     payload = decode_token(token)
     user_id: str = payload.get("sub")
     
-    if user_id is None:
+    # Refresh tokens must not be usable as access tokens
+    if user_id is None or payload.get("type") != "access":
         raise credentials_exception
     
     # Query user from database
@@ -103,12 +104,12 @@ async def get_current_user_from_token(token: str) -> Optional[User]:
         payload = decode_token(token)
         user_id: str = payload.get("sub")
         
-        if user_id is None:
+        if user_id is None or payload.get("type") != "access":
             return None
         
         # Create a new session for this query
-        from ..db.session import async_session_maker
-        async with async_session_maker() as db:
+        from ..db.session import AsyncSessionLocal
+        async with AsyncSessionLocal() as db:
             result = await db.execute(select(User).where(User.id == int(user_id)))
             user = result.scalar_one_or_none()
             
@@ -155,3 +156,30 @@ def require_role(required_role: str):
         return current_user
     return role_checker
 
+
+async def require_clinical_access(
+    request: Request,
+    current_user: User = Depends(get_current_active_user),
+) -> User:
+    """Patient data: any signed-in user may read; changes require nurse or above."""
+    if request.method not in ("GET", "HEAD") and not check_permission(current_user, "nurse"):
+        raise HTTPException(
+            status_code=status.HTTP_403_FORBIDDEN,
+            detail="User does not have required role: nurse",
+        )
+    return current_user
+
+
+def require_dev_endpoints() -> None:
+    """Hide sample-data / destructive helper routes unless explicitly enabled in dev."""
+    if not settings.dev_endpoints_enabled:
+        raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail="Not Found")
+
+
+async def authenticate_websocket(websocket: WebSocket) -> Optional[User]:
+    """Close the socket with 1008 unless ?token= holds a valid access token."""
+    token = websocket.query_params.get("token")
+    user = await get_current_user_from_token(token) if token else None
+    if user is None:
+        await websocket.close(code=status.WS_1008_POLICY_VIOLATION)
+    return user

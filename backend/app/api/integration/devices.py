@@ -9,6 +9,8 @@ from ...services.integration.device_streaming import DeviceStreamingService, Dev
 from ...core.security import get_current_user
 from ...models.user import User
 
+from ...core.security import authenticate_websocket
+
 router = APIRouter(prefix="/devices", tags=["Medical Devices"])
 
 # Initialize device streaming service
@@ -190,6 +192,8 @@ async def websocket_device_stream(
     Parameters:
         device_id: شناسه دستگاه
     """
+    if await authenticate_websocket(websocket) is None:
+        return
     await websocket.accept()
     
     # Register callback to send data via WebSocket

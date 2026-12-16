@@ -32,7 +32,7 @@ NeuroPredict-AI is an AI-powered system for predicting and tracking neurodegener
 1. Navigate to the login page
 2. Use default credentials:
    - **Username**: `admin`
-   - **Password**: `admin123`
+   - **Password**: the one you set with `python scripts/create_admin.py`
 3. Change your password after first login
 
 ### Dashboard Overview

@@ -8,7 +8,7 @@ from sqlalchemy.ext.asyncio import AsyncSession
 
 from ..db.session import get_db
 from ..services.rum_service import RUMService
-from ..core.security import require_role
+from ..core.security import get_current_active_user, require_role
 
 router = APIRouter(prefix="/rum", tags=["RUM"])
 
@@ -24,7 +24,7 @@ class RUMBatchIn(BaseModel):
     events: List[RUMEventIn]
 
 
-@router.post("/events")
+@router.post("/events", dependencies=[Depends(get_current_active_user)])
 async def post_events(payload: RUMBatchIn, db: AsyncSession = Depends(get_db)):
     if not payload.events:
         raise HTTPException(status_code=400, detail="No events")
@@ -38,13 +38,13 @@ class FeedbackIn(BaseModel):
     context: Optional[Dict[str, Any]] = None
 
 
-@router.post("/feedback")
+@router.post("/feedback", dependencies=[Depends(get_current_active_user)])
 async def post_feedback(payload: FeedbackIn, db: AsyncSession = Depends(get_db)):
     fid = await RUMService.submit_feedback(db, payload.rating, payload.comment, payload.context)
     return {"id": fid}
 
 
-@router.get("/metrics")
+@router.get("/metrics", dependencies=[Depends(require_role("admin"))])
 async def get_metrics_summary(hours: int = Query(24, ge=1, le=168), db: AsyncSession = Depends(get_db)):
     return await RUMService.metrics_summary(db, hours=hours)
 

@@ -121,7 +121,7 @@ npm run dev
 For development/testing purposes:
 
 - Username: `admin`
-- Password: `admin123`
+- Password: the one you set with `python scripts/create_admin.py`
 
 **⚠️ Important:** Change these credentials in production!
 

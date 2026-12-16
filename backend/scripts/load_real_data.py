@@ -3,6 +3,7 @@
 Script to load real data from CSV files into the database
 This script loads data from data/real_data/csv/real_dataset_complete.csv
 """
+import secrets
 import asyncio
 import sys
 import os
@@ -119,7 +120,7 @@ async def load_real_data(csv_path: str = None, admin_user_id: int = None):
                         email="admin@neuropredict.ai",
                         username="admin",
                         full_name="System Administrator",
-                        hashed_password=get_password_hash("admin123"),
+                        hashed_password=get_password_hash(os.environ.get("ADMIN_PASSWORD") or secrets.token_urlsafe(24)),
                         role="admin",
                         is_active=True,
                         is_verified=True

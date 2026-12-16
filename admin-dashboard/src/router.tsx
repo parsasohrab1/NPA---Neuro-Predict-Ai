@@ -14,9 +14,11 @@ import DataMonitoringPage from './pages/DataMonitoringPage'
 import Analysis3DPage from './pages/Analysis3DPage'
 import DataFusionReportsPage from './pages/DataFusionReportsPage'
 import TestPage from './pages/TestPage'
+import LoginPage from './pages/LoginPage'
 
 export const router = createBrowserRouter(
   [
+  { path: '/login', element: <LoginPage /> },
   {
     path: '/',
     element: <AdminLayout />,

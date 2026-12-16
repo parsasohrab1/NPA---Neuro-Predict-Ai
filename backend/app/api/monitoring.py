@@ -18,6 +18,7 @@ from ..models.prediction import Prediction, RiskLevel
 from ..models.medical_record import MedicalRecord
 from ..models.audit import AuditLog
 from ..core.security import get_current_user, require_role
+from ..core.security import get_current_active_user
 from ..services.ai_model_service import ai_model_service
 from ..core.metrics import get_metrics_response
 
@@ -26,7 +27,7 @@ router = APIRouter(prefix="/monitoring", tags=["Monitoring"])
 
 # ==================== Simple Dashboard Endpoints (no auth for dev) ====================
 
-@router.get("/health")
+@router.get("/health", dependencies=[Depends(get_current_active_user)])
 async def monitoring_health(db: AsyncSession = Depends(get_db)):
     """Simple health for dashboard - compatible with frontend monitoring service."""
     try:
@@ -41,7 +42,7 @@ async def monitoring_health(db: AsyncSession = Depends(get_db)):
     }
 
 
-@router.get("/metrics")
+@router.get("/metrics", dependencies=[Depends(get_current_active_user)])
 async def monitoring_metrics(db: AsyncSession = Depends(get_db)):
     """Simple metrics for dashboard."""
     metrics = {}
@@ -58,7 +59,7 @@ async def monitoring_metrics(db: AsyncSession = Depends(get_db)):
     return {"metrics": metrics, "timestamp": datetime.utcnow().isoformat()}
 
 
-@router.get("/kpis")
+@router.get("/kpis", dependencies=[Depends(get_current_active_user)])
 async def monitoring_kpis(db: AsyncSession = Depends(get_db)):
     """Simple KPIs for dashboard."""
     try:
@@ -96,13 +97,13 @@ async def monitoring_health_ready(db: AsyncSession = Depends(get_db)):
         return {"status": "not_ready"}
 
 
-@router.get("/metrics/prometheus")
+@router.get("/metrics/prometheus", dependencies=[Depends(get_current_active_user)])
 async def monitoring_metrics_prometheus():
     """Prometheus text exposition (same registry as GET /metrics on the app root)."""
     return get_metrics_response()
 
 
-@router.get("/slo")
+@router.get("/slo", dependencies=[Depends(get_current_active_user)])
 async def monitoring_slo():
     """SLO status for dashboard."""
     return {

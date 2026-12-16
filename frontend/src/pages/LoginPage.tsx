@@ -80,12 +80,6 @@ export default function LoginPage() {
               {loading ? 'Signing in...' : 'Sign In'}
             </button>
           </form>
-
-          <div className="mt-6 text-center text-sm text-gray-600">
-            <p>Demo Credentials:</p>
-            <p className="mt-1">Username: <code className="bg-gray-100 px-2 py-1 rounded">admin</code></p>
-            <p>Password: <code className="bg-gray-100 px-2 py-1 rounded">admin123</code></p>
-          </div>
         </div>
 
         <p className="text-center text-sm text-gray-600 mt-6">

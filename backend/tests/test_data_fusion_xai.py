@@ -14,6 +14,12 @@ from app.models.patient import Patient, Gender
 from app.models.medical_record import MedicalRecord
 
 
+@pytest.fixture(autouse=True)
+def _signed_in(client, admin_auth_headers):
+    """These endpoints require authentication."""
+    client.headers.update(admin_auth_headers)
+
+
 @pytest.fixture
 def sample_data_fusion_model():
     """Create a sample Data Fusion model for testing"""

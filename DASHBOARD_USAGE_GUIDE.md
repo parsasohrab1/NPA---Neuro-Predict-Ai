@@ -14,14 +14,12 @@ Go to: `http://localhost:5173`
 You should automatically be redirected to the **Login page**.
 
 ### Step 2: Login
-Use the default credentials:
+There is no default password. Create the account first: see [CREATE_ADMIN_SIMPLE.md](CREATE_ADMIN_SIMPLE.md).
 
 ```
 📧 Email:    admin@neuropredict.ai
-🔑 Password: admin123
+🔑 Password: <YOUR_ADMIN_PASSWORD>
 ```
-
-These credentials are shown on the login page itself.
 
 Click **"Sign in"**
 
@@ -55,7 +53,7 @@ The admin user doesn't exist yet. **Create it first:**
 {
   "email": "admin@neuropredict.ai",
   "username": "admin",
-  "password": "admin123",
+  "password": "<YOUR_ADMIN_PASSWORD>",
   "first_name": "Admin",
   "last_name": "User",
   "role": "admin"
@@ -79,7 +77,7 @@ fetch('https://localhost:8000/api/v1/auth/register', {
   body: JSON.stringify({
     email: 'admin@neuropredict.ai',
     username: 'admin',
-    password: 'admin123',
+    password: '<YOUR_ADMIN_PASSWORD>',
     first_name: 'Admin',
     last_name: 'User',
     role: 'admin'
@@ -254,7 +252,7 @@ Then login again.
 ### Default Credentials (CHANGE IN PRODUCTION!)
 ```
 Email:    admin@neuropredict.ai
-Password: admin123
+Password: <YOUR_ADMIN_PASSWORD>
 Role:     admin
 ```
 

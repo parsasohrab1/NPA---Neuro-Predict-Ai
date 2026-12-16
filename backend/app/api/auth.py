@@ -15,7 +15,8 @@ from ..core.security import (
     get_password_hash,
     create_access_token,
     create_refresh_token,
-    get_current_user
+    get_current_user,
+    require_role,
 )
 
 router = APIRouter(prefix="/auth", tags=["Authentication"])
@@ -24,9 +25,10 @@ router = APIRouter(prefix="/auth", tags=["Authentication"])
 @router.post("/register", response_model=UserResponse, status_code=status.HTTP_201_CREATED)
 async def register(
     user_data: UserCreate,
-    db: AsyncSession = Depends(get_db)
+    db: AsyncSession = Depends(get_db),
+    _admin: User = Depends(require_role("admin")),
 ):
-    """Register a new user"""
+    """Register a new user (administrators only; first admin: scripts/create_admin.py)"""
     # Check if user already exists
     result = await db.execute(
         select(User).where(
@@ -113,46 +115,3 @@ async def get_current_user_info(
 async def logout(current_user: User = Depends(get_current_user)):
     """Logout current user (client should discard tokens)"""
     return {"message": "Successfully logged out"}
-
-
-@router.post("/create-test-admin", response_model=UserResponse, status_code=status.HTTP_201_CREATED)
-async def create_test_admin(
-    db: AsyncSession = Depends(get_db)
-):
-    """Create a test admin user (Development only)"""
-    from ..models.user import UserRole
-    from ..core.config import settings
-    
-    if not settings.DEBUG:
-        raise HTTPException(
-            status_code=status.HTTP_403_FORBIDDEN,
-            detail="This endpoint is only available in development mode"
-        )
-    
-    # Check if admin exists
-    result = await db.execute(
-        select(User).where(User.username == 'admin')
-    )
-    existing = result.scalar_one_or_none()
-    
-    if existing:
-        return existing
-    
-    # Create admin
-    admin = User(
-        email="admin@neuropredict.ai",
-        username="admin",
-        full_name="System Administrator",
-        hashed_password=get_password_hash("admin123"),
-        role=UserRole.ADMIN,
-        is_active=True,
-        is_verified=True,
-        institution="NeuroPredict-AI"
-    )
-    
-    db.add(admin)
-    await db.commit()
-    await db.refresh(admin)
-    
-    return admin
-

@@ -10,7 +10,7 @@ from app.core.security import get_password_hash
 
 
 @pytest.mark.asyncio
-async def test_register_user_success(test_client: AsyncClient, test_session: AsyncSession):
+async def test_register_user_success(test_client: AsyncClient, test_session: AsyncSession, admin_auth_headers):
     user_data = {
         "email": "newuser@example.com",
         "username": "newuser",
@@ -19,7 +19,9 @@ async def test_register_user_success(test_client: AsyncClient, test_session: Asy
         "role": "viewer",
     }
 
-    response = await test_client.post("/api/v1/auth/register", json=user_data)
+    response = await test_client.post(
+        "/api/v1/auth/register", json=user_data, headers=admin_auth_headers
+    )
     assert response.status_code == 201
     data = response.json()
     assert data["email"] == user_data["email"]
@@ -27,7 +29,7 @@ async def test_register_user_success(test_client: AsyncClient, test_session: Asy
 
 
 @pytest.mark.asyncio
-async def test_register_duplicate_email(test_client: AsyncClient, test_session: AsyncSession):
+async def test_register_duplicate_email(test_client: AsyncClient, test_session: AsyncSession, admin_auth_headers):
     existing_user = User(
         email="existing@example.com",
         username="existing",
@@ -47,6 +49,7 @@ async def test_register_duplicate_email(test_client: AsyncClient, test_session: 
             "password": "SecurePass123!",
             "role": "viewer",
         },
+        headers=admin_auth_headers,
     )
     assert response.status_code == 400
 

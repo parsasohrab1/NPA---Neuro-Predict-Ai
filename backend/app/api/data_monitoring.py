@@ -13,6 +13,8 @@ from ..models.patient import Patient
 from ..models.medical_record import MedicalRecord
 from ..models.prediction import Prediction, DiseaseType
 
+from ..core.security import require_dev_endpoints, require_role
+
 router = APIRouter(prefix="/data-monitoring", tags=["Data Monitoring"])
 
 
@@ -369,7 +371,7 @@ async def get_trends(
     }
 
 
-@router.post("/load-sample-data", status_code=201)
+@router.post("/load-sample-data", dependencies=[Depends(require_dev_endpoints), Depends(require_role("admin"))], status_code=201)
 async def load_sample_data(
     db: AsyncSession = Depends(get_db),
 ):
