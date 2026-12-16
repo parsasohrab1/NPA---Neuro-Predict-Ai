@@ -22,8 +22,9 @@ from ..services.eeg.features import extract_spectral_features
 logger = logging.getLogger(__name__)
 router = APIRouter(prefix="/eeg", tags=["EEG Research"])
 
-REPO_ROOT = Path(__file__).resolve().parents[3]
-ARTIFACT_DIR = REPO_ROOT / "artifacts" / "eeg_ds004504"
+BACKEND_ROOT = Path(__file__).resolve().parents[2]
+DATASET_DIR = BACKEND_ROOT.parent / "data" / "external" / "on004504"
+ARTIFACT_DIR = BACKEND_ROOT / "artifacts" / "eeg_ds004504"
 MODEL_PATH = ARTIFACT_DIR / "eeg_model.joblib"
 METRICS_PATH = ARTIFACT_DIR / "metrics.json"
 MAX_UPLOAD_BYTES = 200 * 1024 * 1024
@@ -46,7 +47,7 @@ async def eeg_pipeline_status(current_user: User = Depends(require_role("doctor"
         "model_available": MODEL_PATH.is_file(),
         "metrics_available": metrics is not None,
         "training_status": "trained_research_baseline" if MODEL_PATH.is_file() else "not_trained",
-        "dataset_downloaded": False,
+        "dataset_downloaded": (DATASET_DIR / "participants.tsv").is_file(),
         "clinical_use": False,
         "metrics": metrics,
     }
