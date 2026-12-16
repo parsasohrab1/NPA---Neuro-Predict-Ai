@@ -46,6 +46,7 @@ from .api import (
     rum,
     comments,
     system,
+    eeg,
 )
 
 # Optional integration routers (FHIR etc. may require extra deps / Pydantic compatibility)
@@ -343,6 +344,7 @@ app.include_router(support.router, prefix=settings.API_V1_PREFIX)
 app.include_router(rum.router, prefix=settings.API_V1_PREFIX)
 app.include_router(comments.router, prefix=settings.API_V1_PREFIX)
 app.include_router(system.router, prefix=settings.API_V1_PREFIX)
+app.include_router(eeg.router, prefix=settings.API_V1_PREFIX)
 logger.info("All routers registered")
 
 # Integration routers (optional)
