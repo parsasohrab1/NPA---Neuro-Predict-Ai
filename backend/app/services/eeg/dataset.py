@@ -40,8 +40,22 @@ def load_participant_labels(participants_file: str | Path) -> dict[str, str]:
     if not path.is_file():
         raise FileNotFoundError(f"participants.tsv not found: {path}")
     frame = pd.read_csv(path, sep="\t", dtype=str)
-    id_column = next((c for c in ("participant_id", "participant", "subject_id") if c in frame), None)
-    label_column = next((c for c in LABEL_COLUMNS if c in frame), None)
+    # BIDS metadata may use title-case headers (this cohort uses "Group").
+    columns_by_normalized_name = {
+        re.sub(r"[^a-z0-9]", "", str(column).lower()): column
+        for column in frame.columns
+    }
+    id_column = next(
+        (columns_by_normalized_name[name] for name in ("participantid", "participant", "subjectid")
+         if name in columns_by_normalized_name),
+        None,
+    )
+    label_column = next(
+        (columns_by_normalized_name[name] for name in
+         ("group", "diagnosis", "condition", "participantgroup", "disease")
+         if name in columns_by_normalized_name),
+        None,
+    )
     if id_column is None or label_column is None:
         raise ValueError(
             "participants.tsv must contain participant_id and one diagnosis/group column; "
