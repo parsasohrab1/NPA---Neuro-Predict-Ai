@@ -1,101 +1,123 @@
-import { Outlet, Link, useNavigate } from 'react-router-dom'
+import { useState } from 'react'
+import { NavLink, Outlet, useNavigate } from 'react-router-dom'
 import { useAuthStore } from '../services/auth'
+
+const navigation = [
+  { to: '/', label: 'Overview', icon: '📊', end: true },
+  { to: '/patients', label: 'Patients', icon: '👥' },
+  { to: '/predictions/new', label: 'New prediction', icon: '🔬' },
+  { to: '/reports', label: 'Reports', icon: '📑' },
+  { to: '/longitudinal', label: 'Longitudinal tracking', icon: '📈' },
+  { to: '/population', label: 'Population analysis', icon: '🌐' },
+  { to: '/models', label: 'Model management', icon: '🤖' },
+  { to: '/settings', label: 'Settings', icon: '⚙️' },
+]
 
 export default function Layout() {
   const { user, logout } = useAuthStore()
   const navigate = useNavigate()
+  const [menuOpen, setMenuOpen] = useState(false)
 
   const handleLogout = () => {
     logout()
+    setMenuOpen(false)
     navigate('/login')
   }
 
-  return (
-    <div className="min-h-screen flex">
-      {/* Sidebar */}
-      <aside className="w-64 bg-primary-900 text-white flex flex-col">
-        <div className="p-6">
-          <h1 className="text-2xl font-bold">🧠 NeuroPredict-AI</h1>
-          <p className="text-primary-200 text-sm mt-1">Neurodegenerative Disease Prediction</p>
-        </div>
-
-        <nav className="flex-1 px-4 space-y-2 overflow-y-auto">
-          <Link
-            to="/"
-            className="block px-4 py-3 rounded-lg hover:bg-primary-800 transition-colors"
-          >
-            📊 Dashboard
-          </Link>
-          <Link
-            to="/patients"
-            className="block px-4 py-3 rounded-lg hover:bg-primary-800 transition-colors"
-          >
-            👥 Patients
-          </Link>
-          <Link
-            to="/predictions/new"
-            className="block px-4 py-3 rounded-lg hover:bg-primary-800 transition-colors"
-          >
-            🔬 New Prediction
-          </Link>
-          <Link
-            to="/reports"
-            className="block px-4 py-3 rounded-lg hover:bg-primary-800 transition-colors"
-          >
-            📑 Reports
-          </Link>
-          <Link
-            to="/longitudinal"
-            className="block px-4 py-3 rounded-lg hover:bg-primary-800 transition-colors"
-          >
-            📅 Longitudinal Tracking
-          </Link>
-          <Link
-            to="/population"
-            className="block px-4 py-3 rounded-lg hover:bg-primary-800 transition-colors"
-          >
-            📊 Population Analysis
-          </Link>
-          <Link
-            to="/models"
-            className="block px-4 py-3 rounded-lg hover:bg-primary-800 transition-colors"
-          >
-            🤖 Model Management
-          </Link>
-          <Link
-            to="/settings"
-            className="block px-4 py-3 rounded-lg hover:bg-primary-800 transition-colors"
-          >
-            ⚙️ Settings
-          </Link>
-        </nav>
-
-        <div className="p-4 border-t border-primary-800">
-          <div className="flex items-center space-x-3 mb-3">
-            <div className="w-10 h-10 bg-primary-700 rounded-full flex items-center justify-center">
-              {user?.full_name.charAt(0).toUpperCase()}
-            </div>
-            <div className="flex-1 min-w-0">
-              <p className="text-sm font-medium truncate">{user?.full_name}</p>
-              <p className="text-xs text-primary-300 truncate">{user?.role}</p>
-            </div>
+  const navContent = (
+    <>
+      <div className="px-6 py-6 border-b border-primary-800">
+        <div className="flex items-center gap-3">
+          <span className="text-3xl" aria-hidden="true">🧠</span>
+          <div>
+            <h1 className="text-xl font-bold tracking-tight">NeuroPredict-AI</h1>
+            <p className="mt-1 text-xs text-primary-200">Clinical research dashboard</p>
           </div>
-          <button
-            onClick={handleLogout}
-            className="w-full px-4 py-2 bg-primary-800 hover:bg-primary-700 rounded-lg text-sm transition-colors"
-          >
-            Logout
-          </button>
         </div>
+      </div>
+
+      <nav aria-label="Main navigation" className="flex-1 overflow-y-auto px-3 py-5 space-y-1">
+        {navigation.map((item) => (
+          <NavLink
+            key={item.to}
+            to={item.to}
+            end={item.end}
+            onClick={() => setMenuOpen(false)}
+            className={({ isActive }) =>
+              `flex items-center gap-3 rounded-lg px-4 py-3 text-sm font-medium transition-colors focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-white ${isActive ? 'bg-primary-700 text-white shadow-sm' : 'text-primary-100 hover:bg-primary-800 hover:text-white'}`
+            }
+          >
+            <span aria-hidden="true">{item.icon}</span>
+            <span>{item.label}</span>
+          </NavLink>
+        ))}
+      </nav>
+
+      <div className="border-t border-primary-800 p-4">
+        <div className="mb-3 flex items-center gap-3">
+          <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-full bg-primary-700 font-semibold">
+            {(user?.full_name || user?.username || 'U').charAt(0).toUpperCase()}
+          </div>
+          <div className="min-w-0 flex-1">
+            <p className="truncate text-sm font-medium">{user?.full_name || user?.username || 'Signed-in user'}</p>
+            <p className="truncate text-xs text-primary-200">{user?.role || 'User'}</p>
+          </div>
+        </div>
+        <button
+          type="button"
+          onClick={handleLogout}
+          className="w-full rounded-lg bg-primary-800 px-4 py-2.5 text-sm font-medium transition-colors hover:bg-primary-700 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-white"
+        >
+          Sign out
+        </button>
+      </div>
+    </>
+  )
+
+  return (
+    <div className="min-h-screen bg-gray-50 lg:flex">
+      <aside className="hidden h-screen w-64 shrink-0 flex-col bg-primary-900 text-white lg:sticky lg:top-0 lg:flex">
+        {navContent}
       </aside>
 
-      {/* Main content */}
-      <main className="flex-1 overflow-auto">
-        <div className="p-8">
-          <Outlet />
-        </div>
-      </main>
+      <div className="min-w-0 flex-1">
+        <header className="sticky top-0 z-30 flex h-16 items-center justify-between border-b border-gray-200 bg-white px-4 shadow-sm sm:px-6 lg:hidden">
+          <div className="flex items-center gap-2 font-semibold text-primary-900">
+            <span aria-hidden="true">🧠</span>
+            <span>NeuroPredict-AI</span>
+          </div>
+          <button
+            type="button"
+            aria-label={menuOpen ? 'Close navigation menu' : 'Open navigation menu'}
+            aria-expanded={menuOpen}
+            aria-controls="mobile-navigation"
+            onClick={() => setMenuOpen((open) => !open)}
+            className="rounded-lg border border-gray-300 px-3 py-2 text-sm text-gray-700 hover:bg-gray-50 focus-visible:outline focus-visible:outline-2 focus-visible:outline-primary-600"
+          >
+            {menuOpen ? 'Close' : 'Menu'}
+          </button>
+        </header>
+
+        {menuOpen && (
+          <div className="fixed inset-0 z-40 lg:hidden">
+            <button
+              type="button"
+              aria-label="Close navigation menu"
+              className="absolute inset-0 bg-slate-950/50"
+              onClick={() => setMenuOpen(false)}
+            />
+            <aside id="mobile-navigation" className="relative flex h-full w-72 max-w-[85vw] flex-col bg-primary-900 text-white shadow-xl">
+              {navContent}
+            </aside>
+          </div>
+        )}
+
+        <main className="min-h-[calc(100vh-4rem)] min-w-0">
+          <div className="mx-auto w-full max-w-[1600px] p-4 sm:p-6 lg:p-8">
+            <Outlet />
+          </div>
+        </main>
+      </div>
     </div>
   )
 }
-
