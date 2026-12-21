@@ -1,0 +1,492 @@
+{
+  "generated_at_utc": "2026-12-21T11:49:55Z",
+  "seed": 2026,
+  "product": "NeuroPredict-AI",
+  "repo": "parsasohrab1/NPA---Neuro-Predict-Ai",
+  "manuscript_id": "NEURI-D-26-00422-remediation",
+  "target_journal": "Medical & Biological Engineering & Computing",
+  "maturity_level": 5,
+  "maturity_note": "One-command public-data evaluation pipeline with baselines, bootstrap intervals, modality ablation, and regenerated figures; software CDSS research evidence only.",
+  "data_provenance": {
+    "oasis_longitudinal": {
+      "url": "https://www.oasis-brains.org/",
+      "license": "OASIS data-use terms",
+      "accessed": "2026-12-21"
+    },
+    "uci_parkinsons": {
+      "url": "https://archive.ics.uci.edu/dataset/151/parkinsons",
+      "license": "CC BY 4.0",
+      "accessed": "2026-12-21"
+    }
+  },
+  "limitations": [
+    "Public research cohorts are not a substitute for prospective clinical validation.",
+    "OASIS labels/CDR are research constructs; not a bedside diagnostic claim.",
+    "UCI Parkinson's uses voice features only; not multimodal MRI+biomarker fusion.",
+    "MLP is a tabular fusion proxy; full MultiModalNeuralNetwork requires torch+imaging pipeline.",
+    "No IRB/clinical deployment claim; decision-support research evidence only."
+  ],
+  "data_sources": [
+    {
+      "name": "OASIS Longitudinal",
+      "file": "research/data/public/oasis_longitudinal.csv",
+      "n_rows_file": 373,
+      "n_subjects_first_visit": 150,
+      "citation": "Marcus et al., 2007; OASIS open redistribution",
+      "url": "https://www.oasis-brains.org/"
+    },
+    {
+      "name": "OASIS Cross-sectional",
+      "file": "research/data/public/oasis_cross-sectional.csv",
+      "n_rows_used": 235,
+      "citation": "Marcus et al., 2007",
+      "url": "https://www.oasis-brains.org/"
+    },
+    {
+      "name": "UCI Parkinson's",
+      "file": "research/data/public/parkinsons.data",
+      "n_rows": 195,
+      "citation": "Little et al., 2007; UCI ML Repository",
+      "url": "https://archive.ics.uci.edu/ml/datasets/parkinsons"
+    }
+  ],
+  "tasks": {
+    "oasis_longitudinal_dementia": {
+      "task": "oasis_longitudinal_dementia",
+      "n": 150,
+      "positive_rate": 0.52,
+      "features": [
+        "Age",
+        "EDUC",
+        "SES",
+        "MMSE",
+        "eTIV",
+        "nWBV",
+        "ASF",
+        "sex_male"
+      ],
+      "models": {
+        "logistic": {
+          "cv_auc": 0.8217592592592593,
+          "cv_auc_bootstrap_mean": 0.8202530038195383,
+          "cv_auc_ci95": [
+            0.7501923412647097,
+            0.8794449319706169
+          ],
+          "cv_average_precision": 0.8676109585599202,
+          "cv_balanced_accuracy": 0.749465811965812,
+          "cv_f1": 0.7361111111111112,
+          "cv_ece": 0.060351971853704785,
+          "holdout_auc": 0.9444444444444444,
+          "holdout_accuracy": 0.8157894736842105,
+          "holdout_sensitivity": 0.9,
+          "holdout_specificity": 0.7222222222222222,
+          "holdout_f1": 0.8372093023255814,
+          "holdout_confusion_matrix": {
+            "tn": 13,
+            "fp": 5,
+            "fn": 2,
+            "tp": 18
+          },
+          "fit_seconds": 1.7607860565185547
+        },
+        "random_forest": {
+          "cv_auc": 0.8071581196581197,
+          "cv_auc_bootstrap_mean": 0.8094354484968426,
+          "cv_auc_ci95": [
+            0.7357725408959529,
+            0.8760380451154348
+          ],
+          "cv_average_precision": 0.8634084367691122,
+          "cv_balanced_accuracy": 0.7419871794871795,
+          "cv_f1": 0.7346938775510204,
+          "cv_ece": 0.11077208574901863,
+          "holdout_auc": 0.9222222222222222,
+          "holdout_accuracy": 0.8157894736842105,
+          "holdout_sensitivity": 0.9,
+          "holdout_specificity": 0.7222222222222222,
+          "holdout_f1": 0.8372093023255814,
+          "holdout_confusion_matrix": {
+            "tn": 13,
+            "fp": 5,
+            "fn": 2,
+            "tp": 18
+          },
+          "fit_seconds": 2.1280555725097656
+        },
+        "gradient_boosting": {
+          "cv_auc": 0.7685185185185185,
+          "cv_auc_bootstrap_mean": 0.7699182443442335,
+          "cv_auc_ci95": [
+            0.6847668392076287,
+            0.8463442153440336
+          ],
+          "cv_average_precision": 0.8190777714358659,
+          "cv_balanced_accuracy": 0.6875,
+          "cv_f1": 0.6887417218543046,
+          "cv_ece": 0.15246937883290887,
+          "holdout_auc": 0.8777777777777777,
+          "holdout_accuracy": 0.7894736842105263,
+          "holdout_sensitivity": 0.8,
+          "holdout_specificity": 0.7777777777777778,
+          "holdout_f1": 0.8,
+          "holdout_confusion_matrix": {
+            "tn": 14,
+            "fp": 4,
+            "fn": 4,
+            "tp": 16
+          },
+          "fit_seconds": 0.93463134765625
+        },
+        "mlp_fusion_proxy": {
+          "cv_auc": 0.738425925925926,
+          "cv_auc_bootstrap_mean": 0.7393673788628152,
+          "cv_auc_ci95": [
+            0.658483934294211,
+            0.816476640143726
+          ],
+          "cv_average_precision": 0.8020837426056753,
+          "cv_balanced_accuracy": 0.6052350427350428,
+          "cv_f1": 0.6847826086956522,
+          "cv_ece": 0.10110620904914913,
+          "holdout_auc": 0.8805555555555556,
+          "holdout_accuracy": 0.6842105263157895,
+          "holdout_sensitivity": 0.9,
+          "holdout_specificity": 0.4444444444444444,
+          "holdout_f1": 0.75,
+          "holdout_confusion_matrix": {
+            "tn": 8,
+            "fp": 10,
+            "fn": 2,
+            "tp": 18
+          },
+          "fit_seconds": 0.7341413497924805
+        }
+      },
+      "best_model_by_cv_auc": "logistic",
+      "top_rf_importances": {
+        "MMSE": 0.3703550179311696,
+        "nWBV": 0.13985839082617182,
+        "eTIV": 0.10728006609961087,
+        "ASF": 0.10554535895326972,
+        "Age": 0.09766831843878102,
+        "EDUC": 0.09246824374181027,
+        "SES": 0.04487888011701499,
+        "sex_male": 0.04194572389217171
+      }
+    },
+    "oasis_crosssectional_cdr_positive": {
+      "task": "oasis_crosssectional_cdr_positive",
+      "n": 235,
+      "positive_rate": 0.425531914893617,
+      "features": [
+        "Age",
+        "Educ",
+        "SES",
+        "MMSE",
+        "eTIV",
+        "nWBV",
+        "ASF",
+        "sex_male"
+      ],
+      "models": {
+        "logistic": {
+          "cv_auc": 0.9075555555555556,
+          "cv_auc_bootstrap_mean": 0.9082198989032261,
+          "cv_auc_ci95": [
+            0.8724336997425233,
+            0.9408476479660689
+          ],
+          "cv_average_precision": 0.8935086544986363,
+          "cv_balanced_accuracy": 0.8283333333333334,
+          "cv_f1": 0.8020304568527918,
+          "cv_ece": 0.047852832831080216,
+          "holdout_auc": 0.9,
+          "holdout_accuracy": 0.7966101694915254,
+          "holdout_sensitivity": 0.76,
+          "holdout_specificity": 0.8235294117647058,
+          "holdout_f1": 0.76,
+          "holdout_confusion_matrix": {
+            "tn": 28,
+            "fp": 6,
+            "fn": 6,
+            "tp": 19
+          },
+          "fit_seconds": 0.7155122756958008
+        },
+        "random_forest": {
+          "cv_auc": 0.8998518518518519,
+          "cv_auc_bootstrap_mean": 0.8997412141110113,
+          "cv_auc_ci95": [
+            0.8633842973549081,
+            0.9350598492685089
+          ],
+          "cv_average_precision": 0.8809986443162781,
+          "cv_balanced_accuracy": 0.8172222222222223,
+          "cv_f1": 0.79,
+          "cv_ece": 0.07851947304954329,
+          "holdout_auc": 0.9388235294117646,
+          "holdout_accuracy": 0.7966101694915254,
+          "holdout_sensitivity": 0.72,
+          "holdout_specificity": 0.8529411764705882,
+          "holdout_f1": 0.75,
+          "holdout_confusion_matrix": {
+            "tn": 29,
+            "fp": 5,
+            "fn": 7,
+            "tp": 18
+          },
+          "fit_seconds": 2.2051262855529785
+        },
+        "gradient_boosting": {
+          "cv_auc": 0.9027407407407407,
+          "cv_auc_bootstrap_mean": 0.9031438246465432,
+          "cv_auc_ci95": [
+            0.8671194065035501,
+            0.935825194005341
+          ],
+          "cv_average_precision": 0.8838248454538911,
+          "cv_balanced_accuracy": 0.7972222222222223,
+          "cv_f1": 0.7653061224489796,
+          "cv_ece": 0.08076263518989345,
+          "holdout_auc": 0.9282352941176472,
+          "holdout_accuracy": 0.7966101694915254,
+          "holdout_sensitivity": 0.72,
+          "holdout_specificity": 0.8529411764705882,
+          "holdout_f1": 0.75,
+          "holdout_confusion_matrix": {
+            "tn": 29,
+            "fp": 5,
+            "fn": 7,
+            "tp": 18
+          },
+          "fit_seconds": 0.9276676177978516
+        },
+        "mlp_fusion_proxy": {
+          "cv_auc": 0.8399999999999999,
+          "cv_auc_bootstrap_mean": 0.8402519135239819,
+          "cv_auc_ci95": [
+            0.7870211771561771,
+            0.8898578556190866
+          ],
+          "cv_average_precision": 0.8369574128062436,
+          "cv_balanced_accuracy": 0.7244444444444444,
+          "cv_f1": 0.6972477064220184,
+          "cv_ece": 0.1636546720811426,
+          "holdout_auc": 0.8988235294117647,
+          "holdout_accuracy": 0.7627118644067796,
+          "holdout_sensitivity": 0.68,
+          "holdout_specificity": 0.8235294117647058,
+          "holdout_f1": 0.7083333333333334,
+          "holdout_confusion_matrix": {
+            "tn": 28,
+            "fp": 6,
+            "fn": 8,
+            "tp": 17
+          },
+          "fit_seconds": 0.7715601921081543
+        }
+      },
+      "best_model_by_cv_auc": "logistic"
+    },
+    "uci_parkinsons": {
+      "task": "uci_parkinsons",
+      "n": 195,
+      "positive_rate": 0.7538461538461538,
+      "features": [
+        "MDVP:Fo(Hz)",
+        "MDVP:Fhi(Hz)",
+        "MDVP:Flo(Hz)",
+        "MDVP:Jitter(%)",
+        "MDVP:Jitter(Abs)",
+        "MDVP:RAP",
+        "MDVP:PPQ",
+        "Jitter:DDP",
+        "MDVP:Shimmer",
+        "MDVP:Shimmer(dB)",
+        "Shimmer:APQ3",
+        "Shimmer:APQ5",
+        "MDVP:APQ",
+        "Shimmer:DDA",
+        "NHR",
+        "HNR",
+        "RPDE",
+        "DFA",
+        "spread1",
+        "spread2",
+        "D2",
+        "PPE"
+      ],
+      "models": {
+        "logistic": {
+          "cv_auc": 0.8988095238095237,
+          "cv_auc_bootstrap_mean": 0.8994090543363014,
+          "cv_auc_ci95": [
+            0.8526962165548913,
+            0.9402748588881482
+          ],
+          "cv_average_precision": 0.9656303823220773,
+          "cv_balanced_accuracy": 0.7799744897959184,
+          "cv_f1": 0.8467153284671532,
+          "cv_ece": 0.11972331627278819,
+          "holdout_auc": 0.936936936936937,
+          "holdout_accuracy": 0.8163265306122449,
+          "holdout_sensitivity": 0.8108108108108109,
+          "holdout_specificity": 0.8333333333333334,
+          "holdout_f1": 0.8695652173913043,
+          "holdout_confusion_matrix": {
+            "tn": 10,
+            "fp": 2,
+            "fn": 7,
+            "tp": 30
+          },
+          "fit_seconds": 0.7268378734588623
+        },
+        "random_forest": {
+          "cv_auc": 0.955640589569161,
+          "cv_auc_bootstrap_mean": 0.9548500013877154,
+          "cv_auc_ci95": [
+            0.9274336713995944,
+            0.9804265625318506
+          ],
+          "cv_average_precision": 0.9850546863412193,
+          "cv_balanced_accuracy": 0.8686224489795918,
+          "cv_f1": 0.9391891891891891,
+          "cv_ece": 0.08753045044823171,
+          "holdout_auc": 0.9527027027027027,
+          "holdout_accuracy": 0.8367346938775511,
+          "holdout_sensitivity": 0.8648648648648649,
+          "holdout_specificity": 0.75,
+          "holdout_f1": 0.8888888888888888,
+          "holdout_confusion_matrix": {
+            "tn": 9,
+            "fp": 3,
+            "fn": 5,
+            "tp": 32
+          },
+          "fit_seconds": 2.1513519287109375
+        },
+        "gradient_boosting": {
+          "cv_auc": 0.9570578231292517,
+          "cv_auc_bootstrap_mean": 0.9571247365390938,
+          "cv_auc_ci95": [
+            0.9263550732252973,
+            0.9825221198789121
+          ],
+          "cv_average_precision": 0.985169684400879,
+          "cv_balanced_accuracy": 0.8475765306122449,
+          "cv_f1": 0.9403973509933775,
+          "cv_ece": 0.07244561779270078,
+          "holdout_auc": 0.9954954954954954,
+          "holdout_accuracy": 0.8979591836734694,
+          "holdout_sensitivity": 1.0,
+          "holdout_specificity": 0.5833333333333334,
+          "holdout_f1": 0.9367088607594937,
+          "holdout_confusion_matrix": {
+            "tn": 7,
+            "fp": 5,
+            "fn": 0,
+            "tp": 37
+          },
+          "fit_seconds": 1.0816969871520996
+        },
+        "mlp_fusion_proxy": {
+          "cv_auc": 0.732001133786848,
+          "cv_auc_bootstrap_mean": 0.7324408821746473,
+          "cv_auc_ci95": [
+            0.6635327356164545,
+            0.8008759961294761
+          ],
+          "cv_average_precision": 0.9091761580997098,
+          "cv_balanced_accuracy": 0.6488095238095238,
+          "cv_f1": 0.7720588235294118,
+          "cv_ece": 0.14720877443213695,
+          "holdout_auc": 0.9099099099099099,
+          "holdout_accuracy": 0.8163265306122449,
+          "holdout_sensitivity": 0.918918918918919,
+          "holdout_specificity": 0.5,
+          "holdout_f1": 0.8831168831168831,
+          "holdout_confusion_matrix": {
+            "tn": 6,
+            "fp": 6,
+            "fn": 3,
+            "tp": 34
+          },
+          "fit_seconds": 0.798304557800293
+        }
+      },
+      "best_model_by_cv_auc": "gradient_boosting"
+    }
+  },
+  "modality_ablation_oasis_longitudinal": {
+    "cognitive_clinical": {
+      "features": [
+        "Age",
+        "EDUC",
+        "SES",
+        "MMSE",
+        "sex_male"
+      ],
+      "cv_auc": 0.8027065527065527,
+      "cv_auc_bootstrap_mean": 0.8023780239748934,
+      "cv_auc_ci95": [
+        0.7323013799251203,
+        0.8692867555164717
+      ],
+      "cv_ece": 0.1358826018077571,
+      "delta_auc_vs_fused": 0.03418803418803418
+    },
+    "imaging_summary": {
+      "features": [
+        "eTIV",
+        "nWBV",
+        "ASF"
+      ],
+      "cv_auc": 0.4513888888888889,
+      "cv_auc_bootstrap_mean": 0.45111013458297883,
+      "cv_auc_ci95": [
+        0.36482694082458633,
+        0.5437947187289834
+      ],
+      "cv_ece": 0.2907747911420943,
+      "delta_auc_vs_fused": -0.3171296296296296
+    },
+    "fused_all": {
+      "features": [
+        "Age",
+        "EDUC",
+        "SES",
+        "MMSE",
+        "eTIV",
+        "nWBV",
+        "ASF",
+        "sex_male"
+      ],
+      "cv_auc": 0.7685185185185185,
+      "cv_auc_bootstrap_mean": 0.7697946617803687,
+      "cv_auc_ci95": [
+        0.6943098425547056,
+        0.8407614062376061
+      ],
+      "cv_ece": 0.15246937883290887
+    }
+  },
+  "figures": {
+    "dataset_overview": "fig1_dataset_overview.png",
+    "oasis_long_roc": "fig_oasis_long_roc.png",
+    "oasis_long_calibration": "fig_oasis_long_calibration.png",
+    "oasis_cs_roc": "fig_oasis_cs_roc.png",
+    "oasis_cs_calibration": "fig_oasis_cs_calibration.png",
+    "parkinsons_roc": "fig_parkinsons_roc.png",
+    "parkinsons_calibration": "fig_parkinsons_calibration.png",
+    "oasis_long_importance": "fig_oasis_long_importance.png",
+    "model_comparison": "fig_model_comparison.png"
+  },
+  "repo_checks": {
+    "readme_exists": true,
+    "backend_train_script_exists": true,
+    "research_run_all_exists": true,
+    "note_repo_pattern_data": "In-repo pattern/synthetic imaging CSVs are not used for manuscript metrics; this pipeline uses only research/data/public OASIS tables and UCI Parkinson's."
+  },
+  "reproduce": "./research/scripts/run_all.sh"
+}
