@@ -127,3 +127,6 @@ synthetic_neuro_dataset.csv
 alembic/versions/*.py
 !alembic/versions/
 .venv311/
+
+# Real clinical imaging datasets (licensed source; keep raw scans out of Git)
+data/raw/firoozgar_alzheimer/
