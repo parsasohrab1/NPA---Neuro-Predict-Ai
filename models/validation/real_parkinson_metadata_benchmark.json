@@ -1,0 +1,89 @@
+{
+  "dataset": "OpenNeuro ds005892",
+  "doi": "10.18112/openneuro.ds005892.v1.0.0",
+  "license": "CC0-1.0",
+  "data_type": "real participant metadata",
+  "n_participants": 55,
+  "group_counts": {
+    "Control": 22,
+    "PD-NC": 18,
+    "PD-MCI": 15
+  },
+  "limitations": [
+    "Exploratory single-cohort benchmark; small sample.",
+    "Features are age and sex only; no MRI image features or biomarkers.",
+    "Not a clinical diagnostic model and not evidence of TRL 5.",
+    "Repeated CV folds overlap; metrics are descriptive, not external validation."
+  ],
+  "tasks": {
+    "parkinson_vs_control": {
+      "n": 55,
+      "class_counts": {
+        "Control": 22,
+        "PD-NC": 18,
+        "PD-MCI": 15
+      },
+      "features": [
+        "age",
+        "sex"
+      ],
+      "validation": "10x repeated stratified 5-fold cross-validation",
+      "metrics": {
+        "balanced_accuracy": {
+          "mean": 0.6263809523809524,
+          "std": 0.12500228143598063
+        },
+        "f1": {
+          "mean": 0.651503333268039,
+          "std": 0.12522656610797014
+        },
+        "auc": {
+          "mean": 0.7104761904761905,
+          "std": 0.12716654070882022
+        },
+        "sensitivity": {
+          "mean": 0.6147619047619047,
+          "std": 0.18060487833600586
+        },
+        "specificity": {
+          "mean": 0.638,
+          "std": 0.2144190061633568
+        }
+      }
+    },
+    "pd_mci_vs_pd_nc": {
+      "n": 33,
+      "class_counts": {
+        "PD-NC": 18,
+        "PD-MCI": 15
+      },
+      "features": [
+        "age",
+        "sex"
+      ],
+      "validation": "10x repeated stratified 5-fold cross-validation",
+      "metrics": {
+        "balanced_accuracy": {
+          "mean": 0.6033333333333333,
+          "std": 0.16882950382129366
+        },
+        "f1": {
+          "mean": 0.5337619047619048,
+          "std": 0.2118180394932942
+        },
+        "auc": {
+          "mean": 0.5597222222222222,
+          "std": 0.20143042421002366
+        },
+        "sensitivity": {
+          "mean": 0.5066666666666667,
+          "std": 0.23560603574958058
+        },
+        "specificity": {
+          "mean": 0.6999999999999998,
+          "std": 0.26298478612350623
+        }
+      }
+    }
+  }
+}
