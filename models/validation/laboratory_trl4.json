@@ -1,0 +1,87 @@
+{
+  "trl": 4,
+  "environment": "laboratory",
+  "data_source": "laboratory_synthetic",
+  "claim_scope": "Component validation on a controlled synthetic cohort. Not clinical validation, not TRL 5.",
+  "not_clinical_validation": true,
+  "source_csv": "data/large_dataset/synthetic/synthetic_patients_complete.csv",
+  "rows_used": 3000,
+  "n_patients": 3000,
+  "n_train": 2400,
+  "n_test": 600,
+  "split_method": "group_by_patient_id",
+  "patient_leakage": false,
+  "seed": 42,
+  "epochs": 12,
+  "architecture": "MultiModalNeuralNetwork",
+  "input_dim": 50,
+  "diseases": {
+    "alzheimer": {
+      "n_test": 600,
+      "n_positive_test": 39,
+      "auc": 1.0,
+      "auc_ci_low": 0.9999999999999999,
+      "sensitivity": 1.0,
+      "specificity": 0.9982174688057041,
+      "ece": 0.003956482396431512,
+      "baseline_auc": {
+        "logistic_regression": 1.0,
+        "random_forest": 1.0
+      },
+      "subgroup": {
+        "sex": {
+          "groups": {
+            "female": 1.0,
+            "male": 1.0
+          },
+          "gap": 0.0
+        },
+        "age_band": {
+          "groups": {
+            "65_plus": 1.0,
+            "under_65": 1.0
+          },
+          "gap": 0.0
+        }
+      }
+    },
+    "parkinson": {
+      "n_test": 600,
+      "n_positive_test": 33,
+      "auc": 1.0,
+      "auc_ci_low": 0.9999999999999999,
+      "sensitivity": 1.0,
+      "specificity": 0.9964726631393298,
+      "ece": 0.002870052890769627,
+      "baseline_auc": {
+        "logistic_regression": 0.9856768745657635,
+        "random_forest": 0.9998396665063332
+      },
+      "subgroup": {
+        "sex": {
+          "groups": {
+            "female": 1.0,
+            "male": 1.0
+          },
+          "gap": 0.0
+        },
+        "age_band": {
+          "groups": {
+            "65_plus": 1.0,
+            "under_65": 1.0
+          },
+          "gap": 0.0
+        }
+      }
+    }
+  },
+  "checkpoint": "models/laboratory/trl4_breadboard.pth",
+  "checkpoint_reloaded": true,
+  "preprocessing_sidecar": true,
+  "integration_smoke_finite": true,
+  "drift_reference": "models/laboratory/drift_state.json",
+  "drift_reference_version": "trl4-laboratory-20261221T082500Z",
+  "drift_reference_rows": 500,
+  "clinical_model_activated": false,
+  "generated_at": "2026-12-21T08:25:00.310871+00:00"
+}
