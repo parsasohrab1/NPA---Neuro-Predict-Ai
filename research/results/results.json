@@ -4,7 +4,7 @@
   "product": "NeuroPredict-AI",
   "repo": "parsasohrab1/NPA---Neuro-Predict-Ai",
   "manuscript_id": "NEURI-D-26-00422-remediation",
-  "target_journal": "Artificial Intelligence in Medicine",
+  "target_journal": "Medical & Biological Engineering & Computing",
   "maturity_level": 5,
   "maturity_note": "One-command public-data evaluation pipeline with baselines, bootstrap intervals, modality ablation, and regenerated figures; software CDSS research evidence only.",
   "data_provenance": {
