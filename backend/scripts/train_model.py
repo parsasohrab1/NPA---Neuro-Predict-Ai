@@ -17,6 +17,7 @@ from app.services.ai_model_service import MultiModalNeuralNetwork
 from app.core.config import settings
 
 # Configure logging
+Path('logs').mkdir(parents=True, exist_ok=True)
 logging.basicConfig(
     level=logging.INFO,
     format='%(asctime)s - %(name)s - %(levelname)s - %(message)s',
