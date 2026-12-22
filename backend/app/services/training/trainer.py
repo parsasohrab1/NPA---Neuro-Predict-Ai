@@ -14,6 +14,7 @@ from pathlib import Path
 import json
 from datetime import datetime
 import pickle
+from copy import deepcopy
 from sklearn.preprocessing import StandardScaler, RobustScaler
 from sklearn.model_selection import StratifiedKFold, GroupShuffleSplit, StratifiedGroupKFold
 import matplotlib.pyplot as plt
@@ -85,6 +86,9 @@ class ModelTrainer:
         """
         if self.input_dim != 50:
             raise ValueError("The clinical feature schema requires input_dim=50")
+        for column in ('alzheimer_label', 'parkinson_label'):
+            if column not in df or not df[column].isin([0, 1]).all():
+                raise ValueError(f'{column} must contain explicit binary labels')
         X = frame_matrix(df)
         y_alzheimer = df['alzheimer_label'].values.astype(np.float32) if 'alzheimer_label' in df.columns else np.zeros(len(df), dtype=np.float32)
         y_parkinson = df['parkinson_label'].values.astype(np.float32) if 'parkinson_label' in df.columns else np.zeros(len(df), dtype=np.float32)
@@ -114,7 +118,9 @@ class ModelTrainer:
         df = pd.read_csv(data_path)
         logger.info(f"Loaded {len(df)} samples")
 
-        patient_ids = df['patient_id'].values if 'patient_id' in df.columns else None
+        if 'patient_id' not in df or df['patient_id'].isna().any() or df['patient_id'].astype(str).str.strip().eq('').any():
+            raise ValueError('Valid patient_id is required for leakage-safe evaluation')
+        patient_ids = df['patient_id'].values
         if patient_ids is None:
             logger.warning(
                 "No 'patient_id' column found. Falling back to row-level splitting, "
@@ -425,7 +431,7 @@ class ModelTrainer:
             # Save best model
             if val_metrics['loss'] < best_val_loss:
                 best_val_loss = val_metrics['loss']
-                self.best_model_state = self.model.state_dict().copy()
+                self.best_model_state = deepcopy(self.model.state_dict())
                 self.best_metrics = val_metrics.copy()
                 patience_counter = 0
                 
@@ -486,7 +492,9 @@ class ModelTrainer:
         logger.info(f"Loading data from {data_path} for {n_splits}-fold cross-validation")
         df = pd.read_csv(data_path)
         X, y_alzheimer, y_parkinson = self._extract_features_labels(df)
-        patient_ids = df['patient_id'].values if 'patient_id' in df.columns else None
+        if 'patient_id' not in df or df['patient_id'].isna().any() or df['patient_id'].astype(str).str.strip().eq('').any():
+            raise ValueError('Valid patient_id is required for leakage-safe evaluation')
+        patient_ids = df['patient_id'].values
 
         if patient_ids is not None:
             splitter = StratifiedGroupKFold(n_splits=n_splits, shuffle=True, random_state=random_seed)
