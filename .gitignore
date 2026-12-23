@@ -140,3 +140,10 @@ infra/k8s/legacy/secrets.yaml
 *.tfstate.*
 *.tfvars
 *.tfvars.json
+
+# Standalone dashboard: reviewed portable release and Worker are tracked.
+!/neuro-dashboard-v2/dist/
+/neuro-dashboard-v2/dist/*
+!/neuro-dashboard-v2/dist/neuropredict-dashboard.html
+!/neuro-dashboard-v2/dist/worker.js
+/neuro-dashboard-v2/.wrangler/

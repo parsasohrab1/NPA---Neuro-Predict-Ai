@@ -1,6 +1,6 @@
 """Transform the official UCI Parkinsons archive into dashboard fixtures.
 
-Usage: python3 build_voice.py /path/to/parkinsons.zip
+Usage: python3 scripts/build_voice.py /path/to/parkinsons.zip
 Source: https://archive.ics.uci.edu/static/public/174/parkinsons.zip
 """
 import csv
@@ -30,7 +30,7 @@ for r in rows:
         "hnr": float(r["HNR"]), "rpde": float(r["RPDE"]), "ppe": float(r["PPE"])
     })
 assert len(result) == 195
-out = Path(__file__).resolve().parent / "voice.js"
+out = Path(__file__).resolve().parents[1] / "src" / "data" / "voice.js"
 out.write_text("// UCI Parkinsons, CC BY 4.0. Transformed by build_voice.py; see README.\nwindow.NP_VOICE = " +
                json.dumps(result, separators=(",", ":"), allow_nan=False) + ";\n")
 print(f"{len(result)} recordings; {len(subjects)} distinct source subject codes")

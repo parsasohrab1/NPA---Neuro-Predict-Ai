@@ -7,7 +7,7 @@ NeuroPredict AI (NPA) is a research-oriented project for supporting Alzheimer's 
 | Path | Purpose |
 | --- | --- |
 | [backend/](backend/) | FastAPI application, database models, services, migrations and Python tests |
-| [neuro-dashboard-v2/](neuro-dashboard-v2/) | Standalone research dashboard; see its [README](neuro-dashboard-v2/README.md) for build, test and deployment commands |
+| [neuro-dashboard-v2/](neuro-dashboard-v2/) | Standalone research dashboard; see its [README](neuro-dashboard-v2/README.md) for build, test and deployment commands; [offline HTML](neuro-dashboard-v2/dist/neuropredict-dashboard.html) |
 | [models/](models/) | Model registry, laboratory checkpoints and validation evidence |
 | [data/](data/) | Dataset metadata, sample data and data processing utilities |
 | [docs/](docs/README.md) | Technical, clinical, regulatory, patent and user documentation |
@@ -23,7 +23,7 @@ NeuroPredict AI (NPA) is a research-oriented project for supporting Alzheimer's 
 - [Dashboard usage guide](docs/user-guides/DASHBOARD_USAGE_GUIDE.md)
 - [راهنمای جامع فارسی](docs/user-guides/README_فایل_جامع.md)
 
-The current standalone dashboard is a research demonstration using synthetic records and separately documented voice dataset material. It does not contain a clinically validated prediction model. The existing Compose and CI configurations still refer to the absent `frontend/` and `admin-dashboard/` directories; do not assume the full stack is deployable until these references are reconciled.
+The current standalone dashboard is a research demonstration using synthetic cohort records plus separately documented voice and MRI examples. It does not contain a clinically validated prediction model. The existing Compose and CI configurations still refer to the absent `frontend/` and `admin-dashboard/` directories; do not assume the full stack is deployable until these references are reconciled.
 
 ## Design and requirements
 

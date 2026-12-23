@@ -313,3 +313,26 @@ The sole active Alembic setup is `backend/alembic.ini` and `backend/alembic/`. R
 | `alembic/script.py.mako` | `docs/archive/alembic-root/script.py.mako.txt` |
 
 The graph has two roots and one merged head. The existing two over-length revision identifiers and missing base-table bootstrap are documented in the [canonical migration guide](../backend/alembic/README.md). Live database history, version table width and actual upgrade/downgrade behavior remain unverified. No migrations or stamps were run.
+
+## Phase 5 — standalone dashboard
+
+The standalone dashboard keeps its entry HTML and npm/Worker configuration at its project root. Source, fixtures, styles, assets, build scripts and tests have distinct paths. All dashboard data JavaScript, the app and Worker template remain byte-for-byte unchanged. The portable builder fixes literal backslash-n characters around the inline CSS, embeds the same assets and script order, and emits both outputs under `dist/`. The prior root HTML is a different snapshot and is preserved byte-for-byte in the archive, not used as the current release.
+
+| Previous path | New path |
+| --- | --- |
+| `neuro-dashboard-v2/app.js` | `neuro-dashboard-v2/src/app.js` |
+| `neuro-dashboard-v2/import.js` | `neuro-dashboard-v2/src/components/import.js` |
+| `neuro-dashboard-v2/data.js` | `neuro-dashboard-v2/src/data/data.js` |
+| `neuro-dashboard-v2/synthetic.js` | `neuro-dashboard-v2/src/data/synthetic.js` |
+| `neuro-dashboard-v2/voice.js` | `neuro-dashboard-v2/src/data/voice.js` |
+| `neuro-dashboard-v2/mri-preview.js` | `neuro-dashboard-v2/src/data/mri-preview.js` |
+| `neuro-dashboard-v2/style.css` | `neuro-dashboard-v2/src/styles/style.css` |
+| `neuro-dashboard-v2/worker.template.js` | `neuro-dashboard-v2/src/worker/worker.template.js` |
+| `neuro-dashboard-v2/brand.svg` | `neuro-dashboard-v2/assets/brand.svg` |
+| `neuro-dashboard-v2/build.py` | `neuro-dashboard-v2/scripts/build.py` |
+| `neuro-dashboard-v2/build_voice.py` | `neuro-dashboard-v2/scripts/build_voice.py` |
+| `neuro-dashboard-v2/test.cjs` | `neuro-dashboard-v2/tests/dashboard.test.cjs` |
+| `neuro-dashboard-v2/worker.js` | `neuro-dashboard-v2/dist/worker.js` |
+| `neuropredict-dashboard.html` | `neuro-dashboard-v2/archive/neuropredict-dashboard.html` |
+
+The current offline package is [neuro-dashboard-v2/dist/neuropredict-dashboard.html](../neuro-dashboard-v2/dist/neuropredict-dashboard.html). Dependency versions are locked; a dedicated dashboard CI workflow builds and tests independently without deploying. The original OpenNeuro raw directory remains ignored and the preparation scripts are not executed by the build. The absent legacy `frontend/` and `admin-dashboard/` projects remain a separate unresolved issue. See the [dashboard README](../neuro-dashboard-v2/README.md).

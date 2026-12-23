@@ -5,7 +5,7 @@ const path = require("node:path");
 const errors = [];
 const consoleProxy = new VirtualConsole();
 consoleProxy.on("jsdomError", error => errors.push(error.message));
-const dom = new JSDOM(fs.readFileSync(path.join(__dirname, "neuropredict-dashboard.html"), "utf8"), {
+const dom = new JSDOM(fs.readFileSync(path.join(__dirname, "../dist/neuropredict-dashboard.html"), "utf8"), {
   runScripts: "dangerously", url: "https://example.test/", virtualConsole: consoleProxy
 });
 const { document, Event } = dom.window;
