@@ -102,12 +102,18 @@ backups/
 
 # ML Models (if large)
 *.pkl
+*.joblib
 *.h5
 *.onnx
 *.pb
 models/*.pth
 models/*.ckpt
 models/*.h5
+backend/models/eeg/
+
+# External research datasets may contain large or sensitive files.
+# Keep the download outside Git history.
+data/external/
 
 # Uploads & Models
 uploads/
