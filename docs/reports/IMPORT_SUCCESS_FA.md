@@ -1,5 +1,8 @@
 # ✅ گزارش موفقیت‌آمیز وارد کردن بیماران
 
+> **Provenance correction:** the historical `real_*` / research-inspired fixtures described below are generated examples, not verified patient records or external clinical validation. Historical import counts and labels are retained as reports, not evidence of a clinical cohort. See [data guide](../../data/README.md).
+
+
 ## 📊 تعداد کل بیماران: **500**
 
 ### تفکیک بیماران
@@ -44,9 +47,9 @@
 4. ✅ `transform_and_import_patients.py` - تبدیل داده‌ها (از مرحله قبل)
 
 ### فایل‌های داده CSV
-1. ✅ `data/real_data/csv/synthetic_patients_200.csv` - 200 بیمار ساخته شده
-2. ✅ `data/real_data/csv/real_patients_200.csv` - 98 بیمار واقعی اول
-3. ✅ `data/real_data/csv/additional_real_patients_102.csv` - 102 بیمار واقعی اضافی
+1. ✅ `data/synthetic/research_inspired/csv/synthetic_patients_200.csv` - 200 بیمار ساخته شده
+2. ✅ `data/synthetic/research_inspired/csv/real_patients_200.csv` - 98 بیمار واقعی اول
+3. ✅ `data/synthetic/research_inspired/csv/additional_real_patients_102.csv` - 102 بیمار واقعی اضافی
 
 ### مستندات
 1. ✅ `docs/reports/PATIENT_IMPORT_SUMMARY.md` - مستندات کامل به دو زبان

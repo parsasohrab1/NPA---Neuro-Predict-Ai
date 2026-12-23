@@ -1,30 +1,34 @@
-# 📊 Sample Medical Data
+# Data layout and provenance
 
-This directory contains sample medical data for testing and demonstration of the NeuroPredict-AI system.
+This repository is for research and demonstration, not clinical diagnosis. The legacy names `real_data` and `large_dataset/real` are misleading: the project's [provenance correction](REAL_DATA_SOURCES.md) identifies their tracked fixtures as simulated or research-pattern-inspired, **not actual patient records**. This reorganization preserves their bytes and filenames, including older `real_*` names. It does not independently audit every row, license or patient identifier.
 
-## ⚠️ Important Notice
+| Path | Purpose |
+| --- | --- |
+| `synthetic/samples/` | Small generated sample CSVs and illustrative MRI arrays |
+| `synthetic/research_inspired/` | Legacy simulated research-inspired CSVs, arrays and metadata |
+| `synthetic/large/generated/` | Large generated cohort (complete file and batches) |
+| `synthetic/large/research_inspired/` | Large generated cohort historically called real-based |
+| `raw/` | Existing research-source metadata and local downloads; preserve source structure, licenses and BIDS layout |
+| `reports/` | Existing research QC report; not a diagnosis |
+| `scripts/` | Acquisition, generation, inspection and visualization utilities |
+| `local/` | Untracked collection output, exports and plots (created on demand) |
+| [catalog.json](catalog.json) | Historical relocation inventory with Git blob IDs and sizes (140 preserved fixtures) |
 
-**This is SYNTHETIC DATA for demonstration purposes only.**
-- Not real patient data
-- Should NOT be used for actual medical decisions
-- Generated using statistical distributions
-- For development and testing only
+Raw source files already tracked remain unchanged. Newly downloaded data, clinical extracts and model inputs must stay untracked until authorization, provenance, privacy and license checks are complete. Do not copy raw clinical data into the synthetic fixture directories. The two large cohort directories include both batches and a complete export; do not concatenate both and double-count rows. Their names and row counts do not establish clinical validity.
 
-## 📁 Directory Structure
+## Commands (from repository root)
 
-```
-data/
-├── csv/                          # CSV datasets
-│   ├── sample_dataset_complete.csv   # Complete dataset (100 samples)
-│   ├── demographic_data.csv          # Patient demographics
-│   ├── cognitive_data.csv            # Cognitive test scores
-│   ├── biomarker_data.csv            # Biomarker levels
-│   ├── mri_features.csv              # MRI volumetric features
-│   └── labels.csv                    # Diagnosis labels
-├── images/                       # Sample MRI images
-│   └── *.npy                    # Numpy arrays (64x64 synthetic MRI)
-└── generate_sample_data.py      # Data generation script
-```
+- `python data/scripts/validate_layout.py` — offline Git-index metadata/provenance check; no patient rows or checkpoint bytes are read.
+- `python data/scripts/generate_sample_data.py` — regenerate small synthetic samples; overwrites tracked fixture files, so only run intentionally and review the catalog change.
+- `python data/scripts/generate_research_inspired.py` — generate synthetic research-inspired examples (not a clinical dataset downloader).
+- `python scripts/data/generate_100k_patients.py` — regenerate both large synthetic cohorts; overwrites those snapshots.
+- `python data/scripts/visualize_data.py` — write sample plots to ignored `data/local/visualizations/`.
+- [Open research datasets](OPEN_DATASETS.md) — review terms before acquisition.
+- `python data/scripts/collect_real_clinical_data.py` — **legacy mixed collection**; cognitive records are generated and MRI can include downloaded or generated material. Default output is ignored `data/local/collection/`. Do not run without reviewing acquisition terms and output provenance.
+
+Training/validation scripts that previously expected the untracked cognitive collection now default to `data/local/collection/csv/real_cognitive_data_complete.csv` (not present by default). No generated fixture is silently substituted as a real clinical cohort. The legacy training CLI rejects activation for default/local collection and known generated inputs, and defaults experimental model outputs to ignored `models/local/real_data_trained/`. See [model inventory](../models/README.md).
+
+## Small synthetic sample dataset (original documentation)
 
 ## 📈 Dataset Statistics
 
@@ -74,7 +78,7 @@ data/
 
 ## 🖼️ Sample MRI Images
 
-The `images/` folder contains 10 sample synthetic MRI images:
+The `synthetic/samples/images/` folder contains 10 sample synthetic MRI images:
 - 5 Normal controls
 - 3 Alzheimer's patients
 - 2 Parkinson's patients
@@ -90,8 +94,7 @@ The `images/` folder contains 10 sample synthetic MRI images:
 To regenerate the sample data:
 
 ```bash
-cd data
-python generate_sample_data.py
+python data/scripts/generate_sample_data.py
 ```
 
 This will create:
@@ -107,7 +110,7 @@ This will create:
 import pandas as pd
 
 # Load complete dataset
-df = pd.read_csv('data/csv/sample_dataset_complete.csv')
+df = pd.read_csv('data/synthetic/samples/csv/sample_dataset_complete.csv')
 
 print(f"Total samples: {len(df)}")
 print(df['diagnosis'].value_counts())
@@ -119,7 +122,7 @@ print(df['diagnosis'].value_counts())
 import numpy as np
 
 # Load sample MRI image
-image = np.load('data/images/PT_0001_Normal.npy')
+image = np.load('data/synthetic/samples/images/PT_0001_Normal.npy')
 
 print(f"Image shape: {image.shape}")
 print(f"Value range: {image.min()} - {image.max()}")
@@ -167,11 +170,7 @@ The synthetic data is generated using statistical distributions that approximate
 
 ## 🔒 Privacy & Ethics
 
-- All data is **100% synthetic**
-- No real patient information
-- No PHI (Protected Health Information)
-- Safe for public repositories
-- Complies with HIPAA/GDPR (no real data)
+The small sample dataset is documented as generated. That statement does not apply to the raw research area or newly collected data and is not a legal compliance certification. Never commit clinical records, direct identifiers, private exports or credentials.
 
 ## 📚 References
 

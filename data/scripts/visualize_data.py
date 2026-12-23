@@ -8,15 +8,17 @@ import matplotlib.pyplot as plt
 import seaborn as sns
 from pathlib import Path
 
+DATA_ROOT = Path(__file__).resolve().parents[1]
+SAMPLES = DATA_ROOT / 'synthetic' / 'samples'
+OUTPUT = DATA_ROOT / 'local' / 'visualizations'
+
 # Set style
 sns.set_style("whitegrid")
 plt.rcParams['figure.figsize'] = (12, 8)
 
 def load_data():
     """Load the sample dataset"""
-    csv_path = Path('data/csv/sample_dataset_complete.csv')
-    if not csv_path.exists():
-        csv_path = Path('csv/sample_dataset_complete.csv')
+    csv_path = SAMPLES / 'csv' / 'sample_dataset_complete.csv'
     
     return pd.read_csv(csv_path)
 
@@ -33,7 +35,7 @@ def plot_diagnosis_distribution(data):
     plt.axis('equal')
     
     plt.tight_layout()
-    plt.savefig('data/visualizations/diagnosis_distribution.png', dpi=300, bbox_inches='tight')
+    plt.savefig(OUTPUT / 'diagnosis_distribution.png', dpi=300, bbox_inches='tight')
     print("✅ Saved: diagnosis_distribution.png")
 
 def plot_cognitive_scores(data):
@@ -55,7 +57,7 @@ def plot_cognitive_scores(data):
     axes[1].set_xlabel('Diagnosis')
     
     plt.tight_layout()
-    plt.savefig('data/visualizations/cognitive_scores.png', dpi=300, bbox_inches='tight')
+    plt.savefig(OUTPUT / 'cognitive_scores.png', dpi=300, bbox_inches='tight')
     print("✅ Saved: cognitive_scores.png")
 
 def plot_biomarkers(data):
@@ -73,7 +75,7 @@ def plot_biomarkers(data):
         ax.set_xlabel('Diagnosis')
     
     plt.tight_layout()
-    plt.savefig('data/visualizations/biomarkers.png', dpi=300, bbox_inches='tight')
+    plt.savefig(OUTPUT / 'biomarkers.png', dpi=300, bbox_inches='tight')
     print("✅ Saved: biomarkers.png")
 
 def plot_mri_features(data):
@@ -95,7 +97,7 @@ def plot_mri_features(data):
     axes[1].set_xlabel('Diagnosis')
     
     plt.tight_layout()
-    plt.savefig('data/visualizations/mri_features.png', dpi=300, bbox_inches='tight')
+    plt.savefig(OUTPUT / 'mri_features.png', dpi=300, bbox_inches='tight')
     print("✅ Saved: mri_features.png")
 
 def plot_age_distribution(data):
@@ -113,7 +115,7 @@ def plot_age_distribution(data):
     plt.grid(True, alpha=0.3)
     
     plt.tight_layout()
-    plt.savefig('data/visualizations/age_distribution.png', dpi=300, bbox_inches='tight')
+    plt.savefig(OUTPUT / 'age_distribution.png', dpi=300, bbox_inches='tight')
     print("✅ Saved: age_distribution.png")
 
 def plot_correlation_matrix(data):
@@ -130,7 +132,7 @@ def plot_correlation_matrix(data):
     
     plt.title('Feature Correlation Matrix', fontsize=16, fontweight='bold')
     plt.tight_layout()
-    plt.savefig('data/visualizations/correlation_matrix.png', dpi=300, bbox_inches='tight')
+    plt.savefig(OUTPUT / 'correlation_matrix.png', dpi=300, bbox_inches='tight')
     print("✅ Saved: correlation_matrix.png")
 
 def visualize_sample_mri():
@@ -139,16 +141,16 @@ def visualize_sample_mri():
     axes = axes.flatten()
     
     image_files = [
-        ('data/images/PT_0001_Normal.npy', 'Normal 1'),
-        ('data/images/PT_0002_Normal.npy', 'Normal 2'),
-        ('data/images/PT_0003_Normal.npy', 'Normal 3'),
-        ('data/images/PT_0004_Normal.npy', 'Normal 4'),
-        ('data/images/PT_0005_Normal.npy', 'Normal 5'),
-        ('data/images/PT_0071_Alzheimer.npy', 'Alzheimer 1'),
-        ('data/images/PT_0072_Alzheimer.npy', 'Alzheimer 2'),
-        ('data/images/PT_0073_Alzheimer.npy', 'Alzheimer 3'),
-        ('data/images/PT_0091_Parkinson.npy', 'Parkinson 1'),
-        ('data/images/PT_0092_Parkinson.npy', 'Parkinson 2'),
+        (SAMPLES / 'images' / 'PT_0001_Normal.npy', 'Normal 1'),
+        (SAMPLES / 'images' / 'PT_0002_Normal.npy', 'Normal 2'),
+        (SAMPLES / 'images' / 'PT_0003_Normal.npy', 'Normal 3'),
+        (SAMPLES / 'images' / 'PT_0004_Normal.npy', 'Normal 4'),
+        (SAMPLES / 'images' / 'PT_0005_Normal.npy', 'Normal 5'),
+        (SAMPLES / 'images' / 'PT_0071_Alzheimer.npy', 'Alzheimer 1'),
+        (SAMPLES / 'images' / 'PT_0072_Alzheimer.npy', 'Alzheimer 2'),
+        (SAMPLES / 'images' / 'PT_0073_Alzheimer.npy', 'Alzheimer 3'),
+        (SAMPLES / 'images' / 'PT_0091_Parkinson.npy', 'Parkinson 1'),
+        (SAMPLES / 'images' / 'PT_0092_Parkinson.npy', 'Parkinson 2'),
     ]
     
     for ax, (file_path, title) in zip(axes, image_files):
@@ -164,7 +166,7 @@ def visualize_sample_mri():
     
     plt.suptitle('Sample Synthetic MRI Images (64x64)', fontsize=16, fontweight='bold')
     plt.tight_layout()
-    plt.savefig('data/visualizations/sample_mri_images.png', dpi=300, bbox_inches='tight')
+    plt.savefig(OUTPUT / 'sample_mri_images.png', dpi=300, bbox_inches='tight')
     print("✅ Saved: sample_mri_images.png")
 
 def main():
@@ -174,7 +176,7 @@ def main():
     print("="*60 + "\n")
     
     # Create output directory
-    Path('data/visualizations').mkdir(exist_ok=True)
+    OUTPUT.mkdir(parents=True, exist_ok=True)
     
     # Load data
     print("📁 Loading data...")
@@ -195,7 +197,7 @@ def main():
     print("\n" + "="*60)
     print("✅ VISUALIZATION COMPLETE!")
     print("="*60)
-    print("\nOutput directory: data/visualizations/")
+    print("\nOutput directory: data/local/visualizations/")
     print("\nGenerated files:")
     print("  📊 diagnosis_distribution.png")
     print("  📊 age_distribution.png")

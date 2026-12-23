@@ -1,7 +1,7 @@
 """
 Generate 100,000 patients for NPA project
 - 50,000 Synthetic (3,000 AD + 3,000 PD + 44,000 Normal)
-- 50,000 Real (7,000 AD + 7,000 PD + 36,000 Normal)
+- 50,000 research-inspired synthetic (7,000 AD + 7,000 PD + 36,000 Normal)
 """
 import pandas as pd
 import numpy as np
@@ -15,17 +15,17 @@ print("  🏥 GENERATING 100,000 PATIENTS | تولید 100,000 بیمار")
 print("="*80)
 
 # Create output directories
-output_dir = Path(__file__).resolve().parents[2] / 'data' / 'large_dataset'
-output_dir.mkdir(exist_ok=True)
+output_dir = Path(__file__).resolve().parents[2] / 'data' / 'synthetic' / 'large'
+output_dir.mkdir(parents=True, exist_ok=True)
 
-synthetic_dir = output_dir / 'synthetic'
-real_dir = output_dir / 'real'
+synthetic_dir = output_dir / 'generated'
+real_dir = output_dir / 'research_inspired'
 synthetic_dir.mkdir(exist_ok=True)
 real_dir.mkdir(exist_ok=True)
 
 print(f"\n📁 Output directory: {output_dir}")
 print(f"   - Synthetic: {synthetic_dir}")
-print(f"   - Real: {real_dir}")
+print(f"   - Research-inspired synthetic: {real_dir}")
 
 # ============================================================================
 # PART 1: GENERATE 50,000 SYNTHETIC PATIENTS
@@ -258,7 +258,7 @@ print(f"      - ADNI: https://adni.loni.usc.edu/")
 print(f"      - PPMI: https://www.ppmi-info.org/")
 
 print(f"\n   ⚠️  Note: This script generates 50k real-based patients.")
-print(f"      To use actual real data, uncomment the real data loading section.")
+print(f"      This generator does not create actual patient records; use separately approved datasets for clinical research.")
 
 # For demonstration, generate with same method but different IDs
 print(f"\n   Creating real-based dataset structure...")

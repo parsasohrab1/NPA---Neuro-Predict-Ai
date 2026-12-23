@@ -1,5 +1,5 @@
 # NeuroPredict-AI - Launch with Generated Data
-# Uses: data/data/csv/sample_dataset_complete.csv, data/real_data/csv/real_dataset_complete.csv
+# Uses: data/synthetic/samples/csv/sample_dataset_complete.csv, data/synthetic/research_inspired/csv/real_dataset_complete.csv
 
 $ErrorActionPreference = "Continue"
 $projectRoot = (Split-Path -Parent (Split-Path -Parent $PSScriptRoot))
@@ -18,13 +18,13 @@ Write-Host "  Launch with generated data" -ForegroundColor Cyan
 Write-Host "========================================" -ForegroundColor Cyan
 Write-Host ""
 
-# Step 1: Prepare data - copy from large_dataset if sample_dataset_complete doesn't exist
-$sampleCsv = Join-Path $projectRoot "data\data\csv\sample_dataset_complete.csv"
-$syntheticCsv = Join-Path $projectRoot "data\large_dataset\synthetic\synthetic_patients_complete.csv"
+# Step 1: Prepare data - copy from generated synthetic dataset if sample_dataset_complete doesn't exist
+$sampleCsv = Join-Path $projectRoot "data\synthetic\samples\csv\sample_dataset_complete.csv"
+$syntheticCsv = Join-Path $projectRoot "data\synthetic\large\generated\synthetic_patients_complete.csv"
 
 if (-not (Test-Path $sampleCsv) -and (Test-Path $syntheticCsv)) {
     Write-Host "Step 0: Preparing data from generator..." -ForegroundColor Yellow
-    $csvDir = Join-Path $projectRoot "data\data\csv"
+    $csvDir = Join-Path $projectRoot "data\synthetic\samples\csv"
     if (-not (Test-Path $csvDir)) { New-Item -ItemType Directory -Path $csvDir -Force | Out-Null }
     # Take first 200 rows from synthetic for sample
     $synthetic = Import-Csv $syntheticCsv | Select-Object -First 200
@@ -33,7 +33,7 @@ if (-not (Test-Path $sampleCsv) -and (Test-Path $syntheticCsv)) {
 } elseif (Test-Path $sampleCsv) {
     Write-Host "Step 0: Sample data exists: sample_dataset_complete.csv" -ForegroundColor Green
 } else {
-    Write-Host "Step 0: Run data/generate_sample_data.py first to create sample data" -ForegroundColor Yellow
+    Write-Host "Step 0: Run data/scripts/generate_sample_data.py first to create sample data" -ForegroundColor Yellow
 }
 
 # Step 2: Start Backend
@@ -120,8 +120,8 @@ Write-Host "  Backend API:      http://localhost:8001" -ForegroundColor White
 Write-Host "  API Docs:         http://localhost:8001/api/docs" -ForegroundColor White
 Write-Host ""
 Write-Host "Data loaded from:" -ForegroundColor Cyan
-Write-Host "  - data/data/csv/sample_dataset_complete.csv" -ForegroundColor Gray
-Write-Host "  - data/real_data/csv/real_dataset_complete.csv" -ForegroundColor Gray
+Write-Host "  - data/synthetic/samples/csv/sample_dataset_complete.csv" -ForegroundColor Gray
+Write-Host "  - data/synthetic/research_inspired/csv/real_dataset_complete.csv" -ForegroundColor Gray
 Write-Host ""
 Write-Host "Both Admin and Frontend proxy API calls to backend (port 8001)" -ForegroundColor Gray
 Write-Host ""

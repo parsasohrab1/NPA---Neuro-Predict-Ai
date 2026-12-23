@@ -8,8 +8,8 @@ NeuroPredict AI (NPA) is a research-oriented project for supporting Alzheimer's 
 | --- | --- |
 | [backend/](backend/) | FastAPI application, database models, services, migrations and Python tests |
 | [neuro-dashboard-v2/](neuro-dashboard-v2/) | Standalone research dashboard; see its [README](neuro-dashboard-v2/README.md) for build, test and deployment commands; [offline HTML](neuro-dashboard-v2/dist/neuropredict-dashboard.html) |
-| [models/](models/) | Model registry, laboratory checkpoints and validation evidence |
-| [data/](data/) | Dataset metadata, sample data and data processing utilities |
+| [models/](models/README.md) | Model registry, laboratory checkpoints and validation evidence |
+| [data/](data/README.md) | Provenance, synthetic samples, raw research metadata and preparation utilities |
 | [docs/](docs/README.md) | Technical, clinical, regulatory, patent and user documentation |
 | [infra/](infra/README.md) | Infrastructure manifests and provisioning |
 | [scripts/](scripts/README.md) | Project automation |

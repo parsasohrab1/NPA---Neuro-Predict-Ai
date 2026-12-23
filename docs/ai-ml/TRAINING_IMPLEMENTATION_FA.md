@@ -145,7 +145,7 @@ backend/
 ### 1. آماده‌سازی داده
 
 اطمینان حاصل کنید که داده‌ها در فرمت CSV موجود است:
-- مسیر پیش‌فرض: `data/data/csv/sample_dataset_complete.csv`
+- مسیر پیش‌فرض: `data/synthetic/samples/csv/sample_dataset_complete.csv`
 - یا استفاده از `--csv-file` برای مشخص کردن مسیر
 
 ### 2. آموزش مدل

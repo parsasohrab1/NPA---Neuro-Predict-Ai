@@ -1,5 +1,8 @@
 # Sample Data Load Fix
 
+> **Provenance correction:** the historical `real_*` / research-inspired fixtures described below are generated examples, not verified patient records or external clinical validation. Historical import counts and labels are retained as reports, not evidence of a clinical cohort. See [data guide](../../data/README.md).
+
+
 ## 🐛 Issue Identified
 
 The "Load Sample Data" feature was failing due to a missing import in the backend code.
@@ -114,8 +117,8 @@ Once the backend is restarted:
 ## 📁 Verified CSV Files
 
 Both required CSV files exist and have correct structure:
-- ✅ `data/data/csv/sample_dataset_complete.csv` (Synthetic data)
-- ✅ `data/real_data/csv/real_dataset_complete.csv` (Real data)
+- ✅ `data/synthetic/samples/csv/sample_dataset_complete.csv` (Synthetic data)
+- ✅ `data/synthetic/research_inspired/csv/real_dataset_complete.csv` (Research-inspired synthetic data)
 
 **CSV Columns Verified:**
 - patient_id

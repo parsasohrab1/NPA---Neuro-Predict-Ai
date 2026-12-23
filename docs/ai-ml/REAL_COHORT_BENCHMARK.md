@@ -31,7 +31,7 @@ These weak and variable results are a more realistic warning than the near-perfe
 2. The benchmark uses demographic metadata only. It is not an MRI-trained model.
 3. The dataset has no Alzheimer cohort. Alzheimer claims must remain on hold until a real, appropriately licensed subject-level dataset is obtained.
 4. OpenNeuro ds004471 contains 40 Parkinson's disease participants who underwent DBS, without a healthy-control arm; it is useful for MRI QC and descriptive work, not standalone case-control training.
-5. The legacy `data/large_dataset/real` and `data/real_data` folders contain generated/real-pattern-inspired records, not verified real patient records. Do not use them as real-world clinical data.
+5. The legacy `data/synthetic/large/research_inspired` and `data/synthetic/research_inspired` folders contain generated/real-pattern-inspired records, not verified real patient records. Do not use them as real-world clinical data.
 6. No model in this benchmark is activated in the clinical/current-model registry.
 
 ## Reproduce

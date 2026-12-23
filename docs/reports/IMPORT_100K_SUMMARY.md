@@ -1,5 +1,8 @@
 # 🎉 100,000 Patients Import Summary
 
+> **Provenance correction:** the historical `real_*` / research-inspired fixtures described below are generated examples, not verified patient records or external clinical validation. Historical import counts and labels are retained as reports, not evidence of a clinical cohort. See [data guide](../../data/README.md).
+
+
 ## ✅ Import Complete!
 
 **Date**: Wednesday Nov 26, 2025  
@@ -88,8 +91,8 @@ git push
 
 ## 📋 Files Created
 
-1. **`data/large_dataset/synthetic/synthetic_patients_complete.csv`** - 50,000 synthetic patients
-2. **`data/large_dataset/real/real_patients_complete.csv`** - 50,000 real-based patients
+1. **`data/synthetic/large/generated/synthetic_patients_complete.csv`** - 50,000 synthetic patients
+2. **`data/synthetic/large/research_inspired/real_patients_complete.csv`** - 50,000 real-based patients
 3. **`import_100k_to_database.py`** - Import script
 4. **`create_medical_records_100k.py`** - Medical records creation script
 5. **Database**: `backend/neuropredict.db` (now with 100,500 patients)

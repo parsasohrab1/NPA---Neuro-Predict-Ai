@@ -20,7 +20,7 @@ This guide explains how to train the AI models for NeuroPredict-AI using real da
    ```
 
 3. **Directory Structure**: Ensure the following directories exist:
-   - `data/data/csv/` - For CSV data files
+   - `data/synthetic/samples/csv/` - For CSV data files
    - `models/` - For saved models
    - `logs/` - For training logs
 
@@ -36,7 +36,7 @@ python scripts/train_model.py
 ```
 
 This will:
-- Load data from `data/data/csv/sample_dataset_complete.csv`
+- Load data from `data/synthetic/samples/csv/sample_dataset_complete.csv`
 - Split data into train (70%), validation (15%), and test (15%) sets
 - Train the model for up to 100 epochs with early stopping
 - Save the best model to `models/`

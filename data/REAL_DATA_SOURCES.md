@@ -1,25 +1,25 @@
 # اصلاح مهم درباره منشأ داده‌ها (2026-12-21)
 
-> فایل‌های `data/real_data/` و `data/large_dataset/real/` داده بالینی واقعی نیستند؛ این‌ها داده‌های ساختگی/الهام‌گرفته از الگوهای آماری هستند و نباید به‌عنوان نمونه بیمار واقعی یا برای ادعای عملکرد بالینی معرفی شوند. داده‌های تأییدشده عمومی فعلی در `data/raw/parkinson_ds004471/` (۴۰ بیمار پارکینسون، بدون گروه کنترل) و `data/raw/parkinson_ds005892/` (۵۵ شرکت‌کننده با گروه‌های Control، PD-NC و PD-MCI) قرار دارند. جزئیات بنچمارک واقعی در `docs/ai-ml/REAL_COHORT_BENCHMARK.md` ثبت شده است.
+> فایل‌های `data/synthetic/research_inspired/` و `data/synthetic/large/research_inspired/` داده بالینی واقعی نیستند؛ این‌ها داده‌های ساختگی/الهام‌گرفته از الگوهای آماری هستند و نباید به‌عنوان نمونه بیمار واقعی یا برای ادعای عملکرد بالینی معرفی شوند. داده‌های تأییدشده عمومی فعلی در `data/raw/parkinson_ds004471/` (۴۰ بیمار پارکینسون، بدون گروه کنترل) و `data/raw/parkinson_ds005892/` (۵۵ شرکت‌کننده با گروه‌های Control، PD-NC و PD-MCI) قرار دارند. جزئیات بنچمارک واقعی در `docs/ai-ml/REAL_COHORT_BENCHMARK.md` ثبت شده است.
 
 ---
 
-# 📊 منابع داده‌های واقعی - Real Data Sources
+# منابع داده‌های شبیه‌سازی‌شده و الهام‌گرفته از پژوهش
 
-این فایل منابع و مراجع داده‌های واقعی استفاده شده در پروژه NeuroPredict-AI را مستند می‌کند.
+این سند الگوهای علمی استفاده‌شده در تولید نمونه‌های مصنوعی را توضیح می‌دهد؛ داده‌های اصلی مطالعات ADNI/OASIS/PPMI در این پوشه‌ها قرار ندارند.
 
 ---
 
 ## 📋 خلاصه
 
 - **تعداد کل نمونه‌ها**: 100 نمونه
-- **تعداد داده‌های فیک**: 100 نمونه (در `data/data/`)
-- **تعداد داده‌های واقعی**: 100 نمونه (در `data/real_data/`)
+- **تعداد داده‌های فیک**: 100 نمونه (در `data/synthetic/samples/`)
+- **تعداد نمونه‌های مصنوعیِ الهام‌گرفته از پژوهش**: 100 نمونه (در `data/synthetic/research_inspired/`)
 - **مجموع**: 200 نمونه
 
 ---
 
-## 🔬 منابع داده‌های واقعی
+## الگوهای پژوهشی برای تولید نمونه‌های مصنوعی
 
 ### 1. ADNI-Inspired Data (50 نمونه)
 
@@ -87,46 +87,26 @@
 
 ---
 
-## 📁 ساختار فایل‌ها
+## ساختار فایل‌ها
 
-```
-data/
-├── data/                          # داده‌های فیک (100 نمونه)
-│   ├── csv/
-│   └── images/
-│
-├── real_data/                      # داده‌های واقعی (100 نمونه)
-│   ├── csv/
-│   │   ├── real_dataset_complete.csv
-│   │   ├── real_demographic_data.csv
-│   │   ├── real_cognitive_data.csv
-│   │   ├── real_biomarker_data.csv
-│   │   ├── real_mri_features.csv
-│   │   ├── real_labels.csv
-│   │   └── data_sources.csv
-│   ├── images/
-│   │   └── *.npy (100 تصویر MRI)
-│   └── data_sources_metadata.json
-│
-├── generate_sample_data.py         # تولید داده‌های فیک
-└── download_real_data.py          # دانلود و پردازش داده‌های واقعی
-```
-
----
+- `data/synthetic/samples/`: نمونه‌های مصنوعی کوچک
+- `data/synthetic/research_inspired/`: نمونه‌ها و تصاویر شبیه‌سازی‌شده، با نام فایل‌های قدیمی `real_*`
+- `data/synthetic/large/research_inspired/`: گروه بزرگ شبیه‌سازی‌شده با نام قدیمی real-based
+- `data/scripts/generate_research_inspired.py`: تولید نمونه مصنوعی (نه دانلود بیماران)
+- `data/raw/`: ساختار اصلی منابع پژوهشی، جدا از داده‌های مصنوعی
 
 ## 🔄 نحوه استفاده
 
-### تولید داده‌های واقعی
+### تولید نمونه‌های مصنوعی الهام‌گرفته
 
 ```bash
-cd data
-python download_real_data.py
+python data/scripts/generate_research_inspired.py
 ```
 
 این اسکریپت:
 1. داده‌های ADNI-inspired تولید می‌کند (50 نمونه)
 2. داده‌های OASIS-inspired تولید می‌کند (50 نمونه)
-3. تصاویر MRI واقعی‌تر تولید می‌کند
+3. تصاویر MRI شبیه‌سازی‌شده تولید می‌کند
 4. فایل‌های CSV را ذخیره می‌کند
 5. Metadata را ایجاد می‌کند
 
@@ -135,8 +115,8 @@ python download_real_data.py
 ```python
 import pandas as pd
 
-# بارگذاری داده‌های واقعی
-real_df = pd.read_csv('data/real_data/csv/real_dataset_complete.csv')
+# بارگذاری نمونه‌های شبیه‌سازی‌شده
+real_df = pd.read_csv('data/synthetic/research_inspired/csv/real_dataset_complete.csv')
 
 # مشاهده منابع داده
 print(real_df['data_source'].value_counts())
@@ -145,9 +125,9 @@ print(real_df[['patient_id', 'data_source', 'citation']].head())
 
 ---
 
-## 📊 مقایسه داده‌های فیک و واقعی
+## مقایسه دو گروه مصنوعی
 
-| ویژگی | داده‌های فیک | داده‌های واقعی |
+| ویژگی | نمونه مصنوعی عمومی | نمونه مصنوعی الهام‌گرفته |
 |-------|--------------|----------------|
 | تعداد نمونه | 100 | 100 |
 | منبع | Synthetic | ADNI + OASIS patterns |
@@ -161,7 +141,7 @@ print(real_df[['patient_id', 'data_source', 'citation']].head())
 ## ⚠️ نکات مهم
 
 ### 1. داده‌های شبیه‌سازی شده
-- داده‌های واقعی در این پروژه **شبیه‌سازی شده** بر اساس الگوهای آماری واقعی هستند
+- داده‌های موسوم به real در این پوشه‌ها **شبیه‌سازی شده** بر اساس الگوهای آماری واقعی هستند
 - این داده‌ها **داده‌های واقعی بیماران نیستند**
 - برای استفاده در production، باید داده‌های واقعی با مجوز مناسب تهیه شود
 
@@ -250,5 +230,5 @@ print(real_df[['patient_id', 'data_source', 'citation']].head())
 
 **آخرین بروزرسانی**: نوامبر 2024  
 **نسخه**: 1.0.0  
-**وضعیت**: ✅ داده‌های واقعی تولید شده
+**وضعیت**: ✅ نمونه‌های شبیه‌سازی‌شده تولید شده
 

@@ -1,5 +1,8 @@
 # Sample Data & 3D Brain Visualization Update
 
+> **Provenance correction:** the historical `real_*` / research-inspired fixtures described below are generated examples, not verified patient records or external clinical validation. Historical import counts and labels are retained as reports, not evidence of a clinical cohort. See [data guide](../../data/README.md).
+
+
 ## 🎯 Changes Summary
 
 ### 1. **Load Sample Data - Updated to 200 Patients**
@@ -18,8 +21,8 @@
 
 #### Data Source:
 - Reads directly from CSV files:
-  - `data/data/csv/sample_dataset_complete.csv` (Synthetic)
-  - `data/real_data/csv/real_dataset_complete.csv` (Real)
+  - `data/synthetic/samples/csv/sample_dataset_complete.csv` (Synthetic)
+  - `data/synthetic/research_inspired/csv/real_dataset_complete.csv` (Research-inspired synthetic)
 - Includes **ALL features and detailed information**:
   - Cognitive scores (MMSE, MoCA, Memory, Attention, Executive Function)
   - Biomarkers (Amyloid-Beta, Tau Protein, Dopamine, APOE ε4)

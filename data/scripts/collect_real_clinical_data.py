@@ -1,18 +1,7 @@
-"""
-جمع‌آوری داده‌های بالینی واقعی از منابع مختلف
-Real Clinical Data Collection Script for NeuroPredict-AI
-
-این اسکریپت داده‌های واقعی را از منابع زیر جمع‌آوری می‌کند:
-- Kaggle Datasets
-- Hugging Face Datasets  
-- GitHub Repositories
-- Zindi
-- DrivenData
-- Google Colab datasets
-- Public medical datasets
-
-⚠️ توجه: این اسکریپت داده‌های واقعی را برای تحقیقات جمع‌آوری می‌کند
-برای استفاده بالینی، حتماً باید IRB Approval دریافت شود.
+"""Legacy mixed dataset collection utility.
+Cognitive records are generated; MRI may be downloaded or generated.
+Do not treat the resulting collection as a verified external clinical cohort.
+Default output is local and ignored by Git.
 """
 
 import os
@@ -45,12 +34,7 @@ logging.basicConfig(
 logger = logging.getLogger(__name__)
 
 # Configuration
-REAL_DATA_DIR = Path('data/real_data')
-REAL_DATA_DIR.mkdir(parents=True, exist_ok=True)
-CSV_DIR = REAL_DATA_DIR / 'csv'
-IMAGES_DIR = REAL_DATA_DIR / 'images'
-CSV_DIR.mkdir(parents=True, exist_ok=True)
-IMAGES_DIR.mkdir(parents=True, exist_ok=True)
+REAL_DATA_DIR = Path(__file__).resolve().parents[1] / 'local' / 'collection'
 
 # Target samples
 TARGET_MRI_IMAGES = 1000
@@ -104,10 +88,12 @@ class RealDataCollector:
     """جمع‌آوری داده‌های واقعی از منابع مختلف"""
     
     def __init__(self, output_dir: Path = REAL_DATA_DIR):
-        self.output_dir = output_dir
-        self.csv_dir = output_dir / 'csv'
-        self.images_dir = output_dir / 'images'
-        self.metadata_file = output_dir / 'collection_metadata.json'
+        self.output_dir = Path(output_dir).resolve()
+        self.csv_dir = self.output_dir / 'csv'
+        self.images_dir = self.output_dir / 'images'
+        self.csv_dir.mkdir(parents=True, exist_ok=True)
+        self.images_dir.mkdir(parents=True, exist_ok=True)
+        self.metadata_file = self.output_dir / 'collection_metadata.json'
         self.collected_mri = 0
         self.collected_cognitive = 0
         self.metadata = {
@@ -781,18 +767,18 @@ def main():
     import argparse
     
     parser = argparse.ArgumentParser(
-        description='Collect real clinical data for NeuroPredict-AI',
+        description='Collect mixed research examples locally (not a validated clinical cohort)',
         formatter_class=argparse.RawDescriptionHelpFormatter,
         epilog="""
 Examples:
   # Collect default amounts (1000 MRI, 1000 cognitive)
-  python collect_real_clinical_data.py
+  python data/scripts/collect_real_clinical_data.py
   
   # Collect custom amounts
-  python collect_real_clinical_data.py --mri 500 --cognitive 500
+  python data/scripts/collect_real_clinical_data.py --mri 500 --cognitive 500
   
   # Only collect cognitive data
-  python collect_real_clinical_data.py --mri 0 --cognitive 2000
+  python data/scripts/collect_real_clinical_data.py --mri 0 --cognitive 2000
         """
     )
     
@@ -801,11 +787,16 @@ Examples:
     parser.add_argument('--cognitive', type=int, default=TARGET_COGNITIVE_DATA,
                        help=f'Number of cognitive data samples to collect (default: {TARGET_COGNITIVE_DATA})')
     parser.add_argument('--output-dir', type=str, default=None,
-                       help='Output directory (default: data/real_data)')
+                       help='Output directory (default: data/local/collection)')
     
     args = parser.parse_args()
     
-    output_dir = Path(args.output_dir) if args.output_dir else REAL_DATA_DIR
+    output_dir = (Path(args.output_dir) if args.output_dir else REAL_DATA_DIR).resolve()
+    data_root = Path(__file__).resolve().parents[1]
+    repo_root = data_root.parent
+    local_root = data_root / 'local'
+    if (output_dir == repo_root or repo_root in output_dir.parents) and not (output_dir == local_root or local_root in output_dir.parents):
+        parser.error('Collection output inside the repository must stay under ignored data/local')
     
     collector = RealDataCollector(output_dir=output_dir)
     results = collector.run(

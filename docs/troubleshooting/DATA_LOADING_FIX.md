@@ -1,5 +1,8 @@
 # Data Loading Fix - Load All Datasets Issue
 
+> **Provenance correction:** the historical `real_*` / research-inspired fixtures described below are generated examples, not verified patient records or external clinical validation. Historical import counts and labels are retained as reports, not evidence of a clinical cohort. See [data guide](../../data/README.md).
+
+
 ## Problem
 When clicking "Load All Data" in the Disease Tracking Dashboard, the system was returning:
 ```
@@ -18,8 +21,8 @@ The `/api/v1/disease-tracking/load-all-datasets` endpoint was only processing **
 Changed the `load-all-datasets` endpoint to:
 - **Load data from CSV files** instead of only processing existing database patients
 - Point to the **large dataset** with 100k records:
-  - `data/large_dataset/synthetic/synthetic_patients_complete.csv` (50,000 records)
-  - `data/large_dataset/real/real_patients_complete.csv` (50,000 records)
+  - `data/synthetic/large/generated/synthetic_patients_complete.csv` (50,000 records)
+  - `data/synthetic/large/research_inspired/real_patients_complete.csv` (50,000 records)
 - Process records in **batches of 500** for better performance and memory management
 - Create patients, medical records, and predictions directly from CSV data
 - Use actual patient data from CSV (names, email, phone, date_of_birth, etc.)

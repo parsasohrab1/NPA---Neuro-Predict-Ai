@@ -1,5 +1,8 @@
 # System Requirements Specification (SRS) Update | به‌روزرسانی مشخصات سیستم
 
+> **Provenance correction:** the historical `real_*` / research-inspired fixtures described below are generated examples, not verified patient records or external clinical validation. Historical import counts and labels are retained as reports, not evidence of a clinical cohort. See [data guide](../../data/README.md).
+
+
 ## Project: NeuroPredict-AI - 100,000 Patient Scale
 ## Version: 2.0.0
 ## Date: November 26, 2025
@@ -62,14 +65,14 @@ NeuroPredict-AI has been **scaled to handle 100,000 patients** with comprehensiv
 - **Alzheimer**: 3,000 (6%)
 - **Parkinson**: 3,000 (6%)
 - **Quality**: Statistically generated, clinically valid patterns
-- **Storage**: CSV files in `data/large_dataset/synthetic/`
+- **Storage**: CSV files in `data/synthetic/large/generated/`
 
 #### FR-2.2: Real-Based Data (50,000 patients)
 - **Normal**: 36,000 (72%)
 - **Alzheimer**: 7,000 (14%)
 - **Parkinson**: 7,000 (14%)
 - **Source Patterns**: OASIS, ADNI, PPMI-inspired
-- **Storage**: CSV files in `data/large_dataset/real/`
+- **Storage**: CSV files in `data/synthetic/large/research_inspired/`
 
 ---
 

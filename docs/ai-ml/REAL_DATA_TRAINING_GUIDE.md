@@ -1,3 +1,5 @@
+> **Important:** this legacy collection script generates cognitive records and may mix downloaded and synthetic MRI. Its local output is not an external clinical cohort. Do not activate models or claim clinical validation from it. See [data guide](../../data/README.md).
+
 # راهنمای کامل جمع‌آوری داده‌های واقعی و آموزش مدل
 # Complete Guide: Real Data Collection & Model Training
 
@@ -10,7 +12,7 @@
 **برای استفاده بالینی، حتماً باید IRB Approval دریافت شود.**
 **For clinical use, IRB Approval is mandatory.**
 
-این اسکریپت‌ها داده‌های واقعی را از منابع مختلف جمع‌آوری می‌کنند، اما باید:
+این ابزار ترکیبی ممکن است داده دانلود کند و نمونه مصنوعی بسازد. پیش از هر استفاده پژوهشی از داده واقعی باید:
 - تأیید اخلاقی (IRB) دریافت شود
 - مجوزهای لازم از منابع داده اخذ شود
 - قوانین HIPAA و GDPR رعایت شود
@@ -54,28 +56,28 @@ pip install kaggle datasets huggingface-hub
 
 ```bash
 # از دایرکتوری اصلی پروژه
-python data/collect_real_clinical_data.py
+python data/scripts/collect_real_clinical_data.py
 ```
 
 ### گزینه‌های خط فرمان
 
 ```bash
 # جمع‌آوری با مقادیر پیش‌فرض (1000 MRI, 1000 Cognitive)
-python data/collect_real_clinical_data.py
+python data/scripts/collect_real_clinical_data.py
 
 # جمع‌آوری با مقادیر سفارشی
-python data/collect_real_clinical_data.py --mri 500 --cognitive 500
+python data/scripts/collect_real_clinical_data.py --mri 500 --cognitive 500
 
 # فقط داده‌های شناختی
-python data/collect_real_clinical_data.py --mri 0 --cognitive 2000
+python data/scripts/collect_real_clinical_data.py --mri 0 --cognitive 2000
 ```
 
 ### خروجی
 
-داده‌ها در پوشه `data/real_data/` ذخیره می‌شوند:
+داده‌ها در پوشه `data/local/collection/` ذخیره می‌شوند:
 
 ```
-data/real_data/
+data/local/collection/
 ├── csv/
 │   └── real_cognitive_data_complete.csv    # داده‌های شناختی
 ├── images/
@@ -116,7 +118,7 @@ python scripts/train_with_real_data.py
 python scripts/train_with_real_data.py
 
 # استفاده از فایل داده خاص
-python scripts/train_with_real_data.py --data-file ../data/real_data/csv/real_cognitive_data_complete.csv
+python scripts/train_with_real_data.py --data-file ../data/local/collection/csv/real_cognitive_data_complete.csv
 
 # تنظیمات آموزش سفارشی
 python scripts/train_with_real_data.py \
@@ -126,7 +128,7 @@ python scripts/train_with_real_data.py \
   --patience 20
 
 # تنظیم مدل به عنوان مدل فعال
-python scripts/train_with_real_data.py --set-active
+# Activation is not allowed for this mixed research collection.
 ```
 
 ### پارامترهای مهم
@@ -141,10 +143,10 @@ python scripts/train_with_real_data.py --set-active
 
 ### خروجی
 
-مدل‌های آموزش دیده در پوشه `models/real_data_trained/` ذخیره می‌شوند:
+مدل‌های آموزش دیده در پوشه `../models/local/real_data_trained/` ذخیره می‌شوند:
 
 ```
-models/real_data_trained/
+../models/local/real_data_trained/
 ├── model_*.pth                    # فایل‌های مدل
 ├── model_metrics.json             # متریک‌های مدل (برای داشبورد)
 ├── clinical_report_*.txt          # گزارش بالینی
@@ -169,7 +171,7 @@ python scripts/validate_model.py
 python scripts/validate_model.py
 
 # اعتبارسنجی با مدل خاص
-python scripts/validate_model.py --model-path models/real_data_trained/model_v1.0.0.pth
+python scripts/validate_model.py --model-path ../models/local/real_data_trained/model_v1.0.0.pth
 
 # ذخیره متریک‌ها در فایل خاص
 python scripts/validate_model.py --metrics-file models/my_metrics.json
@@ -235,11 +237,11 @@ GET /api/v1/model-metrics/training-history
 
 ```powershell
 # مرحله ۱: جمع‌آوری داده
-python data/collect_real_clinical_data.py --mri 1000 --cognitive 1000
+python data/scripts/collect_real_clinical_data.py --mri 1000 --cognitive 1000
 
 # مرحله ۲: آموزش مدل
 cd backend
-python scripts/train_with_real_data.py --epochs 150 --set-active
+python scripts/train_with_real_data.py --epochs 150
 
 # مرحله ۳: اعتبارسنجی
 python scripts/validate_model.py
@@ -257,11 +259,11 @@ npm run dev
 
 ```bash
 # مرحله ۱: جمع‌آوری داده
-python3 data/collect_real_clinical_data.py --mri 1000 --cognitive 1000
+python3 data/scripts/collect_real_clinical_data.py --mri 1000 --cognitive 1000
 
 # مرحله ۲: آموزش مدل
 cd backend
-python3 scripts/train_with_real_data.py --epochs 150 --set-active
+python3 scripts/train_with_real_data.py --epochs 150
 
 # مرحله ۳: اعتبارسنجی
 python3 scripts/validate_model.py
@@ -281,7 +283,7 @@ npm run dev
 
 ### فایل‌های مهم
 
-1. **متریک‌های مدل**: `models/real_data_trained/model_metrics.json`
+1. **متریک‌های مدل**: `../models/local/real_data_trained/model_metrics.json`
    ```json
    {
      "overall_accuracy": 0.85,
@@ -300,9 +302,9 @@ npm run dev
    }
    ```
 
-2. **گزارش بالینی**: `models/real_data_trained/clinical_report_*.txt`
+2. **گزارش بالینی**: `../models/local/real_data_trained/clinical_report_*.txt`
 
-3. **Metadata داده‌ها**: `data/real_data/collection_metadata.json`
+3. **Metadata داده‌ها**: `data/local/collection/collection_metadata.json`
 
 ### استانداردهای دقت
 
@@ -332,14 +334,14 @@ ping google.com
 python scripts/train_with_real_data.py --batch-size 16
 
 # کاهش تعداد نمونه‌ها
-python data/collect_real_clinical_data.py --mri 500 --cognitive 500
+python data/scripts/collect_real_clinical_data.py --mri 500 --cognitive 500
 ```
 
 ### مشکل: مدل در داشبورد نمایش داده نمی‌شود
 
 ```bash
 # بررسی وجود فایل متریک
-ls models/real_data_trained/model_metrics.json
+ls ../models/local/real_data_trained/model_metrics.json
 
 # بررسی API
 curl http://localhost:8001/api/v1/model-metrics/summary

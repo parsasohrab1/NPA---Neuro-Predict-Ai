@@ -55,8 +55,8 @@ Successfully generated **100,000 patient records** with comprehensive medical da
 ## 📁 File Structure | ساختار فایل‌ها
 
 ```
-data/large_dataset/
-├── synthetic/
+data/synthetic/large/
+├── generated/
 │   ├── synthetic_patients_batch_01.csv (10,000 records)
 │   ├── synthetic_patients_batch_02.csv (10,000 records)
 │   ├── synthetic_patients_batch_03.csv (10,000 records)
@@ -64,7 +64,7 @@ data/large_dataset/
 │   ├── synthetic_patients_batch_05.csv (10,000 records)
 │   └── synthetic_patients_complete.csv (50,000 records)
 │
-└── real/
+└── research_inspired/
     ├── real_patients_batch_01.csv (10,000 records)
     ├── real_patients_batch_02.csv (10,000 records)
     ├── real_patients_batch_03.csv (10,000 records)

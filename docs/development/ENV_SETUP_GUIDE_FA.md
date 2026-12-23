@@ -161,7 +161,7 @@ BATCH_SIZE=32
 USE_TRAINED_MODEL=true
 
 # Training
-TRAINING_DATA_DIR=data/data/csv
+TRAINING_DATA_DIR=data/synthetic/samples/csv
 TRAIN_RATIO=0.7
 VAL_RATIO=0.15
 TEST_RATIO=0.15

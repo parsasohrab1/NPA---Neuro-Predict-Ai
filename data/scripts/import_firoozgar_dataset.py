@@ -12,7 +12,7 @@ import urllib.request
 import zipfile
 from pathlib import Path
 
-ROOT = Path(__file__).resolve().parents[1]
+ROOT = Path(__file__).resolve().parents[2]
 OUT = ROOT / "data" / "raw" / "firoozgar_alzheimer"
 URL = "https://data.mendeley.com/public-api/zip/kcjt4v658x/download/2"
 ARCHIVE = OUT / "firoozgar_mri_v2.zip"

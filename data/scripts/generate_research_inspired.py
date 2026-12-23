@@ -1,13 +1,5 @@
-"""
-Download and Process Real Medical Data for NeuroPredict-AI
-This script downloads real datasets from various public sources and processes them
-to match the format of synthetic data.
-
-Sources:
-- Kaggle datasets
-- GitHub repositories
-- Public medical datasets
-- Research paper datasets
+"""Generate synthetic ADNI/OASIS/PPMI-inspired examples (no patient cohort download).
+Historical real_* filenames are preserved only for compatibility.
 """
 
 import os
@@ -22,14 +14,11 @@ import warnings
 warnings.filterwarnings('ignore')
 
 # Configuration
-REAL_DATA_DIR = Path('data/real_data')
-REAL_DATA_DIR.mkdir(parents=True, exist_ok=True)
+REAL_DATA_DIR = Path(__file__).resolve().parents[1] / 'synthetic' / 'research_inspired'
 CSV_DIR = REAL_DATA_DIR / 'csv'
 IMAGES_DIR = REAL_DATA_DIR / 'images'
-CSV_DIR.mkdir(parents=True, exist_ok=True)
-IMAGES_DIR.mkdir(parents=True, exist_ok=True)
 
-# Target: 100 real samples (matching synthetic data count)
+# Target: 100 simulated samples (matching synthetic data count)
 TARGET_SAMPLES = 100
 
 # Data sources metadata
@@ -494,6 +483,8 @@ def print_statistics(df):
 
 
 if __name__ == "__main__":
+    CSV_DIR.mkdir(parents=True, exist_ok=True)
+    IMAGES_DIR.mkdir(parents=True, exist_ok=True)
     import sys
     import io
     # Fix encoding for Windows
@@ -501,7 +492,7 @@ if __name__ == "__main__":
         sys.stdout = io.TextIOWrapper(sys.stdout.buffer, encoding='utf-8')
     
     print("\n" + "="*70)
-    print("NEUROPREDICT-AI REAL DATA DOWNLOADER & PROCESSOR")
+    print("NEUROPREDICT-AI RESEARCH-INSPIRED SYNTHETIC DATA GENERATOR")
     print("="*70 + "\n")
     
     # Generate ADNI-inspired data (50 samples)
@@ -529,7 +520,7 @@ if __name__ == "__main__":
     print_statistics(combined_df)
     
     print("\n" + "="*70)
-    print("[SUCCESS] REAL DATA GENERATION COMPLETE!")
+    print("[SUCCESS] SYNTHETIC RESEARCH-INSPIRED DATA GENERATION COMPLETE!")
     print("="*70)
     print(f"\nOutput Files:")
     print(f"  - {CSV_DIR}/          - CSV datasets")

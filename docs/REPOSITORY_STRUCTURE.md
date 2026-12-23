@@ -336,3 +336,16 @@ The standalone dashboard keeps its entry HTML and npm/Worker configuration at it
 | `neuropredict-dashboard.html` | `neuro-dashboard-v2/archive/neuropredict-dashboard.html` |
 
 The current offline package is [neuro-dashboard-v2/dist/neuropredict-dashboard.html](../neuro-dashboard-v2/dist/neuropredict-dashboard.html). Dependency versions are locked; a dedicated dashboard CI workflow builds and tests independently without deploying. The original OpenNeuro raw directory remains ignored and the preparation scripts are not executed by the build. The absent legacy `frontend/` and `admin-dashboard/` projects remain a separate unresolved issue. See the [dashboard README](../neuro-dashboard-v2/README.md).
+
+## Phase 6 — data and model inventory
+
+The project’s provenance correction identifies the formerly named `real_data/` and `large_dataset/real/` fixtures as generated, not verified patient records. The following directories move without changing any of their 140 existing blobs (including both large complete exports and batches). No patient rows, raw MRI, model weights or drift-state internals were inspected or modified. The [catalog](../data/catalog.json) records the historical aliases, Git blob IDs and sizes.
+
+| Previous prefix | New prefix |
+| --- | --- |
+| `data/data/` | `data/synthetic/samples/` |
+| `data/real_data/` | `data/synthetic/research_inspired/` |
+| `data/large_dataset/synthetic/` | `data/synthetic/large/generated/` |
+| `data/large_dataset/real/` | `data/synthetic/large/research_inspired/` |
+
+Seven preparation utilities move to `data/scripts/`; `data/download_real_data.py` becomes `data/scripts/generate_research_inspired.py` because it generates examples. The mixed collection utility now writes to ignored `data/local/collection/` by default rather than the tracked simulated fixtures. Generated visualizations go to `data/local/visualizations/`. The legacy training utility defaults its new experimental outputs to ignored `models/local/real_data_trained/` and rejects its activation flag for known generated/mixed collection inputs. The raw research directory, QC report, registry, laboratory artifacts and historical validation evidence retain their paths and bytes. Historical model evidence continues to cite its original source path; resolve it through the catalog, not by rewriting measured evidence. A new offline metadata check validates the catalog and registry/evidence references without loading datasets/checkpoints. The legacy full-stack deployment and database-specific testing remain unresolved. No clinical collection, import, training, validation or deployment was executed.

@@ -1048,10 +1048,10 @@ async def load_sample_datasets(
 ) -> Dict[str, Any]:
     """
     Load 200 sample patients from CSV files with specific distribution:
-    - 120 Normal patients (60 synthetic + 60 real)
-    - 40 Alzheimer patients (20 synthetic + 20 real)
-    - 40 Parkinson patients (20 synthetic + 20 real)
-    Total: 100 synthetic + 100 real = 200 patients
+    - 120 Normal patients (60 synthetic + 60 research-inspired synthetic)
+    - 40 Alzheimer patients (20 synthetic + 20 research-inspired synthetic)
+    - 40 Parkinson patients (20 synthetic + 20 research-inspired synthetic)
+    Total: 100 synthetic + 100 research-inspired synthetic = 200 patients
     """
     import random
     from datetime import timedelta, date
@@ -1072,12 +1072,12 @@ async def load_sample_datasets(
     
         # Paths to CSV files - try multiple locations (generated data paths)
         project_root = Path(__file__).parent.parent.parent.parent
-        synthetic_csv = project_root / 'data' / 'data' / 'csv' / 'sample_dataset_complete.csv'
+        synthetic_csv = project_root / 'data' / 'synthetic' / 'samples' / 'csv' / 'sample_dataset_complete.csv'
         if not synthetic_csv.exists():
-            synthetic_csv = project_root / 'data' / 'large_dataset' / 'synthetic' / 'synthetic_patients_complete.csv'
-        real_csv = project_root / 'data' / 'real_data' / 'csv' / 'real_dataset_complete.csv'
+            synthetic_csv = project_root / 'data' / 'synthetic' / 'large' / 'generated' / 'synthetic_patients_complete.csv'
+        real_csv = project_root / 'data' / 'synthetic' / 'research_inspired' / 'csv' / 'real_dataset_complete.csv'
         if not real_csv.exists():
-            real_csv = project_root / 'data' / 'large_dataset' / 'real' / 'real_patients_complete.csv'
+            real_csv = project_root / 'data' / 'synthetic' / 'large' / 'research_inspired' / 'real_patients_complete.csv'
     
         # Load CSV files
         synthetic_df = None
@@ -1097,12 +1097,12 @@ async def load_sample_datasets(
         try:
             if real_csv.exists():
                 real_df = pd.read_csv(real_csv)
-                logger.info(f"Loaded real data: {len(real_df)} records")
-                logger.info(f"Real CSV columns: {list(real_df.columns)}")
+                logger.info(f"Loaded research-inspired synthetic data: {len(real_df)} records")
+                logger.info(f"Research-inspired CSV columns: {list(real_df.columns)}")
             else:
-                logger.warning(f"Real CSV not found: {real_csv}")
+                logger.warning(f"Research-inspired CSV not found: {real_csv}")
         except Exception as e:
-            logger.error(f"Error loading real CSV: {e}", exc_info=True)
+            logger.error(f"Error loading research-inspired CSV: {e}", exc_info=True)
             real_df = None
     
         if synthetic_df is None and real_df is None:
@@ -1158,7 +1158,7 @@ async def load_sample_datasets(
             
             logger.info(f"Sampled from synthetic: {n_syn_normal} normal, {n_syn_alzheimer} Alzheimer, {n_syn_parkinson} Parkinson")
     
-        # Sample from real data - take all available to reach 200 total
+        # Sample from research-inspired synthetic data - take all available to reach 200 total
         # Calculate how many more we need to reach target of 120 normal, 40 Alzheimer, 40 Parkinson
         if real_df is not None:
             real_normal, real_alzheimer, real_parkinson = categorize_df(real_df)
@@ -1172,7 +1172,7 @@ async def load_sample_datasets(
             needed_alzheimer = max(0, 40 - syn_alzheimer_count)
             needed_parkinson = max(0, 40 - syn_parkinson_count)
             
-            # Take what's available from real data
+            # Take what's available from research-inspired synthetic data
             n_real_normal = min(len(real_normal), needed_normal)
             n_real_alzheimer = min(len(real_alzheimer), needed_alzheimer)
             n_real_parkinson = min(len(real_parkinson), needed_parkinson)
@@ -1184,7 +1184,7 @@ async def load_sample_datasets(
             if n_real_parkinson > 0:
                 selected_rows.extend(real_parkinson.sample(n=n_real_parkinson).to_dict('records'))
             
-            logger.info(f"Sampled from real: {n_real_normal} normal, {n_real_alzheimer} Alzheimer, {n_real_parkinson} Parkinson")
+            logger.info(f"Sampled from research-inspired synthetic: {n_real_normal} normal, {n_real_alzheimer} Alzheimer, {n_real_parkinson} Parkinson")
     
         logger.info(f"Selected {len(selected_rows)} patients for sample (Target: 200)")
     

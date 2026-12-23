@@ -1,5 +1,8 @@
 # Patient Import Summary | خلاصه وارد کردن بیماران
 
+> **Provenance correction:** the historical `real_*` / research-inspired fixtures described below are generated examples, not verified patient records or external clinical validation. Historical import counts and labels are retained as reports, not evidence of a clinical cohort. See [data guide](../../data/README.md).
+
+
 ## ✅ Import Complete | وارد کردن کامل شد
 
 ### Total Patients | تعداد کل بیماران: **500**
@@ -29,9 +32,9 @@
 ## Files Created | فایل‌های ایجاد شده
 
 ### Data Files | فایل‌های داده
-1. ✅ `data/real_data/csv/synthetic_patients_200.csv` - 200 synthetic patients
-2. ✅ `data/real_data/csv/real_patients_200.csv` - First 98 real patients  
-3. ✅ `data/real_data/csv/additional_real_patients_102.csv` - Additional 102 real patients
+1. ✅ `data/synthetic/research_inspired/csv/synthetic_patients_200.csv` - 200 synthetic patients
+2. ✅ `data/synthetic/research_inspired/csv/real_patients_200.csv` - First 98 real patients  
+3. ✅ `data/synthetic/research_inspired/csv/additional_real_patients_102.csv` - Additional 102 real patients
 
 ### Scripts | اسکریپت‌ها
 1. ✅ `generate_and_import_patients.py` - Main generation script

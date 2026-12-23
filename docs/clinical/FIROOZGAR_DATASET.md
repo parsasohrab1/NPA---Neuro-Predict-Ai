@@ -23,13 +23,13 @@ The associated peer-reviewed study reports T2-weighted axial MRI data and uses t
 Run from the repository root:
 
 ```powershell
-.venv311\Scripts\python.exe data\import_firoozgar_dataset.py
+.venv311\Scripts\python.exe data\scripts\import_firoozgar_dataset.py
 ```
 
 If the ZIP has already been downloaded:
 
 ```powershell
-.venv311\Scripts\python.exe data\import_firoozgar_dataset.py --skip-download
+.venv311\Scripts\python.exe data\scripts\import_firoozgar_dataset.py --skip-download
 ```
 
 The archive and extracted MRI data are stored under `data/raw/firoozgar_alzheimer/` and are intentionally excluded from Git. Do not commit raw clinical images.

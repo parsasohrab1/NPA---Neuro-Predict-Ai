@@ -7,6 +7,9 @@ import pandas as pd
 from datetime import datetime, timedelta
 import random
 import os
+from pathlib import Path
+
+SAMPLES = Path(__file__).resolve().parents[1] / 'synthetic' / 'samples'
 
 # Set random seed for reproducibility
 np.random.seed(42)
@@ -146,7 +149,7 @@ def generate_sample_data():
     return data
 
 
-def generate_sample_images(data, output_dir='data/images'):
+def generate_sample_images(data, output_dir=SAMPLES / 'images'):
     """Generate sample MRI images (simplified for demo)"""
     print("\n📸 Generating Sample MRI Images...")
     
@@ -185,7 +188,7 @@ def generate_sample_images(data, output_dir='data/images'):
     print(f"✅ Generated {sum(samples_per_category.values())} sample MRI images")
 
 
-def save_datasets(data, output_dir='data/csv'):
+def save_datasets(data, output_dir=SAMPLES / 'csv'):
     """Save datasets as CSV files"""
     print("\n💾 Saving CSV Files...")
     
@@ -268,7 +271,7 @@ if __name__ == "__main__":
     print("✅ DATA GENERATION COMPLETE!")
     print("="*60)
     print("\nOutput Files:")
-    print("  📁 data/csv/          - CSV datasets")
-    print("  📁 data/images/       - Sample MRI images")
+    print("  📁 data/synthetic/samples/csv/          - CSV datasets")
+    print("  📁 data/synthetic/samples/images/       - Sample MRI images")
     print("\n" + "="*60 + "\n")
 

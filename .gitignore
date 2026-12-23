@@ -115,10 +115,13 @@ reports/
 synthetic_mri_images/
 synthetic_neuro_dataset.csv
 
-# Ignore large generated data but keep sample data
-!data/csv/*.csv
-!data/images/*.npy
-!data/*.csv
+# Historical datasets have moved; prevent accidental reintroduction of old paths.
+/data/data/
+/data/real_data/
+/data/large_dataset/
+/data/csv/
+/data/images/
+/data/visualizations/
 
 # Docker
 .dockerignore
@@ -147,3 +150,20 @@ infra/k8s/legacy/secrets.yaml
 !/neuro-dashboard-v2/dist/neuropredict-dashboard.html
 !/neuro-dashboard-v2/dist/worker.js
 /neuro-dashboard-v2/.wrangler/
+
+# Data/model privacy guard: existing tracked snapshots remain tracked.
+# Add new artifacts only after provenance, licensing and privacy review.
+/data/raw/
+/data/local/
+/data/*.csv
+/data/*.npy
+/data/*.nii*
+/data/*.zip
+/data/*.tar*
+/data/synthetic/**/*.csv
+/data/synthetic/**/*.npy
+/models/local/
+/models/drift_state.json
+/models/**/*.pth
+/models/**/*.ckpt
+/models/**/*.h5

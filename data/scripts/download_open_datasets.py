@@ -2,10 +2,10 @@
 """Download openly accessible neuroimaging datasets (no application/request workflow).
 
 Examples:
-  python data/download_open_datasets.py --dataset all
-  python data/download_open_datasets.py --dataset alzheimer
-  python data/download_open_datasets.py --dataset parkinson-lhsc
-  python data/download_open_datasets.py --dataset parkinson-rest
+  python data/scripts/download_open_datasets.py --dataset all
+  python data/scripts/download_open_datasets.py --dataset alzheimer
+  python data/scripts/download_open_datasets.py --dataset parkinson-lhsc
+  python data/scripts/download_open_datasets.py --dataset parkinson-rest
 
 Large MRI files are downloaded to data/raw/ and are intentionally not committed to Git.
 """
@@ -19,7 +19,7 @@ import sys
 from pathlib import Path
 from urllib.request import Request, urlopen
 
-ROOT = Path(__file__).resolve().parents[1]
+ROOT = Path(__file__).resolve().parents[2]
 RAW = ROOT / "data" / "raw"
 MENDELEY_ID = "3r8hw8wmmk"
 MENDELEY_VERSION = "1"

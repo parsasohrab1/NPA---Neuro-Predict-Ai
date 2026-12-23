@@ -7,7 +7,7 @@
 
 TRL 4 means the integrated component is validated in a **laboratory** environment (EU/NASA scale). For this system that is a controlled synthetic cohort, a patient-level holdout, a trained `MultiModalNeuralNetwork`, classical baselines, calibration and subgroup metrics, a reloadable checkpoint, and a drift reference. It is not validation on an independent clinical cohort.
 
-The cohort in `data/large_dataset/synthetic/` is synthetic. Files named “real” or “ADNI/OASIS/PPMI-inspired” elsewhere in the repo are patterned on published studies; they are not those studies’ data. Metrics from this gate must not be quoted as clinical performance.
+The cohort in `data/synthetic/large/generated/` is synthetic. Files named “real” or “ADNI/OASIS/PPMI-inspired” elsewhere in the repo are patterned on published studies; they are not those studies’ data. Metrics from this gate must not be quoted as clinical performance.
 
 ## Exit criteria
 
