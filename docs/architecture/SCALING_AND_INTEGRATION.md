@@ -267,10 +267,10 @@ SENTRY_DSN=your-sentry-dsn
 ```
 
 ### 7.2 Prometheus Configuration
-فایل `monitoring/prometheus.yml` را برای تنظیم scrape targets ویرایش کنید.
+فایل `infra/monitoring/prometheus.yml` را برای تنظیم scrape targets ویرایش کنید.
 
 ### 7.3 Grafana Dashboards
-Dashboardهای پیش‌ساخته در `monitoring/grafana/dashboards/` قرار دارند.
+Dashboardهای پیش‌ساخته در `infra/monitoring/grafana/dashboards/` قرار دارند.
 
 ## 8. Best Practices
 
@@ -301,7 +301,7 @@ Dashboardهای پیش‌ساخته در `monitoring/grafana/dashboards/` قرا
 - بررسی لاگ‌ها: `docker logs neuropredict-redis`
 
 ### مشکل در Prometheus
-- بررسی configuration: `monitoring/prometheus.yml`
+- بررسی configuration: `infra/monitoring/prometheus.yml`
 - بررسی لاگ‌ها: `docker logs neuropredict-prometheus`
 
 ### مشکل در Elasticsearch

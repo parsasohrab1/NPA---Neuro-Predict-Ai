@@ -7,7 +7,7 @@ Documentation, report files, patent drawings, investor material and documentatio
 ### Follow-up phases
 
 - Phase 2 below organizes standalone startup, data, backup and maintenance scripts; verify platform-specific execution before release.
-- Reconcile the duplicate Kubernetes manifests before consolidating infrastructure. Reconcile Alembic configuration and migration history against actual database state.
+- Phase 3 below consolidates infrastructure configuration while keeping incompatible Kubernetes profiles isolated. Reconcile Alembic configuration and migration history against actual database state.
 - Reconcile missing `frontend/` and `admin-dashboard/` references in Compose, CI and deployment scripts. Do not substitute the standalone research dashboard for the original application without verifying interfaces and deployment requirements.
 - Review provenance, licensing, sensitivity and retention of data/model artifacts; do not move or delete clinical data or checkpoints without explicit verification.
 - Run the full applicable test suite after runtime changes.
@@ -265,3 +265,38 @@ Standalone root and loose backend scripts are organized by purpose; existing bac
 | `راه‌اندازی_داشبورد_جامع.ps1` | `scripts/startup/راه‌اندازی_داشبورد_جامع.ps1` |
 
 PowerShell and Windows batch files require Windows validation. Do not execute backup, credential, administrative, data-generation or security scripts without reviewing their effects. Rotate existing exposed development credentials before production use.
+
+## Phase 3 — infrastructure layout
+
+The existing CD manifest set remains at `infra/k8s/`. The incompatible older profile moves to `infra/k8s/legacy/`, not merged. Monitoring and reverse-proxy configuration move inside `infra/`, preserving standalone Compose relative mounts and configuration contents except for removing a duplicate Alertmanager key. Its last/effective recipient is retained, and the previous duplicate is commented for review. The root Compose files remain stable; CI and documentation references are updated. No cloud resources, Kubernetes workloads, data volumes, Terraform state or deployed services were modified.
+
+| Previous path | New path |
+| --- | --- |
+| `k8s/configmap.yaml` | `infra/k8s/legacy/configmap.yaml` |
+| `k8s/deployment-backend.yaml` | `infra/k8s/legacy/deployment-backend.yaml` |
+| `k8s/deployment-database.yaml` | `infra/k8s/legacy/deployment-database.yaml` |
+| `k8s/ingress.yaml` | `infra/k8s/legacy/ingress.yaml` |
+| `k8s/namespace.yaml` | `infra/k8s/legacy/namespace.yaml` |
+| `k8s/pdb.yaml` | `infra/k8s/legacy/pdb.yaml` |
+| `k8s/README.md` | `infra/k8s/legacy/README.md` |
+| `k8s/secrets.yaml.example` | `infra/k8s/legacy/secrets.yaml.example` |
+| `monitoring/alertmanager/alertmanager.yml` | `infra/monitoring/alertmanager/alertmanager.yml` |
+| `monitoring/alertmanager/config.yml` | `infra/monitoring/alertmanager/config.yml` |
+| `monitoring/alerts/backend_alerts.yml` | `infra/monitoring/alerts/backend_alerts.yml` |
+| `monitoring/alerts/database_alerts.yml` | `infra/monitoring/alerts/database_alerts.yml` |
+| `monitoring/docker-compose.monitoring.yml` | `infra/monitoring/docker-compose.monitoring.yml` |
+| `monitoring/grafana/dashboards/dashboard.yml` | `infra/monitoring/grafana/dashboards/dashboard.yml` |
+| `monitoring/grafana/dashboards/neuropredict_overview.json` | `infra/monitoring/grafana/dashboards/neuropredict_overview.json` |
+| `monitoring/grafana/dashboards/system-overview.json` | `infra/monitoring/grafana/dashboards/system-overview.json` |
+| `monitoring/grafana/datasources/prometheus.yml` | `infra/monitoring/grafana/datasources/prometheus.yml` |
+| `monitoring/logstash/config/logstash.yml` | `infra/monitoring/logstash/config/logstash.yml` |
+| `monitoring/logstash/pipeline/logstash.conf` | `infra/monitoring/logstash/pipeline/logstash.conf` |
+| `monitoring/loki/config.yml` | `infra/monitoring/loki/config.yml` |
+| `monitoring/prometheus-advanced.yml` | `infra/monitoring/prometheus-advanced.yml` |
+| `monitoring/prometheus.yml` | `infra/monitoring/prometheus.yml` |
+| `monitoring/prometheus/alerts.yml` | `infra/monitoring/prometheus/alerts.yml` |
+| `monitoring/prometheus/prometheus.yml` | `infra/monitoring/prometheus/prometheus.yml` |
+| `monitoring/promtail/config.yml` | `infra/monitoring/promtail/config.yml` |
+| `nginx/nginx.conf` | `infra/nginx/nginx.conf` |
+
+The [offline validator](../infra/scripts/validate_layout.py) checks selected YAML/JSON structure, manifest identities, selectors and tracked configuration mounts. Both Kubernetes profiles have externally required resources and the current full-stack source projects remain absent; review warnings rather than treating static checks as a deployment guarantee.

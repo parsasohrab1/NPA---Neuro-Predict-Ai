@@ -20,10 +20,10 @@
 - ✅ Inhibition rules
 
 **فایل‌ها:**
-- `monitoring/prometheus/prometheus.yml`
-- `monitoring/prometheus/alerts.yml`
-- `monitoring/alertmanager/alertmanager.yml`
-- `monitoring/grafana/dashboards/system-overview.json`
+- `infra/monitoring/prometheus/prometheus.yml`
+- `infra/monitoring/prometheus/alerts.yml`
+- `infra/monitoring/alertmanager/alertmanager.yml`
+- `infra/monitoring/grafana/dashboards/system-overview.json`
 
 ### 2. Security Scanning
 
@@ -68,14 +68,16 @@ python scripts/backup_database.py list
 
 ### 4. Kubernetes Infrastructure
 
+> این بخش به پروفایل قدیمی `infra/k8s/legacy/` مربوط است. مرجع فعلی CD، [پروفایل اصلی Kubernetes](../../infra/k8s/README.md) است؛ دو مجموعه را همزمان اعمال نکنید.
+
 #### Manifests
-- ✅ `k8s/namespace.yaml` - Namespace definition
-- ✅ `k8s/configmap.yaml` - Application configuration
-- ✅ `k8s/secrets.yaml.example` - Secrets template
-- ✅ `k8s/deployment-backend.yaml` - Backend with HPA
-- ✅ `k8s/deployment-database.yaml` - PostgreSQL StatefulSet
-- ✅ `k8s/ingress.yaml` - Ingress with SSL
-- ✅ `k8s/pdb.yaml` - Pod Disruption Budget
+- ✅ `infra/k8s/legacy/namespace.yaml` - Namespace definition
+- ✅ `infra/k8s/legacy/configmap.yaml` - Application configuration
+- ✅ `infra/k8s/legacy/secrets.yaml.example` - Secrets template
+- ✅ `infra/k8s/legacy/deployment-backend.yaml` - Backend with HPA
+- ✅ `infra/k8s/legacy/deployment-database.yaml` - PostgreSQL StatefulSet
+- ✅ `infra/k8s/legacy/ingress.yaml` - Ingress with SSL
+- ✅ `infra/k8s/legacy/pdb.yaml` - Pod Disruption Budget
 
 #### Features
 - Auto-scaling (HPA)
@@ -129,7 +131,11 @@ docker-compose -f docker-compose.prod.yml logs -f
 
 ```bash
 # ایجاد namespace
-kubectl apply -f k8s/namespace.yaml
+kubectl apply -f infra/k8s/legacy/configmap.yaml
+kubectl apply -f infra/k8s/legacy/deployment-database.yaml
+kubectl apply -f infra/k8s/legacy/deployment-backend.yaml
+kubectl apply -f infra/k8s/legacy/pdb.yaml
+# Review ingress backends and external resources before applying ingress.namespace.yaml
 
 # ایجاد secrets
 kubectl create secret generic neuropredict-secrets \
@@ -137,7 +143,11 @@ kubectl create secret generic neuropredict-secrets \
   --namespace=neuropredict-ai
 
 # استقرار سرویس‌ها
-kubectl apply -f k8s/
+kubectl apply -f infra/k8s/legacy/configmap.yaml
+kubectl apply -f infra/k8s/legacy/deployment-database.yaml
+kubectl apply -f infra/k8s/legacy/deployment-backend.yaml
+kubectl apply -f infra/k8s/legacy/pdb.yaml
+# Review ingress backends and external resources before applying ingress.
 ```
 
 ### Security Scanning
@@ -216,7 +226,7 @@ python scripts/backup_database.py backup
 - `docs/security/SECURITY_INFRASTRUCTURE_ROADMAP.md` - Roadmap کامل
 - `docs/deployment/PRODUCTION_DEPLOYMENT.md` - راهنمای استقرار
 - `docs/regulatory/COMPLIANCE_DOCUMENTATION.md` - مستندات Compliance
-- `k8s/README.md` - راهنمای Kubernetes
+- `infra/k8s/legacy/README.md` - راهنمای Kubernetes
 
 ---
 

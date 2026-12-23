@@ -11,7 +11,7 @@ NeuroPredict AI (NPA) is a research-oriented project for supporting Alzheimer's 
 | [models/](models/) | Model registry, laboratory checkpoints and validation evidence |
 | [data/](data/) | Dataset metadata, sample data and data processing utilities |
 | [docs/](docs/README.md) | Technical, clinical, regulatory, patent and user documentation |
-| [infra/](infra/) | Infrastructure manifests and provisioning |
+| [infra/](infra/README.md) | Infrastructure manifests and provisioning |
 | [scripts/](scripts/README.md) | Project automation |
 | [tests/](tests/) | End-to-end tests |
 

@@ -208,7 +208,7 @@ prediction_latency = Histogram('prediction_latency_seconds', 'Prediction process
 
 #### Manifests:
 ```yaml
-# k8s/
+# infra/k8s/legacy/
 - [ ] namespace.yaml
 - [ ] configmap.yaml
 - [ ] secrets.yaml

@@ -32,8 +32,8 @@ receivers:
     
   - name: 'critical-alerts'
     email_configs:
-      - to: 'ops@neuropredict-ai.com'
-        to: 'oncall@neuropredict-ai.com'
+      # Previous duplicate recipient (review before enabling): 'ops@neuropredict-ai.com'
+      - to: 'oncall@neuropredict-ai.com'
         headers:
           Subject: '🚨 CRITICAL: {{ .GroupLabels.alertname }}'
     # Slack integration (optional)

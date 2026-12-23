@@ -8,6 +8,11 @@
 
 set -e
 
+# Resolve paths independently of the caller's working directory.
+SCRIPT_DIR="$(cd -- "$(dirname -- "${BASH_SOURCE[0]}")" && pwd)"
+MONITORING_DIR="$SCRIPT_DIR/../monitoring"
+cd -- "$SCRIPT_DIR"
+
 # Colors for output
 RED='\033[0;31m'
 GREEN='\033[0;32m'
@@ -295,36 +300,32 @@ deploy_ingress() {
     log "Ingress deployed ✓"
 }
 
-# Deploy monitoring stack
+# Deploy monitoring stack (optional; chart values must be supplied).
 deploy_monitoring() {
-    log "Deploying monitoring stack..."
-    
-    if [ ! -d "../../monitoring" ]; then
-        warning "Monitoring configuration not found. Skipping."
+    log "Checking optional monitoring deployment..."
+    local values_file="${PROMETHEUS_VALUES_FILE:-$MONITORING_DIR/prometheus-values.yaml}"
+
+    if [ ! -f "$values_file" ]; then
+        warning "Prometheus Helm values file not found. Skipping Helm monitoring deployment."
+        info "The separate Compose monitoring configuration is under $MONITORING_DIR."
         return
     fi
-    
-    cd ../../monitoring
-    
-    if [ "$DRY_RUN" = "false" ]; then
-        # Deploy using docker-compose equivalent or helm charts
-        # For production, you'd typically use Prometheus Operator
-        if command -v helm &> /dev/null; then
-            # Install Prometheus Stack
-            helm repo add prometheus-community https://prometheus-community.github.io/helm-charts
-            helm repo update
-            
-            helm upgrade --install prometheus-stack prometheus-community/kube-prometheus-stack \
-                --namespace $MONITORING_NAMESPACE \
-                --create-namespace \
-                --values prometheus-values.yaml || warning "Prometheus stack installation failed"
-        fi
-    else
-        info "DRY RUN: Would deploy monitoring stack"
+
+    if ! command -v helm &> /dev/null; then
+        warning "helm not found. Skipping Helm monitoring deployment."
+        return
     fi
-    
-    cd - > /dev/null
-    log "Monitoring stack deployed ✓"
+
+    if helm repo add prometheus-community https://prometheus-community.github.io/helm-charts &&
+       helm repo update &&
+       helm upgrade --install prometheus-stack prometheus-community/kube-prometheus-stack \
+           --namespace "$MONITORING_NAMESPACE" \
+           --create-namespace \
+           --values "$values_file"; then
+        log "Monitoring stack deployed"
+    else
+        warning "Prometheus stack installation failed"
+    fi
 }
 
 # Verify deployment
@@ -410,6 +411,28 @@ cleanup() {
     fi
 }
 
+# The checked-in manifests have fixed namespace fields; an overlay is required for other environments.
+validate_manifest_namespaces() {
+    if [ "$NAMESPACE" != "neuropredict" ] || [ "$MONITORING_NAMESPACE" != "neuropredict-monitoring" ]; then
+        error "Current manifests target neuropredict and neuropredict-monitoring. Prepare and validate a separate namespace overlay first."
+        return 1
+    fi
+}
+
+# Offline plan: no kubectl, Helm, credentials, or cluster access.
+show_plan() {
+    info "Offline plan only; not Kubernetes schema or deployment validation."
+    info "Manifest directory: $SCRIPT_DIR"
+    info "App namespace: neuropredict; monitoring namespace: neuropredict-monitoring"
+    printf '  - %s\n' \
+        namespace.yaml configmaps.yaml persistentvolumes.yaml \
+        postgres-statefulset.yaml redis-deployment.yaml \
+        backend-deployment.yaml frontend-deployment.yaml \
+        network-policies.yaml ingress.yaml
+    info "Secrets must be provisioned separately. Migrations and optional Helm monitoring require review."
+    info "Legacy manifests are not included. No resources were applied."
+}
+
 # Main deployment flow
 main() {
     check_prerequisites
@@ -439,18 +462,35 @@ main() {
 
 # Parse command line arguments
 case "${1:-deploy}" in
+    plan)
+        show_plan
+        ;;
     deploy)
-        main
+        validate_manifest_namespaces
+        if [ "$DRY_RUN" = "true" ]; then
+            show_plan
+        elif [ "$DRY_RUN" = "false" ]; then
+            main deploy
+        else
+            error "DRY_RUN must be true or false."
+            exit 1
+        fi
         ;;
     cleanup|delete)
-        main cleanup
+        if [ "$DRY_RUN" = "true" ]; then
+            info "DRY RUN: Would request confirmation before deleting namespace $NAMESPACE. No resources were changed."
+        elif [ "$DRY_RUN" = "false" ]; then
+            main cleanup
+        else
+            error "DRY_RUN must be true or false."
+            exit 1
+        fi
         ;;
     verify)
         verify_deployment
         ;;
     *)
-        echo "Usage: $0 {deploy|cleanup|verify}"
+        echo "Usage: $0 {plan|deploy|cleanup|verify}"
         exit 1
         ;;
 esac
-

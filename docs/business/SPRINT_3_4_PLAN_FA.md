@@ -8,11 +8,11 @@
 
 ### ۱.۱ رفع مسیر متریک Prometheus
 
-- اندپوینت `/api/v1/monitoring/metrics/prometheus` قبلاً فقط یک **placeholder** برمی‌گرداند؛ Prometheus در `monitoring/prometheus.yml` هم به مسیر اشتباه و حتی jobهای غیرمتریک (پورت خام Postgres/Redis) اشاره می‌کرد.
+- اندپوینت `/api/v1/monitoring/metrics/prometheus` قبلاً فقط یک **placeholder** برمی‌گرداند؛ Prometheus در `infra/monitoring/prometheus.yml` هم به مسیر اشتباه و حتی jobهای غیرمتریک (پورت خام Postgres/Redis) اشاره می‌کرد.
 - اکنون:
   - همان خروجی `prometheus_client` که در `GET /metrics` ریشه‌ی اپ است، از مسیر API هم در دسترس است (`get_metrics_response()`).
-  - `monitoring/prometheus.yml` فقط `backend:8000` را با `metrics_path: /metrics` scrape می‌کند.
-  - `monitoring/prometheus-advanced.yml` برای job بک‌اند به `/metrics` اصلاح شد.
+  - `infra/monitoring/prometheus.yml` فقط `backend:8000` را با `metrics_path: /metrics` scrape می‌کند.
+  - `infra/monitoring/prometheus-advanced.yml` برای job بک‌اند به `/metrics` اصلاح شد.
 
 ### ۱.۲ پروفایل‌های Docker Compose (سبک‌سازی dev)
 
@@ -46,9 +46,9 @@ export GRAFANA_ADMIN_PASSWORD='...'
 docker compose --profile observability up -d
 ```
 
-### ۱.۳ استک مانیتورینگ جدا (`monitoring/docker-compose.monitoring.yml`)
+### ۱.۳ استک مانیتورینگ جدا (`infra/monitoring/docker-compose.monitoring.yml`)
 
-- فایل‌های گم‌شده‌ی **Loki** و **Promtail** اضافه شدند (`monitoring/loki/config.yml`, `monitoring/promtail/config.yml`).
+- فایل‌های گم‌شده‌ی **Loki** و **Promtail** اضافه شدند (`infra/monitoring/loki/config.yml`, `infra/monitoring/promtail/config.yml`).
 - نسخه‌ی **Loki / Promtail** به خط `2.9.8` پین شد تا بازیابی DR قابل پیش‌بینی باشد.
 - گزارش تحلیل Loki در کانفیگ غیرفعال شد (`analytics.reporting_enabled: false`).
 
@@ -56,7 +56,7 @@ docker compose --profile observability up -d
 
 ```bash
 docker network create neuropredict-network  # اگر وجود ندارد
-docker compose -f monitoring/docker-compose.monitoring.yml up -d
+docker compose -f infra/monitoring/docker-compose.monitoring.yml up -d
 ```
 
 ---
@@ -125,7 +125,7 @@ Action: `powershell.exe -File C:\path\to\repo\scripts\backup\backup_postgres_sch
 - Workflow جدید: `.github/workflows/infra-validate.yml`  
   دستور `docker compose ... config -q` برای:
   - `docker-compose.yml`
-  - `monitoring/docker-compose.monitoring.yml`
+  - `infra/monitoring/docker-compose.monitoring.yml`
 
 ---
 
@@ -134,14 +134,14 @@ Action: `powershell.exe -File C:\path\to\repo\scripts\backup\backup_postgres_sch
 | مسیر | توضیح |
 | ----- | ----- |
 | `backend/app/api/monitoring.py` | متریک واقعی Prometheus در `/metrics/prometheus` |
-| `monitoring/prometheus.yml` | scrape صحیح `/metrics` |
-| `monitoring/prometheus-advanced.yml` | مسیر بک‌اند اصلاح شد |
-| `monitoring/loki/config.yml` | جدید |
-| `monitoring/promtail/config.yml` | جدید |
-| `monitoring/docker-compose.monitoring.yml` | پین Loki/Promtail |
+| `infra/monitoring/prometheus.yml` | scrape صحیح `/metrics` |
+| `infra/monitoring/prometheus-advanced.yml` | مسیر بک‌اند اصلاح شد |
+| `infra/monitoring/loki/config.yml` | جدید |
+| `infra/monitoring/promtail/config.yml` | جدید |
+| `infra/monitoring/docker-compose.monitoring.yml` | پین Loki/Promtail |
 | `docker-compose.yml` | پروفایل‌ها، `no-new-privileges`, Grafana env |
 | `backend/Dockerfile` | کاربر غیر root |
-| `nginx/nginx.conf` | هدرهای امنیتی تکمیلی |
+| `infra/nginx/nginx.conf` | هدرهای امنیتی تکمیلی |
 | `scripts/backup_postgres_scheduled.*` | بکاپ + retention |
 | `.gitignore` | نادیده گرفتن `backups/` |
 | `.github/workflows/infra-validate.yml` | گیت CI برای compose |

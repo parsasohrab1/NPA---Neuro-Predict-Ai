@@ -1,9 +1,13 @@
-# Kubernetes Deployment - NeuroPredict-AI
+# Legacy Kubernetes profile — NeuroPredict-AI
+
+> این مجموعه قدیمی برای Namespace `neuropredict-ai` نگه‌داری شده و مرجع CI یا استقرار فعلی نیست. با مجموعه اصلی در `infra/k8s/` ادغام یا همزمان اعمال نشود. نام سرویس‌ها، selectorها، تصاویر و دامنه‌ها متفاوت‌اند. دستورهای نسبی این راهنما از مسیر `infra/k8s/legacy/` در نظر گرفته شده‌اند. ابتدا پیش‌نیازهای محیط و منابع خارجی را بررسی کنید.
+
+[Current Kubernetes profile](../README.md)
 
 ## ساختار فایل‌ها
 
 ```
-k8s/
+infra/k8s/legacy/
 ├── namespace.yaml              # Namespace definition
 ├── configmap.yaml              # Application configuration
 ├── secrets.yaml.example        # Secrets template
@@ -13,7 +17,7 @@ k8s/
 └── pdb.yaml                    # Pod Disruption Budget
 ```
 
-## استقرار
+## استقرار تاریخی (پس از بازبینی)
 
 ### 1. ایجاد Namespace
 
@@ -174,5 +178,5 @@ spec:
 ## منابع بیشتر
 
 - [Kubernetes Documentation](https://kubernetes.io/docs/)
-- [Production Deployment Guide](../docs/deployment/PRODUCTION_DEPLOYMENT.md)
+- [Production Deployment Guide](../../../docs/deployment/PRODUCTION_DEPLOYMENT.md)
 

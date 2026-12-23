@@ -238,11 +238,13 @@ cd infra/k8s
 # استقرار کامل
 ./deploy.sh deploy
 
-# Dry run (بدون اعمال تغییرات)
+# Dry run / offline plan (بدون اتصال به کلاستر یا اعمال تغییرات)
 DRY_RUN=true ./deploy.sh deploy
 
-# استقرار در محیط مشخص
-ENVIRONMENT=staging NAMESPACE=neuropredict-staging ./deploy.sh deploy
+# برنامه استقرار بدون اتصال به کلاستر
+./deploy.sh plan
+
+# Namespaceهای manifestها ثابت هستند؛ برای staging ابتدا overlay مجزا طراحی و اعتبارسنجی کنید.
 ```
 
 ### روش 2: استقرار دستی مرحله به مرحله

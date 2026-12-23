@@ -28,7 +28,7 @@
   - Resource: CPU, Memory, DB connections, Redis latency, Queue depth.
   - App-specific: تعداد پیش‌بینی موفق/ناموفق، زمان پردازش تصویر، cache hit/miss.
 - ابزار:
-  - Prometheus برای scrap و Grafana برای داشبورد (پوشه monitoring/grafana موجود است).
+  - Prometheus برای scrap و Grafana برای داشبورد (پوشه infra/monitoring/grafana موجود است).
   - اکسپوز endpoint متریک‌ها (فاز بعد) یا اکسپوتر جانبی.
 - داشبوردهای پیشنهادی:
   - API Overview: p50/p95/p99، Error Rate، RPS، Uptime.

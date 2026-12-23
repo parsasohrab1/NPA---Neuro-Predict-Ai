@@ -130,3 +130,15 @@ alembic/versions/*.py
 
 # Real clinical imaging datasets (licensed source; keep raw scans out of Git)
 data/raw/firoozgar_alzheimer/
+
+# Local infrastructure credentials, TLS material and Terraform state
+.env.production
+infra/nginx/ssl/
+nginx/ssl/
+infra/k8s/secrets.yaml
+infra/k8s/legacy/secrets.yaml
+.terraform/
+*.tfstate
+*.tfstate.*
+*.tfvars
+*.tfvars.json

@@ -79,12 +79,12 @@
 ### 3️⃣ تنظیم Prometheus + Grafana
 
 #### فایل‌های پیکربندی:
-- ✅ **`monitoring/prometheus-advanced.yml`** - پیکربندی کامل Prometheus
-- ✅ **`monitoring/alerts/backend_alerts.yml`** - هشدارهای Backend
-- ✅ **`monitoring/alerts/database_alerts.yml`** - هشدارهای Database
-- ✅ **`monitoring/grafana/dashboards/neuropredict_overview.json`** - Dashboard
-- ✅ **`monitoring/alertmanager/config.yml`** - مدیریت هشدارها
-- ✅ **`monitoring/docker-compose.monitoring.yml`** - استقرار کامل
+- ✅ **`infra/monitoring/prometheus-advanced.yml`** - پیکربندی کامل Prometheus
+- ✅ **`infra/monitoring/alerts/backend_alerts.yml`** - هشدارهای Backend
+- ✅ **`infra/monitoring/alerts/database_alerts.yml`** - هشدارهای Database
+- ✅ **`infra/monitoring/grafana/dashboards/neuropredict_overview.json`** - Dashboard
+- ✅ **`infra/monitoring/alertmanager/config.yml`** - مدیریت هشدارها
+- ✅ **`infra/monitoring/docker-compose.monitoring.yml`** - استقرار کامل
 
 #### Metrics جمع‌آوری شده:
 ```yaml
@@ -230,41 +230,18 @@ HPA Configuration:
 ```
 NPA/
 ├── docs/
-│   ├── SECURITY_AUDIT_GUIDE.md ..................... راهنمای ممیزی امنیتی
-│   ├── PENETRATION_TESTING_GUIDE.md ................ راهنمای تست نفوذ
-│   ├── KUBERNETES_DEPLOYMENT_GUIDE.md .............. راهنمای استقرار K8s
-│   └── INFRASTRUCTURE_SETUP_COMPLETE.md ............ این سند
-│
-├── pentest/
-│   └── scripts/
-│       ├── automated_security_scan.sh .............. اسکن خودکار امنیتی
-│       └── authentication_check.py .................. تست امنیت Authentication
-│
-├── monitoring/
-│   ├── prometheus-advanced.yml ..................... پیکربندی Prometheus
-│   ├── docker-compose.monitoring.yml ............... Stack کامل مانیتورینگ
-│   ├── alerts/
-│   │   ├── backend_alerts.yml ...................... هشدارهای Backend
-│   │   └── database_alerts.yml ..................... هشدارهای Database
-│   ├── alertmanager/
-│   │   └── config.yml .............................. مدیریت هشدارها
-│   └── grafana/
-│       └── dashboards/
-│           └── neuropredict_overview.json .......... Dashboard اصلی
-│
+│   ├── security/
+│   └── deployment/
+├── tests/
+│   └── security/
+│       └── manual/
 └── infra/
-    └── k8s/
-        ├── namespace.yaml .......................... Namespaces
-        ├── configmaps.yaml ......................... ConfigMaps
-        ├── secrets-template.yaml ................... Template برای Secrets
-        ├── backend-deployment.yaml ................. Backend با HPA
-        ├── frontend-deployment.yaml ................ Frontend & Admin
-        ├── postgres-statefulset.yaml ............... Database StatefulSet
-        ├── redis-deployment.yaml ................... Redis Cache
-        ├── ingress.yaml ............................ Ingress با TLS
-        ├── network-policies.yaml ................... Security Policies
-        ├── persistentvolumes.yaml .................. Storage Configuration
-        └── deploy.sh ............................... اسکریپت استقرار
+    ├── k8s/           # Current CD profile
+    │   └── legacy/    # Incompatible older profile
+    ├── monitoring/
+    ├── nginx/
+    ├── terraform/
+    └── scripts/       # Offline validation
 ```
 
 ---
@@ -290,7 +267,7 @@ python3 authentication_check.py --url https://api-staging.neuropredict.local
 
 ```bash
 # استقرار با Docker Compose
-cd monitoring
+cd infra/monitoring
 docker-compose -f docker-compose.monitoring.yml up -d
 
 # دسترسی به Grafana

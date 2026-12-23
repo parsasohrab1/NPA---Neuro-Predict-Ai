@@ -65,13 +65,13 @@ SMTP_PASSWORD=<smtp-password>
 
 ### 2. SSL Certificates
 
-SSL certificates را در `nginx/ssl/` قرار دهید:
+SSL certificates را در `infra/nginx/ssl/` قرار دهید:
 
 ```bash
-mkdir -p nginx/ssl
+mkdir -p infra/nginx/ssl
 # Copy your SSL certificates
-cp cert.pem nginx/ssl/
-cp key.pem nginx/ssl/
+cp cert.pem infra/nginx/ssl/
+cp key.pem infra/nginx/ssl/
 ```
 
 ---
@@ -111,10 +111,12 @@ curl https://api.neuropredict-ai.com/metrics
 
 ## استقرار با Kubernetes
 
+> این بخش به پروفایل قدیمی `infra/k8s/legacy/` مربوط است. مرجع فعلی CD، [پروفایل اصلی Kubernetes](../../infra/k8s/README.md) است؛ دو مجموعه را همزمان اعمال نکنید.
+
 ### 1. ایجاد Namespace
 
 ```bash
-kubectl apply -f k8s/namespace.yaml
+kubectl apply -f infra/k8s/legacy/namespace.yaml
 ```
 
 ### 2. ایجاد Secrets
@@ -135,26 +137,26 @@ kubectl create secret generic neuropredict-secrets \
 ### 3. ایجاد ConfigMap
 
 ```bash
-kubectl apply -f k8s/configmap.yaml
+kubectl apply -f infra/k8s/legacy/configmap.yaml
 ```
 
 ### 4. استقرار سرویس‌ها
 
 ```bash
 # Database
-kubectl apply -f k8s/deployment-database.yaml
+kubectl apply -f infra/k8s/legacy/deployment-database.yaml
 
 # Backend
-kubectl apply -f k8s/deployment-backend.yaml
+kubectl apply -f infra/k8s/legacy/deployment-backend.yaml
 
 # Frontend (اگر موجود باشد)
-# kubectl apply -f k8s/deployment-frontend.yaml
+# Frontend deployment is not present in the legacy profile; review separately.
 
 # Ingress
-kubectl apply -f k8s/ingress.yaml
+kubectl apply -f infra/k8s/legacy/ingress.yaml
 
 # Pod Disruption Budget
-kubectl apply -f k8s/pdb.yaml
+kubectl apply -f infra/k8s/legacy/pdb.yaml
 ```
 
 ### 5. بررسی وضعیت

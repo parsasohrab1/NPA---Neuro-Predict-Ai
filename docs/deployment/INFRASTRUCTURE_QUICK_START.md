@@ -38,9 +38,9 @@ This project includes complete infrastructure setup for security, monitoring, an
 - Alertmanager configuration
 
 **📄 فایل‌ها**:
-- `monitoring/prometheus-advanced.yml`
-- `monitoring/docker-compose.monitoring.yml`
-- `monitoring/alerts/*.yml`
+- `infra/monitoring/prometheus-advanced.yml`
+- `infra/monitoring/docker-compose.monitoring.yml`
+- `infra/monitoring/alerts/*.yml`
 
 ### ✅ 4. Kubernetes Cluster
 - 10+ Kubernetes manifests
@@ -86,7 +86,7 @@ python authentication_check.py --url https://api-staging.neuropredict.local
 
 ```bash
 # استقرار Prometheus + Grafana
-cd monitoring
+cd infra/monitoring
 docker-compose -f docker-compose.monitoring.yml up -d
 
 # بررسی وضعیت
