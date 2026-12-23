@@ -3,12 +3,12 @@ Model Evaluator for Clinical Validation
 Calculates clinical metrics including sensitivity, specificity, AUC, etc.
 """
 import numpy as np
-from typing import Dict, Tuple, List
+from typing import Dict, List
 import logging
 from sklearn.metrics import (
     accuracy_score, precision_score, recall_score, f1_score,
-    roc_auc_score, confusion_matrix, classification_report,
-    precision_recall_curve, roc_curve
+    roc_auc_score, confusion_matrix,
+    average_precision_score, brier_score_loss
 )
 
 logger = logging.getLogger(__name__)
@@ -35,6 +35,8 @@ class ModelEvaluator:
         Returns:
             Dictionary with clinical metrics
         """
+        if not np.isfinite(threshold) or not 0 <= threshold <= 1:
+            raise ValueError('threshold must be in [0, 1]')
         alzheimer_preds = np.array(alzheimer_preds)
         alzheimer_labels = np.array(alzheimer_labels)
         parkinson_preds = np.array(parkinson_preds)
@@ -72,6 +74,12 @@ class ModelEvaluator:
         Returns:
             Dictionary with metrics
         """
+        if (pred_probs.ndim != 1 or true_labels.ndim != 1 or
+                pred_probs.size == 0 or pred_probs.shape != true_labels.shape or
+                not np.isfinite(pred_probs).all() or
+                not ((pred_probs >= 0) & (pred_probs <= 1)).all() or
+                not np.isin(true_labels, [0, 1]).all()):
+            raise ValueError(f'Invalid evaluation inputs for {disease_name}')
         # Basic metrics
         accuracy = accuracy_score(true_labels, pred_binary)
         precision = precision_score(true_labels, pred_binary, zero_division=0)
@@ -79,29 +87,23 @@ class ModelEvaluator:
         f1 = f1_score(true_labels, pred_binary, zero_division=0)
         
         # Clinical metrics (Sensitivity = Recall, Specificity = TN / (TN + FP))
-        tn, fp, fn, tp = confusion_matrix(true_labels, pred_binary).ravel()
+        tn, fp, fn, tp = confusion_matrix(true_labels, pred_binary, labels=[0, 1]).ravel()
         sensitivity = recall  # True Positive Rate
         specificity = tn / (tn + fp) if (tn + fp) > 0 else 0.0  # True Negative Rate
-        ppv = precision  # Positive Predictive Value
         npv = tn / (tn + fn) if (tn + fn) > 0 else 0.0  # Negative Predictive Value
         
-        # AUC-ROC
-        try:
-            auc_roc = roc_auc_score(true_labels, pred_probs)
-        except ValueError:
-            auc_roc = 0.0
-            logger.warning(f"Could not calculate AUC-ROC for {disease_name} (possibly only one class present)")
-        
-        # Calculate optimal threshold (Youden's J statistic)
-        try:
-            fpr, tpr, thresholds = roc_curve(true_labels, pred_probs)
-            youden_j = tpr - fpr
-            optimal_idx = np.argmax(youden_j)
-            optimal_threshold = thresholds[optimal_idx]
-        except ValueError:
-            optimal_threshold = 0.5
-            logger.warning(f"Could not calculate optimal threshold for {disease_name}")
-        
+        # Undefined discrimination is not equivalent to zero performance.
+        both_classes = np.unique(true_labels).size == 2
+        auc_roc = float(roc_auc_score(true_labels, pred_probs)) if both_classes else None
+        auprc = float(average_precision_score(true_labels, pred_probs)) if both_classes else None
+        # Fixed-width ECE; include probability 1 in the last bin.
+        bins = np.minimum((pred_probs * 10).astype(int), 9)
+        ece = sum(float(mask.mean()) * abs(float(pred_probs[mask].mean()) -
+                  float(true_labels[mask].mean()))
+                  for i in range(10) if (mask := bins == i).any())
+        # Threshold selection belongs to a separate validation cohort.
+        optimal_threshold = None
+
         metrics = {
             'accuracy': float(accuracy),
             'sensitivity': float(sensitivity),  # Recall / True Positive Rate
@@ -109,8 +111,12 @@ class ModelEvaluator:
             'precision': float(precision),  # Positive Predictive Value
             'negative_predictive_value': float(npv),
             'f1_score': float(f1),
-            'auc_roc': float(auc_roc),
-            'optimal_threshold': float(optimal_threshold),
+            'auc_roc': auc_roc,
+            'auprc': auprc,
+            'brier_score': float(brier_score_loss(true_labels, pred_probs)),
+            'ece': float(ece),
+            'sample_size': int(true_labels.size),
+            'optimal_threshold': optimal_threshold,
             'confusion_matrix': {
                 'true_negatives': int(tn),
                 'false_positives': int(fp),
@@ -127,7 +133,7 @@ class ModelEvaluator:
         logger.info(f"  Specificity: {specificity:.4f}")
         logger.info(f"  Precision: {precision:.4f}")
         logger.info(f"  F1-Score: {f1:.4f}")
-        logger.info(f"  AUC-ROC: {auc_roc:.4f}")
+        logger.info("  AUC-ROC: %s", auc_roc)
         
         return metrics
     
@@ -160,10 +166,10 @@ class ModelEvaluator:
                 
                 alzheimer_pred, parkinson_pred = model(features)
                 
-                all_alzheimer_preds.extend(alzheimer_pred.squeeze().cpu().numpy())
-                all_parkinson_preds.extend(parkinson_pred.squeeze().cpu().numpy())
-                all_alzheimer_labels.extend(alzheimer_labels.cpu().numpy())
-                all_parkinson_labels.extend(parkinson_labels.cpu().numpy())
+                all_alzheimer_preds.extend(alzheimer_pred.reshape(-1).cpu().numpy())
+                all_parkinson_preds.extend(parkinson_pred.reshape(-1).cpu().numpy())
+                all_alzheimer_labels.extend(alzheimer_labels.reshape(-1).cpu().numpy())
+                all_parkinson_labels.extend(parkinson_labels.reshape(-1).cpu().numpy())
         
         # Calculate metrics
         metrics = self.calculate_clinical_metrics(
@@ -184,6 +190,9 @@ class ModelEvaluator:
         Returns:
             Formatted report string
         """
+        def fmt(value):
+            return 'N/A' if value is None else f'{value:.4f}'
+
         report = []
         report.append("=" * 80)
         report.append("CLINICAL VALIDATION REPORT")
@@ -201,9 +210,11 @@ class ModelEvaluator:
                 report.append(f"Precision (PPV):       {disease_metrics['precision']:.4f}")
                 report.append(f"Negative Predictive Value: {disease_metrics['negative_predictive_value']:.4f}")
                 report.append(f"F1-Score:              {disease_metrics['f1_score']:.4f}")
-                report.append(f"AUC-ROC:               {disease_metrics['auc_roc']:.4f}")
-                report.append(f"Optimal Threshold:     {disease_metrics['optimal_threshold']:.4f}")
+                report.append(f"AUC-ROC:               {fmt(disease_metrics['auc_roc'])}")
+                report.append(f"Optimal Threshold:     {fmt(disease_metrics['optimal_threshold'])}")
                 report.append("")
+                for key in ('auprc', 'brier_score', 'ece'):
+                    report.append(f"{key}: {fmt(disease_metrics.get(key))}")
                 report.append("Confusion Matrix:")
                 cm = disease_metrics['confusion_matrix']
                 report.append(f"  True Negatives:  {cm['true_negatives']}")
