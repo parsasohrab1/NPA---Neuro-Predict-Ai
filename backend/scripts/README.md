@@ -97,3 +97,7 @@ ls -lh models/
 ## Additional organized helpers
 
 The previously loose helpers from `backend/` now live under `scripts/admin/`, `scripts/database/`, `scripts/data/`, and `scripts/startup/` (relative to `backend/`). Existing training, migration and worker entry points directly in `backend/scripts/` are intentionally unchanged. See the [repository relocation map](../../docs/REPOSITORY_STRUCTURE.md).
+
+## Migration history
+
+From the repository root, `python backend/scripts/database/validate_migration_history.py` inspects the version graph without a database connection. See the [canonical Alembic guide](../alembic/README.md) before any actual migration.

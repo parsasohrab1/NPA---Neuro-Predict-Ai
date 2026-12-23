@@ -1,5 +1,8 @@
 # راهنمای استقرار Kubernetes
 
+> **Migration safety:** The tracked history is incremental and cannot initialize a blank database. Use the [canonical Alembic guide](../../backend/alembic/README.md), verify the actual target, base schema and revision history, and test on a staging copy before following historical upgrade/downgrade instructions.
+
+
 ## راهنمای جامع استقرار NeuroPredict AI بر روی Kubernetes
 
 ### نسخه: 1.0.0

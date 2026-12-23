@@ -32,3 +32,5 @@
 - [Clinical validation](clinical/CLINICAL_VALIDATION_GUIDE.md)
 - [Model training](ai-ml/MODEL_TRAINING_GUIDE.md) and [backend-specific training guide](ai-ml/backend/MODEL_TRAINING_GUIDE.md)
 - [Patent drawings](patent/drawings/README.md)
+
+- [Database migration guide](../backend/alembic/README.md)

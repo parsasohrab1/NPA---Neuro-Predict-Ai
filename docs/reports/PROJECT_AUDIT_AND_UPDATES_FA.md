@@ -73,7 +73,7 @@
 - ⚠️ **passwords در plaintext** - نیاز به استفاده از secrets
 
 ### 2.3 Alembic:
-- ⚠️ **sqlalchemy.url** در `alembic.ini` hardcoded است - باید از environment variable استفاده کند
+- ⚠️ **sqlalchemy.url** در تنظیم قدیمی `alembic.ini` hardcoded بود. در مرحله یکپارچه‌سازی، `backend/alembic.ini` به مسیر مرجع تبدیل شد و URL از تنظیمات صریح محیط دریافت می‌شود.
 
 ---
 

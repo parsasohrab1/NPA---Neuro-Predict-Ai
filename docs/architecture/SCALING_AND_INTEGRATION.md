@@ -1,5 +1,8 @@
 # آماده‌سازی برای مقیاس و یکپارچه‌سازی
 
+> **Migration safety:** The tracked history is incremental and cannot initialize a blank database. Use the [canonical Alembic guide](../../backend/alembic/README.md), verify the actual target, base schema and revision history, and test on a staging copy before following historical upgrade/downgrade instructions.
+
+
 این سند راهنمای پیاده‌سازی ویژگی‌های مقیاس‌پذیری و یکپارچه‌سازی برای سیستم NeuroPredict-AI است.
 
 ## 1. امنیت (Security Enhancements)

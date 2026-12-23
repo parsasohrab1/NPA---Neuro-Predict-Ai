@@ -1,5 +1,8 @@
 # 👨‍💻 NeuroPredict-AI Developer Guide
 
+> **Migration safety:** The tracked history is incremental and cannot initialize a blank database. Use the [canonical Alembic guide](../../backend/alembic/README.md), verify the actual target, base schema and revision history, and test on a staging copy before following historical upgrade/downgrade instructions.
+
+
 ## Table of Contents
 1. [Architecture Overview](#architecture-overview)
 2. [Setup & Installation](#setup--installation)
@@ -65,9 +68,9 @@ pip install -r requirements.txt
 cd ../frontend
 npm install
 
-# Database setup
+# Database history inspection (offline; not a blank-database bootstrap)
 cd ../backend
-alembic upgrade head
+python scripts/database/validate_migration_history.py
 
 # Run development servers
 # Terminal 1: Backend
@@ -322,6 +325,8 @@ async def create_item(db: AsyncSession, data: dict):
 - **LongitudinalReport**: Generated reports
 
 ### Migrations
+
+Run from `backend/` after reviewing the canonical guide and the target database. New revisions and historical upgrades must be reviewed separately.
 
 ```bash
 # Create migration

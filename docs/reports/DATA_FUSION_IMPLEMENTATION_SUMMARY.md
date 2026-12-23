@@ -1,5 +1,8 @@
 # Data Fusion Report Implementation Summary
 
+> **Migration safety:** The tracked history is incremental and cannot initialize a blank database. Use the [canonical Alembic guide](../../backend/alembic/README.md), verify the actual target, base schema and revision history, and test on a staging copy before following historical upgrade/downgrade instructions.
+
+
 ## Overview
 Successfully implemented the **PATENT-PENDING Multi-Modal Data Fusion System** - the key differentiator for NeuroPredict-AI's intellectual property protection.
 

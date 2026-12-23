@@ -123,9 +123,7 @@ synthetic_neuro_dataset.csv
 # Docker
 .dockerignore
 
-# Alembic
-alembic/versions/*.py
-!alembic/versions/
+# Alembic migration revisions are tracked in backend/alembic/versions/.
 .venv311/
 
 # Real clinical imaging datasets (licensed source; keep raw scans out of Git)

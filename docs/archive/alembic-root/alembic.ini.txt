@@ -1,6 +1,6 @@
 [alembic]
 script_location = alembic
-sqlalchemy.url = postgresql+psycopg2://npa:npa@localhost:5432/npa
+# sqlalchemy.url removed from archived configuration; use the canonical backend configuration.
 
 [loggers]
 keys = root,sqlalchemy,alembic

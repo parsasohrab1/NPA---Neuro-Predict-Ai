@@ -31,6 +31,7 @@ The current standalone dashboard is a research demonstration using synthetic rec
 - [Software requirements specification](docs/requirements/SRS.md)
 - [Original root README / detailed SRS](docs/requirements/ORIGINAL_README_SRS.md)
 - [Architecture decision records](docs/ADR/index-fa.md)
+- [Database migration guide](backend/alembic/README.md)
 - [Security policy](SECURITY.md)
 
 See the [documentation index](docs/README.md) for the full organization. Do not commit identifiable medical data, credentials, backups or private exports.

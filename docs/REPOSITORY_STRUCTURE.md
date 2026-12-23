@@ -7,7 +7,7 @@ Documentation, report files, patent drawings, investor material and documentatio
 ### Follow-up phases
 
 - Phase 2 below organizes standalone startup, data, backup and maintenance scripts; verify platform-specific execution before release.
-- Phase 3 below consolidates infrastructure configuration while keeping incompatible Kubernetes profiles isolated. Reconcile Alembic configuration and migration history against actual database state.
+- Phase 3 below consolidates infrastructure configuration while keeping incompatible Kubernetes profiles isolated. Phase 4 below consolidates the Alembic configuration and inspects the migration graph; actual database state still requires verification.
 - Reconcile missing `frontend/` and `admin-dashboard/` references in Compose, CI and deployment scripts. Do not substitute the standalone research dashboard for the original application without verifying interfaces and deployment requirements.
 - Review provenance, licensing, sensitivity and retention of data/model artifacts; do not move or delete clinical data or checkpoints without explicit verification.
 - Run the full applicable test suite after runtime changes.
@@ -300,3 +300,16 @@ The existing CD manifest set remains at `infra/k8s/`. The incompatible older pro
 | `nginx/nginx.conf` | `infra/nginx/nginx.conf` |
 
 The [offline validator](../infra/scripts/validate_layout.py) checks selected YAML/JSON structure, manifest identities, selectors and tracked configuration mounts. Both Kubernetes profiles have externally required resources and the current full-stack source projects remain absent; review warnings rather than treating static checks as a deployment guarantee.
+
+## Phase 4 — Alembic configuration
+
+The sole active Alembic setup is `backend/alembic.ini` and `backend/alembic/`. Root scaffold files had no tracked revisions and are archived as inert text (the archived connection URL is removed). All seven historical backend revision files and their IDs are unchanged. The backend configuration resolves paths from its own location and selects an explicit database URL instead of a default connection. The standard-library history validator and URL-selection tests do not connect to a database.
+
+| Previous path | New path |
+| --- | --- |
+| `alembic.ini` | `docs/archive/alembic-root/alembic.ini.txt` |
+| `alembic/env.py` | `docs/archive/alembic-root/env.py.txt` |
+| `alembic/README` | `docs/archive/alembic-root/README.original.txt` |
+| `alembic/script.py.mako` | `docs/archive/alembic-root/script.py.mako.txt` |
+
+The graph has two roots and one merged head. The existing two over-length revision identifiers and missing base-table bootstrap are documented in the [canonical migration guide](../backend/alembic/README.md). Live database history, version table width and actual upgrade/downgrade behavior remain unverified. No migrations or stamps were run.

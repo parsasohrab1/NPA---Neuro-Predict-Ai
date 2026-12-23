@@ -1,5 +1,8 @@
 # خلاصه بهینه‌سازی عملکرد - NeuroPredict-AI
 
+> **Migration safety:** The tracked history is incremental and cannot initialize a blank database. Use the [canonical Alembic guide](../../backend/alembic/README.md), verify the actual target, base schema and revision history, and test on a staging copy before following historical upgrade/downgrade instructions.
+
+
 ## ✅ پیاده‌سازی شده
 
 ### 1. Database Optimization
@@ -124,7 +127,7 @@
 POST /api/v1/optimization/database/indexes
 
 # Or via Alembic
-alembic upgrade add_performance_indexes
+alembic -c backend/alembic.ini upgrade add_performance_indexes
 ```
 
 ### Caching
