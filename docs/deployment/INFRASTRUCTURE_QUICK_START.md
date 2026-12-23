@@ -28,8 +28,8 @@ This project includes complete infrastructure setup for security, monitoring, an
 
 **📄 فایل‌ها**: 
 - `docs/security/PENETRATION_TESTING_GUIDE.md`
-- `pentest/scripts/automated_security_scan.sh`
-- `pentest/scripts/test_authentication.py`
+- `tests/security/manual/automated_security_scan.sh`
+- `tests/security/manual/authentication_check.py`
 
 ### ✅ 3. Prometheus + Grafana
 - پیکربندی کامل monitoring stack
@@ -71,7 +71,7 @@ cat docs/security/SECURITY_AUDIT_GUIDE.md
 
 ```bash
 # اجرای اسکن خودکار
-cd pentest/scripts
+cd tests/security/manual
 
 # در Linux/Mac:
 chmod +x automated_security_scan.sh
@@ -79,7 +79,7 @@ chmod +x automated_security_scan.sh
 
 # تست Authentication
 pip install requests
-python test_authentication.py --url https://api-staging.neuropredict.local
+python authentication_check.py --url https://api-staging.neuropredict.local
 ```
 
 ### گام 3️⃣: Monitoring Stack
@@ -165,8 +165,8 @@ kubectl port-forward svc/prometheus 9090:9090 -n neuropredict-monitoring
 - **Complete Setup Summary**: `docs/deployment/INFRASTRUCTURE_SETUP_COMPLETE.md`
 
 ### 3. Scripts
-- **Security Scan**: `pentest/scripts/automated_security_scan.sh`
-- **Auth Testing**: `pentest/scripts/test_authentication.py`
+- **Security Scan**: `tests/security/manual/automated_security_scan.sh`
+- **Auth Testing**: `tests/security/manual/authentication_check.py`
 - **K8s Deployment**: `infra/k8s/deploy.sh`
 
 ---

@@ -8,7 +8,7 @@ The "Failed to load patients" error has been fixed!
 ### Step 1: Start Backend
 Open PowerShell and run:
 ```powershell
-powershell -ExecutionPolicy Bypass -File start_backend.ps1
+powershell -ExecutionPolicy Bypass -File scripts/startup/start_backend.ps1
 ```
 
 Wait for: `INFO: Application startup complete.`

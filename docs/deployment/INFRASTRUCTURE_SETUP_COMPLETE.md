@@ -38,8 +38,8 @@
 
 #### مستندات و اسکریپت‌ها:
 - ✅ **`docs/security/PENETRATION_TESTING_GUIDE.md`** - راهنمای کامل تست نفوذ
-- ✅ **`pentest/scripts/automated_security_scan.sh`** - اسکریپت اسکن خودکار
-- ✅ **`pentest/scripts/test_authentication.py`** - تست امنیت Authentication
+- ✅ **`tests/security/manual/automated_security_scan.sh`** - اسکریپت اسکن خودکار
+- ✅ **`tests/security/manual/authentication_check.py`** - تست امنیت Authentication
 
 #### قابلیت‌های پیاده‌سازی شده:
 
@@ -238,7 +238,7 @@ NPA/
 ├── pentest/
 │   └── scripts/
 │       ├── automated_security_scan.sh .............. اسکن خودکار امنیتی
-│       └── test_authentication.py .................. تست امنیت Authentication
+│       └── authentication_check.py .................. تست امنیت Authentication
 │
 ├── monitoring/
 │   ├── prometheus-advanced.yml ..................... پیکربندی Prometheus
@@ -278,12 +278,12 @@ NPA/
 cat docs/security/SECURITY_AUDIT_GUIDE.md
 
 # اجرای اسکن خودکار
-cd pentest/scripts
+cd tests/security/manual
 chmod +x automated_security_scan.sh
 ./automated_security_scan.sh
 
 # تست Authentication
-python3 test_authentication.py --url https://api-staging.neuropredict.local
+python3 authentication_check.py --url https://api-staging.neuropredict.local
 ```
 
 ### 2. Monitoring Stack

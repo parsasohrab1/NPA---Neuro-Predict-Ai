@@ -29,8 +29,8 @@ Get-Process | Where-Object {$_.ProcessName -like '*python*'} | Stop-Process -For
 **در همان terminal**، این دستورات را اجرا کنید:
 
 ```powershell
-cd C:\Users\asus\Documents\companies\ithub\AI\products\clones\NPA
-powershell -ExecutionPolicy Bypass -File start_backend.ps1
+# Run from the repository root
+powershell -ExecutionPolicy Bypass -File scripts/startup/start_backend.ps1
 ```
 
 **صبر کنید** تا این پیام را ببینید:
@@ -50,7 +50,7 @@ INFO:     Uvicorn running on http://0.0.0.0:8001 (Press CTRL+C to quit)
 **یک terminal دیگر** باز کنید و این دستورات را اجرا کنید:
 
 ```powershell
-cd C:\Users\asus\Documents\companies\ithub\AI\products\clones\NPA
+# Run from the repository root
 python create_medical_records_100k.py
 ```
 
@@ -101,8 +101,8 @@ Get-Process | Where-Object {$_.ProcessName -like '*python*'} | Stop-Process -For
 Get-Process | Where-Object {$_.ProcessName -like '*python*'}
 
 # Restart کنید
-cd C:\Users\asus\Documents\companies\ithub\AI\products\clones\NPA
-.\start_backend.ps1
+# Run from the repository root
+.\scripts\startup\start_backend.ps1
 ```
 
 ### اگر Port 8001 استفاده می‌شود:
@@ -156,7 +156,7 @@ Stop-Process -Id <PID> -Force
 | دستور | توضیح |
 |------|-------|
 | `Get-Process \| Where-Object {$_.ProcessName -like '*python*'} \| Stop-Process -Force` | Kill all Python |
-| `.\start_backend.ps1` | Start Backend |
+| `.\scripts\startup\start_backend.ps1` | Start Backend |
 | `python create_medical_records_100k.py` | Create Medical Records |
 | `Invoke-WebRequest -Uri "http://localhost:8001/api/v1/disease-tracking/health"` | Check Backend |
 

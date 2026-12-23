@@ -20,8 +20,8 @@
 
 | فایل | توضیحات | وضعیت |
 |------|---------|-------|
-| `scripts/generate_patent_diagrams.ps1` | PowerShell script برای تولید دیاگرام‌ها | ✅ کامل |
-| `scripts/generate_patent_diagrams.sh` | Bash script برای تولید دیاگرام‌ها | ✅ کامل |
+| `scripts/utilities/generate_patent_diagrams.ps1` | PowerShell script برای تولید دیاگرام‌ها | ✅ کامل |
+| `scripts/utilities/generate_patent_diagrams.sh` | Bash script برای تولید دیاگرام‌ها | ✅ کامل |
 
 ---
 
@@ -93,13 +93,13 @@
 
 ```powershell
 # Windows PowerShell
-.\scripts\generate_patent_diagrams.ps1
+.\scripts\utilities\generate_patent_diagrams.ps1
 ```
 
 ```bash
 # Linux/Mac
-chmod +x scripts/generate_patent_diagrams.sh
-./scripts/generate_patent_diagrams.sh
+chmod +x scripts/utilities/generate_patent_diagrams.sh
+./scripts/utilities/generate_patent_diagrams.sh
 ```
 
 ### مرحله 2: Import به Illustrator/Inkscape

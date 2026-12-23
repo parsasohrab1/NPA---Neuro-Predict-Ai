@@ -759,7 +759,7 @@ Location: `./pentest/payloads/`
 
 ### C. Scripts & Tools
 
-Location: `./pentest/scripts/`
+Location: `./tests/security/manual/`
 
 ---
 

@@ -20,7 +20,7 @@
 - Admin Dashboard: v7.2.4 (به‌روز است)
 
 **راه‌حل:**
-- ✅ اسکریپت خودکار ایجاد شد: `scripts/fix_vite_vulnerabilities.ps1`
+- ✅ اسکریپت خودکار ایجاد شد: `scripts/security/fix_vite_vulnerabilities.ps1`
 - ⬜ به‌روزرسانی Frontend به Vite 7.2.4
 - ⬜ تست کامل پس از به‌روزرسانی
 - ⬜ اجرای npm audit
@@ -192,7 +192,7 @@
 - ✅ `docs/ai-ml/AI_ML_OPTIMIZATION_PLAN.md` - برنامه بهینه‌سازی AI/ML
 
 ### اسکریپت‌ها
-- ✅ `scripts/fix_vite_vulnerabilities.ps1` - به‌روزرسانی خودکار Vite
+- ✅ `scripts/security/fix_vite_vulnerabilities.ps1` - به‌روزرسانی خودکار Vite
 
 ---
 
@@ -202,7 +202,7 @@
 
 1. **اجرای اسکریپت به‌روزرسانی Vite**
    ```powershell
-   .\scripts\fix_vite_vulnerabilities.ps1
+   .\scripts\security\fix_vite_vulnerabilities.ps1
    ```
 
 2. **بررسی آسیب‌پذیری‌ها**

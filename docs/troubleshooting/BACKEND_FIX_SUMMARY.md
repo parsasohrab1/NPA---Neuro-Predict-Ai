@@ -23,7 +23,7 @@ Error: Request failed with status code 500
   - Fixed pool configuration to work with SQLite
 
 ### 2. Backend Startup Script
-Created `start_backend.ps1` to:
+Created `scripts/startup/start_backend.ps1` to:
 - Set all required environment variables
 - Use port 8001 (avoiding port conflicts)
 - Use SQLite database (no PostgreSQL needed)
@@ -58,7 +58,7 @@ Created `start_backend.ps1` to:
 
 ### 1. Start Backend (New Terminal)
 ```powershell
-powershell -ExecutionPolicy Bypass -File start_backend.ps1
+powershell -ExecutionPolicy Bypass -File scripts/startup/start_backend.ps1
 ```
 
 The backend will:
@@ -135,7 +135,7 @@ proxy: {
    ```powershell
    netstat -ano | findstr :8001
    ```
-2. If port is in use, change PORT in `start_backend.ps1`
+2. If port is in use, change PORT in `scripts/startup/start_backend.ps1`
 
 ### If Patients Still Don't Load
 1. Check backend logs in terminal

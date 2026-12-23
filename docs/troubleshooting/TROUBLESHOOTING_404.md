@@ -35,7 +35,7 @@
 - ✅ **بله، وارد شدم** → مشکل فقط در route `/data-fusion` است، به مرحله 3 بروید
 - ❌ **نه، نمی‌توانم login کنم** → مشکل از Backend است:
   ```powershell
-  powershell -ExecutionPolicy Bypass -File start_backend.ps1
+  powershell -ExecutionPolicy Bypass -File scripts/startup/start_backend.ps1
   ```
 
 ---

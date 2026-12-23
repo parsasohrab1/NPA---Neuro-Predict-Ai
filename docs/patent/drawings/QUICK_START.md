@@ -6,7 +6,7 @@
 ### مرحله 1: تولید SVG (2 دقیقه)
 
 ```powershell
-.\scripts\generate_patent_diagrams.ps1
+.\scripts\utilities\generate_patent_diagrams.ps1
 ```
 
 فایل‌های SVG در `docs/patent/drawings/exports/svg/` ایجاد می‌شوند.

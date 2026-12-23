@@ -18,13 +18,13 @@ cd NPA---Neuro-Predict-Ai
 
 **On Linux/Mac:**
 ```bash
-chmod +x setup.sh
-./setup.sh
+chmod +x scripts/setup/setup.sh
+./scripts/setup/setup.sh
 ```
 
 **On Windows (PowerShell):**
 ```powershell
-.\setup.ps1
+.\scripts\setup\setup.ps1
 ```
 
 ### Step 3: Access Application
@@ -170,7 +170,7 @@ docker-compose restart
 # Reset database
 docker-compose down -v
 docker-compose up -d
-./setup.sh
+./scripts/setup/setup.sh
 ```
 
 ### Frontend Not Loading

@@ -789,7 +789,7 @@ Docker secret error
 docker info | grep Swarm
 
 # ایجاد secrets
-./scripts/create_docker_secrets.sh
+./scripts/security/create_docker_secrets.sh
 
 # بررسی secrets
 docker secret ls

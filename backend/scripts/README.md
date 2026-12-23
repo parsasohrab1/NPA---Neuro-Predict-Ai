@@ -93,3 +93,7 @@ ls -lh models/
 
 برای اطلاعات بیشتر، به `docs/ai-ml/MODEL_TRAINING_GUIDE.md` مراجعه کنید.
 
+
+## Additional organized helpers
+
+The previously loose helpers from `backend/` now live under `scripts/admin/`, `scripts/database/`, `scripts/data/`, and `scripts/startup/` (relative to `backend/`). Existing training, migration and worker entry points directly in `backend/scripts/` are intentionally unchanged. See the [repository relocation map](../../docs/REPOSITORY_STRUCTURE.md).

@@ -164,8 +164,8 @@
 - ✅ **Secrets management** - پیاده‌سازی شد:
   - ✅ `docker-compose.prod.yml` با Docker secrets configuration
   - ✅ Scripts برای ایجاد secrets:
-    - ✅ `scripts/create_docker_secrets.sh` (Linux/Mac)
-    - ✅ `scripts/create_docker_secrets.ps1` (Windows/PowerShell)
+    - ✅ `scripts/security/create_docker_secrets.sh` (Linux/Mac)
+    - ✅ `scripts/security/create_docker_secrets.ps1` (Windows/PowerShell)
   - ✅ Secrets برای:
     - ✅ Secret key (JWT)
     - ✅ Database password
@@ -236,12 +236,12 @@
      - ⚠️ **توصیه:** آسیب‌پذیری فقط در development mode است - در production مشکلی وجود ندارد
 3. ✅ **تست کامل پس از major version upgrade (vite 7.x)** - راهنمای تست آماده:
    - ✅ راهنمای تست Vite 7.x ایجاد شد (`docs/development/testing/VITE_7_UPGRADE_TESTING.md`)
-   - ✅ Script تست Vite upgrade ایجاد شد (`scripts/test_vite_upgrade.sh`)
+   - ✅ Script تست Vite upgrade ایجاد شد (`scripts/security/test_vite_upgrade.sh`)
    - ⚠️ **اقدام:** نیاز به اجرای تست‌های کامل توسط تیم QA
 4. ✅ **بررسی سازگاری PyTorch/TensorFlow** - راهنمای بررسی آماده:
    - ✅ راهنمای سازگاری PyTorch/TensorFlow ایجاد شد (`docs/ai-ml/PYTORCH_TENSORFLOW_COMPATIBILITY.md`)
    - ✅ تست‌های compatibility ایجاد شد (`backend/tests/test_pytorch_tensorflow_compat.py`)
-   - ✅ Script بررسی ML dependencies ایجاد شد (`scripts/check_ml_dependencies.py`)
+   - ✅ Script بررسی ML dependencies ایجاد شد (`scripts/utilities/check_ml_dependencies.py`)
    - ✅ **NumPy به‌روزرسانی شد:** 1.26.2 → 1.26.4 (patch update - امن)
    - ⚠️ **توصیه:** فعلاً روی نسخه‌های فعلی باقی بمانید (PyTorch 2.1.1, TensorFlow 2.15.0)
 5. ✅ **حذف duplicate dependencies** - بررسی شد:
@@ -319,7 +319,7 @@
 1. ⚠️ **به‌روزرسانی PyTorch/TensorFlow (با احتیاط)** - راهنمای سازگاری آماده:
    - ✅ راهنمای سازگاری ایجاد شد (`docs/ai-ml/PYTORCH_TENSORFLOW_COMPATIBILITY.md`)
    - ✅ تست‌های compatibility ایجاد شد (`backend/tests/test_pytorch_tensorflow_compat.py`)
-   - ✅ Script بررسی ML dependencies ایجاد شد (`scripts/check_ml_dependencies.py`)
+   - ✅ Script بررسی ML dependencies ایجاد شد (`scripts/utilities/check_ml_dependencies.py`)
    - ⚠️ **توصیه:** فعلاً روی نسخه‌های فعلی باقی بمانید (PyTorch 2.1.1, TensorFlow 2.15.0)
    - 💡 **امن:** NumPy می‌تواند به 1.26.4 به‌روزرسانی شود (patch update)
 2. ✅ **پیاده‌سازی E2E Tests** - انجام شد:
@@ -474,7 +474,7 @@
 - ✅ **وابستگی‌های ML - پیاده‌سازی شد**:
   - ✅ راهنمای سازگاری کامل (`docs/ai-ml/PYTORCH_TENSORFLOW_COMPATIBILITY.md`)
   - ✅ تست‌های compatibility موجود (`backend/tests/test_pytorch_tensorflow_compat.py`)
-  - ✅ Script بررسی وابستگی‌ها (`scripts/check_ml_dependencies.py`)
+  - ✅ Script بررسی وابستگی‌ها (`scripts/utilities/check_ml_dependencies.py`)
   - ✅ نسخه‌های فعلی پایدار و تست شده (PyTorch 2.1.1, TensorFlow 2.15.0)
   - ⚠️ **توصیه:** فعلاً روی نسخه‌های فعلی باقی بمانید تا تست‌های کامل انجام شود
 - ✅ **پوشش تست - پیاده‌سازی شد**:

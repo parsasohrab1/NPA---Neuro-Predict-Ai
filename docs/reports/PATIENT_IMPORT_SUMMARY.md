@@ -36,7 +36,7 @@
 ### Scripts | اسکریپت‌ها
 1. ✅ `generate_and_import_patients.py` - Main generation script
 2. ✅ `add_remaining_real_patients.py` - Additional real patients script
-3. ✅ `backend/check_db.py` - Database verification tool
+3. ✅ `backend/scripts/database/check_db.py` - Database verification tool
 
 ## Distribution Verification | بررسی توزیع
 
@@ -68,7 +68,7 @@ Parkinson's Disease:    ~40 patients (20%)
 ### 1. Check Database Directly
 ```bash
 cd backend
-python check_db.py
+python scripts/database/check_db.py
 ```
 
 ### 2. Via API

@@ -65,8 +65,8 @@ docker compose -f monitoring/docker-compose.monitoring.yml up -d
 
 ### ۲.۱ اسکریپت زمان‌بندی‌شده
 
-- `scripts/backup_postgres_scheduled.sh` (Linux/macOS/Git Bash)
-- `scripts/backup_postgres_scheduled.ps1` (Windows)
+- `scripts/backup/backup_postgres_scheduled.sh` (Linux/macOS/Git Bash)
+- `scripts/backup/backup_postgres_scheduled.ps1` (Windows)
 
 هر دو:
 
@@ -84,12 +84,12 @@ docker compose -f monitoring/docker-compose.monitoring.yml up -d
 مثال روزانه ساعت 02:15:
 
 ```cron
-15 2 * * * cd /opt/neuropredict && KEEP_DAYS=30 ./scripts/backup_postgres_scheduled.sh >> /var/log/neuropredict-backup.log 2>&1
+15 2 * * * cd /opt/neuropredict && KEEP_DAYS=30 ./scripts/backup/backup_postgres_scheduled.sh >> /var/log/neuropredict-backup.log 2>&1
 ```
 
 ### ۲.۴ Windows Task Scheduler
 
-Action: `powershell.exe -File C:\path\to\repo\scripts\backup_postgres_scheduled.ps1`  
+Action: `powershell.exe -File C:\path\to\repo\scripts\backup\backup_postgres_scheduled.ps1`  
 متغیرها: `POSTGRES_HOST`, `KEEP_DAYS`, `BACKUP_DIR` در صورت نیاز.
 
 ---

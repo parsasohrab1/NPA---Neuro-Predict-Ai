@@ -21,7 +21,7 @@
 
 ```powershell
 # اجرای اسکریپت
-.\scripts\generate_patent_diagrams.ps1
+.\scripts\utilities\generate_patent_diagrams.ps1
 
 # یا دستی
 cd docs\patent\drawings

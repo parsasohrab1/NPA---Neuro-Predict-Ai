@@ -21,7 +21,7 @@
 
 ### 1. PowerShell Script (Windows) ⭐ توصیه می‌شود
 
-**فایل**: `scripts/export_mermaid_to_illustrator.ps1`
+**فایل**: `scripts/utilities/export_mermaid_to_illustrator.ps1`
 
 **ویژگی‌ها:**
 - ✅ پارامترهای پیشرفته
@@ -31,12 +31,12 @@
 
 **استفاده:**
 ```powershell
-.\scripts\export_mermaid_to_illustrator.ps1 -All -OutputFormat svg
+.\scripts\utilities\export_mermaid_to_illustrator.ps1 -All -OutputFormat svg
 ```
 
 ### 2. Bash Script (Linux/Mac)
 
-**فایل**: `scripts/export_mermaid_to_illustrator.sh`
+**فایل**: `scripts/utilities/export_mermaid_to_illustrator.sh`
 
 **ویژگی‌ها:**
 - ✅ همانند PowerShell script
@@ -45,13 +45,13 @@
 
 **استفاده:**
 ```bash
-chmod +x scripts/export_mermaid_to_illustrator.sh
-./scripts/export_mermaid_to_illustrator.sh --all --format svg
+chmod +x scripts/utilities/export_mermaid_to_illustrator.sh
+./scripts/utilities/export_mermaid_to_illustrator.sh --all --format svg
 ```
 
 ### 3. Node.js Script (همه پلتفرم‌ها)
 
-**فایل**: `scripts/mermaid_to_illustrator.js`
+**فایل**: `scripts/utilities/mermaid_to_illustrator.js`
 
 **ویژگی‌ها:**
 - ✅ Cross-platform
@@ -60,7 +60,7 @@ chmod +x scripts/export_mermaid_to_illustrator.sh
 
 **استفاده:**
 ```bash
-node scripts/mermaid_to_illustrator.js --all --format svg
+node scripts/utilities/mermaid_to_illustrator.js --all --format svg
 ```
 
 ---
@@ -71,23 +71,23 @@ node scripts/mermaid_to_illustrator.js --all --format svg
 
 ```powershell
 # PowerShell
-.\scripts\export_mermaid_to_illustrator.ps1 -All -OutputFormat svg
+.\scripts\utilities\export_mermaid_to_illustrator.ps1 -All -OutputFormat svg
 ```
 
 ```bash
 # Bash
-./scripts/export_mermaid_to_illustrator.sh --all --format svg
+./scripts/utilities/export_mermaid_to_illustrator.sh --all --format svg
 ```
 
 ```bash
 # Node.js
-node scripts/mermaid_to_illustrator.js --all --format svg
+node scripts/utilities/mermaid_to_illustrator.js --all --format svg
 ```
 
 ### مثال 2: Export یک Figure خاص
 
 ```powershell
-.\scripts\export_mermaid_to_illustrator.ps1 `
+.\scripts\utilities\export_mermaid_to_illustrator.ps1 `
     -FigureName "Figure_1_System_Architecture" `
     -OutputFormat svg
 ```
@@ -95,13 +95,13 @@ node scripts/mermaid_to_illustrator.js --all --format svg
 ### مثال 3: Export به تمام فرمت‌ها
 
 ```powershell
-.\scripts\export_mermaid_to_illustrator.ps1 -All -OutputFormat all
+.\scripts\utilities\export_mermaid_to_illustrator.ps1 -All -OutputFormat all
 ```
 
 ### مثال 4: Export با رزولوشن بالا
 
 ```powershell
-.\scripts\export_mermaid_to_illustrator.ps1 `
+.\scripts\utilities\export_mermaid_to_illustrator.ps1 `
     -All `
     -OutputFormat png `
     -DPI 1200
@@ -238,7 +238,7 @@ node scripts/mermaid_to_illustrator.js --all --format svg
    - شروع سریع در 5 مرحله
    - برای کاربران با تجربه
 
-4. **📖 [Export Scripts Guide](../../scripts/README_EXPORT_SCRIPTS.md)**
+4. **📖 [Export Scripts Guide](../../scripts/utilities/README_EXPORT_SCRIPTS.md)**
    - راهنمای کامل اسکریپت‌ها
    - تمام پارامترها و گزینه‌ها
 

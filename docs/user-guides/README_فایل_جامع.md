@@ -4,7 +4,7 @@
 
 دو فایل جامع ایجاد شده که تمام قابلیت‌های لازم را دارند:
 
-### 1. `راه‌اندازی_داشبورد_جامع.bat` (پیشنهادی برای Windows)
+### 1. `scripts/startup/راه‌اندازی_داشبورد_جامع.bat` (پیشنهادی برای Windows)
 
 **ویژگی‌ها:**
 - ✅ بررسی خودکار مسیر پروژه
@@ -18,10 +18,10 @@
 
 **نحوه استفاده:**
 ```
-دوبار کلیک روی: راه‌اندازی_داشبورد_جامع.bat
+دوبار کلیک روی: scripts/startup/راه‌اندازی_داشبورد_جامع.bat
 ```
 
-### 2. `راه‌اندازی_داشبورد_جامع.ps1` (نسخه PowerShell)
+### 2. `scripts/startup/راه‌اندازی_داشبورد_جامع.ps1` (نسخه PowerShell)
 
 **ویژگی‌ها:**
 - ✅ تمام قابلیت‌های نسخه Batch
@@ -32,23 +32,23 @@
 
 **نحوه استفاده:**
 ```powershell
-.\راه‌اندازی_داشبورد_جامع.ps1
+.\scripts\startup\راه‌اندازی_داشبورد_جامع.ps1
 ```
 
 **گزینه‌ها:**
 ```powershell
 # بدون بررسی‌ها
-.\راه‌اندازی_داشبورد_جامع.ps1 -SkipChecks
+.\scripts\startup\راه‌اندازی_داشبورد_جامع.ps1 -SkipChecks
 
 # بدون باز کردن مرورگر
-.\راه‌اندازی_داشبورد_جامع.ps1 -NoBrowser
+.\scripts\startup\راه‌اندازی_داشبورد_جامع.ps1 -NoBrowser
 
 # تغییر پورت‌ها
-.\راه‌اندازی_داشبورد_جامع.ps1 -BackendPort 8001 -FrontendPort 5174
+.\scripts\startup\راه‌اندازی_داشبورد_جامع.ps1 -BackendPort 8001 -FrontendPort 5174
 
 # فقط Backend یا فقط Frontend
-.\راه‌اندازی_داشبورد_جامع.ps1 -SkipFrontend
-.\راه‌اندازی_داشبورد_جامع.ps1 -SkipBackend
+.\scripts\startup\راه‌اندازی_داشبورد_جامع.ps1 -SkipFrontend
+.\scripts\startup\راه‌اندازی_داشبورد_جامع.ps1 -SkipBackend
 ```
 
 ---
@@ -80,19 +80,19 @@
 
 ### روش 1: دوبار کلیک (ساده‌ترین)
 ```
-دوبار کلیک روی: راه‌اندازی_داشبورد_جامع.bat
+دوبار کلیک روی: scripts/startup/راه‌اندازی_داشبورد_جامع.bat
 ```
 
 ### روش 2: از Command Prompt
 ```cmd
 cd /d "C:\Users\asus\Documents\companies\ithub\AI\products\clones\NPA"
-راه‌اندازی_داشبورد_جامع.bat
+scripts/startup/راه‌اندازی_داشبورد_جامع.bat
 ```
 
 ### روش 3: از PowerShell
 ```powershell
 cd "C:\Users\asus\Documents\companies\ithub\AI\products\clones\NPA"
-.\راه‌اندازی_داشبورد_جامع.ps1
+.\scripts\startup\راه‌اندازی_داشبورد_جامع.ps1
 ```
 
 ---
@@ -145,7 +145,7 @@ taskkill /F /IM node.exe
 1. سرویس‌های قبلی را متوقف کنید
 2. یا از PowerShell با گزینه تغییر پورت استفاده کنید:
    ```powershell
-   .\راه‌اندازی_داشبورد_جامع.ps1 -BackendPort 8001 -FrontendPort 5174
+   .\scripts\startup\راه‌اندازی_داشبورد_جامع.ps1 -BackendPort 8001 -FrontendPort 5174
    ```
 
 ### مشکل: "node_modules یافت نشد"

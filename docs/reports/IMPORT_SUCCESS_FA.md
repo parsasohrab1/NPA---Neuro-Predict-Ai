@@ -40,7 +40,7 @@
 ### اسکریپت‌های Python
 1. ✅ `generate_and_import_patients.py` - تولید و وارد کردن 400 بیمار
 2. ✅ `add_remaining_real_patients.py` - افزودن 102 بیمار واقعی اضافی  
-3. ✅ `backend/check_db.py` - ابزار بررسی دیتابیس
+3. ✅ `backend/scripts/database/check_db.py` - ابزار بررسی دیتابیس
 4. ✅ `transform_and_import_patients.py` - تبدیل داده‌ها (از مرحله قبل)
 
 ### فایل‌های داده CSV
@@ -57,7 +57,7 @@
 ### 1. بررسی مستقیم دیتابیس
 ```bash
 cd backend
-python check_db.py
+python scripts/database/check_db.py
 ```
 
 خروجی:
@@ -145,7 +145,7 @@ curl http://localhost:8001/api/v1/patients?limit=1000
 ### 1. ✅ Backend در حال اجراست
 ```bash
 # اگر خاموش است، اجرا کنید:
-powershell -ExecutionPolicy Bypass -File start_backend.ps1
+powershell -ExecutionPolicy Bypass -File scripts/startup/start_backend.ps1
 ```
 
 ### 2. ✅ 500 بیمار بارگذاری شده
@@ -204,7 +204,7 @@ curl http://localhost:8001/api/v1/patients/1
 
 1. **Backend اجرا نمی‌شود؟**
    ```bash
-   powershell -ExecutionPolicy Bypass -File start_backend.ps1
+   powershell -ExecutionPolicy Bypass -File scripts/startup/start_backend.ps1
    ```
 
 2. **بیماران نمایش داده نمی‌شوند؟**
@@ -215,7 +215,7 @@ curl http://localhost:8001/api/v1/patients/1
 3. **بررسی دیتابیس**
    ```bash
    cd backend
-   python check_db.py
+   python scripts/database/check_db.py
    ```
 
 ## 🎉 تبریک!

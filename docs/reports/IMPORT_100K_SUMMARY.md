@@ -48,8 +48,8 @@ The `load-all-datasets` endpoint was updated but backend needs restart to load n
 # If backend is running in another terminal, press Ctrl+C there first
 
 # Then restart:
-cd C:\Users\asus\Documents\companies\ithub\AI\products\clones\NPA
-powershell -ExecutionPolicy Bypass -File start_backend.ps1
+# Run from the repository root
+powershell -ExecutionPolicy Bypass -File scripts/startup/start_backend.ps1
 
 # Wait for: "Uvicorn running on http://0.0.0.0:8001"
 ```
@@ -102,7 +102,7 @@ git push
 
 This means backend has old code. Solution:
 1. Stop backend (Ctrl+C)
-2. Restart backend: `powershell -ExecutionPolicy Bypass -File start_backend.ps1`
+2. Restart backend: `powershell -ExecutionPolicy Bypass -File scripts/startup/start_backend.ps1`
 3. Retry: `python create_medical_records_100k.py`
 
 ### If backend won't start:
@@ -112,7 +112,7 @@ This means backend has old code. Solution:
 Get-Process | Where-Object {$_.ProcessName -like '*python*'} | Stop-Process -Force
 
 # Then start fresh
-powershell -ExecutionPolicy Bypass -File start_backend.ps1
+powershell -ExecutionPolicy Bypass -File scripts/startup/start_backend.ps1
 ```
 
 ---

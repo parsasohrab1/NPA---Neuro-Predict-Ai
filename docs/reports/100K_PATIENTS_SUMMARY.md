@@ -262,7 +262,7 @@ data/large_dataset/
 
 ## 📝 Documentation Generated | مستندات تولید شده
 
-1. ✅ **generate_100k_patients.py** - Generation script
+1. ✅ **scripts/data/generate_100k_patients.py** - Generation script
 2. ✅ **docs/ai-ml/CLASSIFICATION_100K_PATIENTS.md** - Classification criteria
 3. ✅ **docs/requirements/SRS_100K_PATIENTS_UPDATE.md** - Updated SRS
 4. ✅ **docs/reports/100K_PATIENTS_SUMMARY.md** - This document

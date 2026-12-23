@@ -52,7 +52,7 @@
 
 ```bash
 # استفاده از اسکریپت ما
-.\scripts\generate_patent_diagrams.ps1
+.\scripts\utilities\generate_patent_diagrams.ps1
 
 # یا دستی با Mermaid CLI
 mmdc -i Figure_1.mmd -o Figure_1.svg -w 2400 -H 1800

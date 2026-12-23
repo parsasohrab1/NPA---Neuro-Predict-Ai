@@ -68,13 +68,13 @@ PATENT_DRAWINGS/
 
 **Windows:**
 ```powershell
-.\scripts\generate_patent_diagrams.ps1
+.\scripts\utilities\generate_patent_diagrams.ps1
 ```
 
 **Linux/Mac:**
 ```bash
-chmod +x scripts/generate_patent_diagrams.sh
-./scripts/generate_patent_diagrams.sh
+chmod +x scripts/utilities/generate_patent_diagrams.sh
+./scripts/utilities/generate_patent_diagrams.sh
 ```
 
 این اسکریپت:

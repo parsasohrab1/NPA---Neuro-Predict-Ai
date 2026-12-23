@@ -74,7 +74,7 @@ NPA---Neuro-Predict-Ai/
 │
 ├── docker-compose.yml          # Docker orchestration
 ├── README.md                   # Main documentation
-└── data generator script       # Synthetic data generator
+└── scripts/data/generate_synthetic_neuro_dataset.py       # Synthetic data generator
 ```
 
 ## 🚀 Quick Start

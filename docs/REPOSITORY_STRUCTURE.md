@@ -6,7 +6,7 @@ Documentation, report files, patent drawings, investor material and documentatio
 
 ### Follow-up phases
 
-- Align startup and data scripts with their execution directories and update callers.
+- Phase 2 below organizes standalone startup, data, backup and maintenance scripts; verify platform-specific execution before release.
 - Reconcile the duplicate Kubernetes manifests before consolidating infrastructure. Reconcile Alembic configuration and migration history against actual database state.
 - Reconcile missing `frontend/` and `admin-dashboard/` references in Compose, CI and deployment scripts. Do not substitute the standalone research dashboard for the original application without verifying interfaces and deployment requirements.
 - Review provenance, licensing, sensitivity and retention of data/model artifacts; do not move or delete clinical data or checkpoints without explicit verification.
@@ -216,3 +216,52 @@ Documentation, report files, patent drawings, investor material and documentatio
 The FDA index retains 24 pending document names as plain text rather than links to files that do not yet exist.
 
 The original root README content is retained at `docs/requirements/ORIGINAL_README_SRS.md`; `README.md` remains the project entry point.
+
+## Phase 2 — standalone automation
+
+Standalone root and loose backend scripts are organized by purpose; existing backend training, migration and worker script paths remain unchanged. Two scheduled backup compatibility wrappers retain their old paths. The two former `start_dashboard_simple.ps1` implementations have distinct names. The manual security scripts were moved, not run. The existing legacy dashboard prerequisites remain unresolved, so launchers are guarded where practical and not treated as a replacement for the independent dashboard.
+
+| Previous path | New path |
+| --- | --- |
+| `backend/check_db.py` | `backend/scripts/database/check_db.py` |
+| `backend/create_admin_simple.py` | `backend/scripts/admin/create_admin_simple.py` |
+| `backend/create_sample_data.py` | `backend/scripts/data/create_sample_data.py` |
+| `backend/quick_create_admin.py` | `backend/scripts/admin/quick_create_admin.py` |
+| `backend/quick_login.py` | `backend/scripts/admin/quick_login.py` |
+| `backend/start_backend_fixed.ps1` | `backend/scripts/startup/start_backend_fixed.ps1` |
+| `create_admin_user.ps1` | `scripts/database/create_admin_user.ps1` |
+| `create_full_backup.ps1` | `scripts/backup/create_full_backup.ps1` |
+| `data generator script` | `scripts/data/generate_synthetic_neuro_dataset.py` |
+| `generate_100k_patients.py` | `scripts/data/generate_100k_patients.py` |
+| `launch_with_data.ps1` | `scripts/startup/launch_with_data.ps1` |
+| `pentest/scripts/automated_security_scan.sh` | `tests/security/manual/automated_security_scan.sh` |
+| `pentest/scripts/test_authentication.py` | `tests/security/manual/authentication_check.py` |
+| `restart_backend_quick.ps1` | `scripts/startup/restart_backend_quick.ps1` |
+| `scripts/backup_postgres_scheduled.ps1` | `scripts/backup/backup_postgres_scheduled.ps1` |
+| `scripts/backup_postgres_scheduled.sh` | `scripts/backup/backup_postgres_scheduled.sh` |
+| `scripts/check_ml_dependencies.py` | `scripts/utilities/check_ml_dependencies.py` |
+| `scripts/create_docker_secrets.ps1` | `scripts/security/create_docker_secrets.ps1` |
+| `scripts/create_docker_secrets.sh` | `scripts/security/create_docker_secrets.sh` |
+| `scripts/export_mermaid_to_illustrator.ps1` | `scripts/utilities/export_mermaid_to_illustrator.ps1` |
+| `scripts/export_mermaid_to_illustrator.sh` | `scripts/utilities/export_mermaid_to_illustrator.sh` |
+| `scripts/fix_security_vulnerabilities.ps1` | `scripts/security/fix_security_vulnerabilities.ps1` |
+| `scripts/fix_security_vulnerabilities.sh` | `scripts/security/fix_security_vulnerabilities.sh` |
+| `scripts/fix_vite_vulnerabilities.ps1` | `scripts/security/fix_vite_vulnerabilities.ps1` |
+| `scripts/generate_patent_diagrams.ps1` | `scripts/utilities/generate_patent_diagrams.ps1` |
+| `scripts/generate_patent_diagrams.sh` | `scripts/utilities/generate_patent_diagrams.sh` |
+| `scripts/mermaid_to_illustrator.js` | `scripts/utilities/mermaid_to_illustrator.js` |
+| `scripts/README_EXPORT_SCRIPTS.md` | `scripts/utilities/README_EXPORT_SCRIPTS.md` |
+| `scripts/start_dashboard_simple.ps1` | `scripts/startup/start_dashboard_simple.ps1` |
+| `scripts/start_dashboard.ps1` | `scripts/startup/start_dashboard.ps1` |
+| `scripts/start_dashboard.sh` | `scripts/startup/start_dashboard.sh` |
+| `scripts/test_vite_upgrade.sh` | `scripts/security/test_vite_upgrade.sh` |
+| `setup.ps1` | `scripts/setup/setup.ps1` |
+| `setup.sh` | `scripts/setup/setup.sh` |
+| `start_admin_dashboard_full.ps1` | `scripts/startup/start_admin_dashboard_full.ps1` |
+| `start_backend.ps1` | `scripts/startup/start_backend.ps1` |
+| `start_dashboard_simple.ps1` | `scripts/startup/start_dashboard_local.ps1` |
+| `start_full_dashboard.ps1` | `scripts/startup/start_full_dashboard.ps1` |
+| `راه‌اندازی_داشبورد_جامع.bat` | `scripts/startup/راه‌اندازی_داشبورد_جامع.bat` |
+| `راه‌اندازی_داشبورد_جامع.ps1` | `scripts/startup/راه‌اندازی_داشبورد_جامع.ps1` |
+
+PowerShell and Windows batch files require Windows validation. Do not execute backup, credential, administrative, data-generation or security scripts without reviewing their effects. Rotate existing exposed development credentials before production use.
