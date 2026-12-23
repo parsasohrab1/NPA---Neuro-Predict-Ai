@@ -132,7 +132,7 @@ node scripts/mermaid_to_illustrator.js --all --format all
 ## 📁 ساختار خروجی
 
 ```
-docs/PATENT_DRAWINGS/exports/
+docs/patent/drawings/exports/
 ├── svg/                    ← SVG files (Illustrator-ready)
 │   ├── Figure_1_System_Architecture.svg
 │   ├── Figure_2_Neural_Network_Architecture.svg
@@ -255,7 +255,7 @@ brew install imagemagick
 
 - [ ] Mermaid CLI نصب شده
 - [ ] Node.js نصب شده
-- [ ] فایل‌های Mermaid در `docs/PATENT_DRAWINGS/` موجود هستند
+- [ ] فایل‌های Mermaid در `docs/patent/drawings/` موجود هستند
 - [ ] ImageMagick نصب شده (برای PDF export)
 
 بعد از Export:
@@ -292,9 +292,9 @@ npm install -g @mermaid-js/mermaid-cli
 
 ## 📚 مستندات مرتبط
 
-- [Complete Conversion Guide](../docs/PATENT_DRAWINGS/COMPLETE_CONVERSION_GUIDE.md)
-- [Step-by-Step Tutorial](../docs/PATENT_DRAWINGS/STEP_BY_STEP_TUTORIAL.md)
-- [Quick Start](../docs/PATENT_DRAWINGS/QUICK_START.md)
+- [Complete Conversion Guide](../docs/patent/drawings/COMPLETE_CONVERSION_GUIDE.md)
+- [Step-by-Step Tutorial](../docs/patent/drawings/STEP_BY_STEP_TUTORIAL.md)
+- [Quick Start](../docs/patent/drawings/QUICK_START.md)
 
 ---
 

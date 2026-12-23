@@ -91,5 +91,5 @@ ls -lh models/
 
 ## مستندات بیشتر
 
-برای اطلاعات بیشتر، به `docs/MODEL_TRAINING_GUIDE.md` مراجعه کنید.
+برای اطلاعات بیشتر، به `docs/ai-ml/MODEL_TRAINING_GUIDE.md` مراجعه کنید.
 

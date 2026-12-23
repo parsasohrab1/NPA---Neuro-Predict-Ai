@@ -8,8 +8,8 @@ echo "====================================="
 echo ""
 
 # Configuration
-OUTPUT_DIR="docs/PATENT_DRAWINGS/exports"
-SOURCE_DIR="docs/PATENT_DRAWINGS"
+OUTPUT_DIR="docs/patent/drawings/exports"
+SOURCE_DIR="docs/patent/drawings"
 RESOLUTION="2400x1800"
 DPI=600
 

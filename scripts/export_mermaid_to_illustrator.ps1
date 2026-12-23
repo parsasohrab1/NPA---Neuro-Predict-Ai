@@ -17,8 +17,8 @@ Write-Host "="*80 -ForegroundColor Cyan
 Write-Host ""
 
 # Configuration
-$SourceDir = Join-Path $PSScriptRoot "..\docs\PATENT_DRAWINGS"
-$OutputBaseDir = Join-Path $PSScriptRoot "..\docs\PATENT_DRAWINGS\exports"
+$SourceDir = Join-Path $PSScriptRoot "..\docs\patent\drawings"
+$OutputBaseDir = Join-Path $PSScriptRoot "..\docs\patent\drawings\exports"
 $TempDir = Join-Path $env:TEMP "mermaid_exports"
 
 # Create output directories
@@ -263,8 +263,8 @@ Write-Host "   4. Add Reference Numerals and enhance" -ForegroundColor White
 Write-Host "   5. Export to TIFF (600 DPI) for Patent submission" -ForegroundColor White
 Write-Host ""
 Write-Host "📚 Documentation:" -ForegroundColor Cyan
-Write-Host "   - Complete Guide: docs/PATENT_DRAWINGS/COMPLETE_CONVERSION_GUIDE.md" -ForegroundColor White
-Write-Host "   - Step-by-Step: docs/PATENT_DRAWINGS/STEP_BY_STEP_TUTORIAL.md" -ForegroundColor White
+Write-Host "   - Complete Guide: docs/patent/drawings/COMPLETE_CONVERSION_GUIDE.md" -ForegroundColor White
+Write-Host "   - Step-by-Step: docs/patent/drawings/STEP_BY_STEP_TUTORIAL.md" -ForegroundColor White
 Write-Host ""
 
 # Cleanup temp directory

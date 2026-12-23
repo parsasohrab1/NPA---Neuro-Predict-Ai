@@ -66,8 +66,8 @@ echo ""
 # Get script directory
 SCRIPT_DIR="$( cd "$( dirname "${BASH_SOURCE[0]}" )" && pwd )"
 PROJECT_ROOT="$( cd "$SCRIPT_DIR/.." && pwd )"
-SOURCE_DIR="$PROJECT_ROOT/docs/PATENT_DRAWINGS"
-OUTPUT_BASE_DIR="$PROJECT_ROOT/docs/PATENT_DRAWINGS/exports"
+SOURCE_DIR="$PROJECT_ROOT/docs/patent/drawings"
+OUTPUT_BASE_DIR="$PROJECT_ROOT/docs/patent/drawings/exports"
 TEMP_DIR="/tmp/mermaid_exports_$$"
 
 # Create output directories

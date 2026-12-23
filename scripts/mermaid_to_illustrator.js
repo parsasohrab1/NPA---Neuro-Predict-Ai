@@ -9,8 +9,8 @@ const { execSync } = require('child_process');
 
 // Configuration
 const config = {
-    sourceDir: path.join(__dirname, '..', 'docs', 'PATENT_DRAWINGS'),
-    outputBaseDir: path.join(__dirname, '..', 'docs', 'PATENT_DRAWINGS', 'exports'),
+    sourceDir: path.join(__dirname, '..', 'docs', 'patent', 'drawings'),
+    outputBaseDir: path.join(__dirname, '..', 'docs', 'patent', 'drawings', 'exports'),
     tempDir: path.join(require('os').tmpdir(), 'mermaid_exports'),
     formats: {
         svg: { width: 2400, height: 1800, scale: 2 },

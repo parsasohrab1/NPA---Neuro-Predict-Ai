@@ -127,7 +127,7 @@ catch {
         Write-Host ""
         Write-Host "Alternative methods:" -ForegroundColor Yellow
         Write-Host "  1. Use Swagger UI: https://localhost:8000/docs" -ForegroundColor White
-        Write-Host "  2. Use Browser Console (guide in CREATE_ADMIN_SIMPLE.md)" -ForegroundColor White
+        Write-Host "  2. Use Browser Console (guide in docs/user-guides/CREATE_ADMIN_SIMPLE.md)" -ForegroundColor White
         Write-Host ""
     }
 }

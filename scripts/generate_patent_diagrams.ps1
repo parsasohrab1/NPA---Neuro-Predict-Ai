@@ -7,8 +7,8 @@ Write-Host "=====================================" -ForegroundColor Cyan
 Write-Host ""
 
 # Configuration
-$OutputDir = "docs\PATENT_DRAWINGS\exports"
-$SourceDir = "docs\PATENT_DRAWINGS"
+$OutputDir = "docs\patent\drawings\exports"
+$SourceDir = "docs\patent\drawings"
 
 # Create output directories
 $null = New-Item -ItemType Directory -Force -Path "$OutputDir\svg"

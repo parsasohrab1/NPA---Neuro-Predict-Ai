@@ -174,5 +174,5 @@ spec:
 ## منابع بیشتر
 
 - [Kubernetes Documentation](https://kubernetes.io/docs/)
-- [Production Deployment Guide](../docs/PRODUCTION_DEPLOYMENT.md)
+- [Production Deployment Guide](../docs/deployment/PRODUCTION_DEPLOYMENT.md)
 
