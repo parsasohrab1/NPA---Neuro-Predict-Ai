@@ -43,7 +43,7 @@ def main():
         "slice_index": z, "sha256": SHA256, "source_url": URL,
         "preview": "data:image/png;base64," + base64.b64encode(buffer.getvalue()).decode()
     }
-    (ROOT.parent / "mri-preview.js").write_text("window.NP_MRI = " + json.dumps(result) + ";\n")
+    (ROOT.parent / "src" / "data" / "mri-preview.js").write_text("window.NP_MRI = " + json.dumps(result) + ";\n")
     print("Verified original:", TARGET, "shape:", image.shape)
 
 if __name__ == "__main__":

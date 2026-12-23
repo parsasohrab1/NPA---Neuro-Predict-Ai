@@ -1,6 +1,6 @@
 """
 آموزش مجدد مدل با داده‌های واقعی بالینی
-Retrain Model with Real Clinical Data
+Retrain Model with Supplied Research Data (not clinical validation)
 
 این اسکریپت مدل را با داده‌های واقعی جمع‌آوری شده آموزش می‌دهد
 """
@@ -33,15 +33,15 @@ logger = logging.getLogger(__name__)
 
 def main():
     parser = argparse.ArgumentParser(
-        description='Train AI Model with Real Clinical Data',
+        description='Train AI model with supplied research data',
         formatter_class=argparse.RawDescriptionHelpFormatter,
         epilog="""
 Examples:
-  # Train with real data (default path)
+  # Train with locally collected research examples (not clinical validation)
   python train_with_real_data.py
   
   # Train with custom data file
-  python train_with_real_data.py --data-file data/real_data/csv/real_cognitive_data_complete.csv
+  python train_with_real_data.py --data-file data/local/collection/csv/real_cognitive_data_complete.csv
   
   # Custom training parameters
   python train_with_real_data.py --epochs 200 --batch-size 64 --learning-rate 0.0001
@@ -50,7 +50,7 @@ Examples:
     
     # Data arguments
     parser.add_argument('--data-file', type=str, default=None,
-                       help='Path to CSV file with real clinical data (default: data/real_data/csv/real_cognitive_data_complete.csv)')
+                       help='Path to supplied research CSV (default: data/local/collection/csv/real_cognitive_data_complete.csv)')
     parser.add_argument('--data-dir', type=str, default=None,
                        help='Directory containing CSV data files')
     
@@ -76,13 +76,13 @@ Examples:
     
     # Model arguments
     parser.add_argument('--model-dir', type=str, default=None,
-                       help='Directory to save models (default: models/real_data_trained)')
+                       help='Directory to save models (default: models/local/real_data_trained)')
     parser.add_argument('--version', type=str, default=None,
                        help='Model version (auto-generated if not provided)')
-    parser.add_argument('--description', type=str, default="Trained on real clinical data",
+    parser.add_argument('--description', type=str, default="Trained on supplied research data; clinical provenance not established",
                        help='Model description')
     parser.add_argument('--set-active', action='store_true',
-                       help='Set this model as active after training')
+                       help='Set active only for explicitly provided, separately reviewed non-demo data; not clinical certification')
     
     args = parser.parse_args()
     
@@ -93,23 +93,27 @@ Examples:
     if args.model_dir:
         model_dir = Path(args.model_dir)
     else:
-        model_dir = Path("models") / "real_data_trained"
+        model_dir = Path(__file__).resolve().parents[2] / "models" / "local" / "real_data_trained"
     model_dir.mkdir(parents=True, exist_ok=True)
     
     # Determine data file
     if args.data_file:
         data_file = Path(args.data_file)
     else:
-        # Default to real data
+        # Default to local collection output; provenance must be verified separately
         project_root = Path(__file__).parent.parent.parent
-        data_file = project_root / "data" / "real_data" / "csv" / "real_cognitive_data_complete.csv"
-        
-        # Fallback to alternative path
-        if not data_file.exists():
-            data_file = Path("data") / "real_data" / "csv" / "real_cognitive_data_complete.csv"
+        data_file = project_root / "data" / "local" / "collection" / "csv" / "real_cognitive_data_complete.csv"
+
     
+    # Known generated/mixed collection inputs must not replace the runtime model.
+    data_file = data_file.resolve()
+    data_root = Path(__file__).resolve().parents[2] / "data"
+    demo_roots = [data_root / p for p in ("synthetic", "local/collection", "real_data", "large_dataset", "data")]
+    if args.set_active and (not args.data_file or any(p == data_file or p in data_file.parents for p in demo_roots)):
+        parser.error("--set-active is not allowed for generated or mixed collection data")
+
     logger.info("=" * 80)
-    logger.info("🚀 NEUROPREDICT-AI MODEL TRAINING WITH REAL CLINICAL DATA")
+    logger.info("🚀 NEUROPREDICT-AI MODEL TRAINING WITH SUPPLIED RESEARCH DATA")
     logger.info("=" * 80)
     logger.info(f"Data file: {data_file}")
     logger.info(f"Epochs: {args.epochs}")
@@ -123,7 +127,7 @@ Examples:
     if not data_file.exists():
         logger.error(f"❌ Data file not found: {data_file}")
         logger.error("   Please run data collection script first:")
-        logger.error("   python data/collect_real_clinical_data.py")
+        logger.error("   python data/scripts/collect_real_clinical_data.py")
         return 1
     
     # Check device
@@ -138,7 +142,7 @@ Examples:
     
     try:
         df = data_loader.load_from_csv(str(data_file))
-        logger.info(f"✅ Loaded {len(df)} samples from real clinical data")
+        logger.info(f"✅ Loaded {len(df)} samples from supplied research data")
         logger.info(f"   Diagnosis distribution:")
         logger.info(f"   {df['diagnosis'].value_counts().to_dict()}")
     except Exception as e:
@@ -258,7 +262,7 @@ Examples:
     # Save report
     report_path = model_dir / f"clinical_report_{datetime.now().strftime('%Y%m%d_%H%M%S')}.txt"
     with open(report_path, 'w', encoding='utf-8') as f:
-        f.write(report)
+        f.write('Research evaluation only; clinical validation is not established by this report.\n\n' + report)
     logger.info(f"💾 Saved clinical report to {report_path}")
     
     # Save metrics to JSON for dashboard
@@ -335,7 +339,7 @@ Examples:
     logger.info("💡 Next steps:")
     logger.info("   1. Review the clinical report")
     logger.info("   2. Check model metrics JSON for dashboard integration")
-    logger.info("   3. If satisfied, use --set-active flag to activate the model")
+    logger.info("   3. Keep research models inactive pending independent provenance and validation review")
     logger.info("=" * 80)
     
     return 0

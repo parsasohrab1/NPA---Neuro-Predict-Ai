@@ -25,8 +25,17 @@ jobs:
     runs-on: ubuntu-latest
     environment:
       name: production
+    env:
+      MANIFEST_NAMESPACE: ${{ inputs.namespace || 'neuropredict' }}
     steps:
       - uses: actions/checkout@v4
+
+      - name: Verify fixed manifest namespace
+        run: |
+          if [ "$MANIFEST_NAMESPACE" != "neuropredict" ]; then
+            echo "Checked-in manifests use neuropredict; prepare a separate namespace overlay first." >&2
+            exit 1
+          fi
 
       - name: Set up kubectl
         uses: azure/setup-kubectl@v4
@@ -45,7 +54,7 @@ jobs:
 
       - name: Apply Kubernetes manifests
         run: |
-          NS="${{ inputs.namespace }}"
+          NS="$MANIFEST_NAMESPACE"
           kubectl apply -f infra/k8s/namespace.yaml
           kubectl apply -f infra/k8s/configmaps.yaml
           kubectl apply -f infra/k8s/persistentvolumes.yaml
@@ -57,8 +66,9 @@ jobs:
           kubectl apply -f infra/k8s/ingress.yaml
 
       - name: Rolling update (blue/green via Kubernetes rollout)
+        id: rolling_update
         run: |
-          NS="${{ inputs.namespace }}"
+          NS="$MANIFEST_NAMESPACE"
           kubectl set image deployment/neuropredict-backend \
             backend="${{ inputs.backend_tag }}" \
             -n "${NS}" --record
@@ -71,22 +81,22 @@ jobs:
 
       - name: Wait for rollout
         run: |
-          NS="${{ inputs.namespace }}"
+          NS="$MANIFEST_NAMESPACE"
           kubectl rollout status deployment/neuropredict-backend -n "${NS}" --timeout=300s
           kubectl rollout status deployment/neuropredict-frontend -n "${NS}" --timeout=300s
           kubectl rollout status deployment/neuropredict-admin -n "${NS}" --timeout=300s
 
       - name: Post-deploy verification
         run: |
-          NS="${{ inputs.namespace }}"
+          NS="$MANIFEST_NAMESPACE"
           kubectl get pods,svc,ingress -n "${NS}"
           BACKEND_POD="$(kubectl get pods -n "${NS}" -l app=neuropredict,tier=backend -o jsonpath='{.items[0].metadata.name}')"
           kubectl exec -n "${NS}" "${BACKEND_POD}" -- curl -sf http://localhost:8000/health
 
       - name: Rollback on failure
-        if: failure()
+        if: ${{ failure() && (steps.rolling_update.outcome == 'success' || steps.rolling_update.outcome == 'failure') }}
         run: |
-          NS="${{ inputs.namespace }}"
+          NS="$MANIFEST_NAMESPACE"
           kubectl rollout undo deployment/neuropredict-backend -n "${NS}" || true
           kubectl rollout undo deployment/neuropredict-frontend -n "${NS}" || true
           kubectl rollout undo deployment/neuropredict-admin -n "${NS}" || true

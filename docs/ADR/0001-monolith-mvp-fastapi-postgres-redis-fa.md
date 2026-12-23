@@ -33,9 +33,9 @@
 
 
 ### ارجاعات
-- `docs/MACRO_ARCHITECTURE_AND_DIAGRAMS_FA.md`
-- `docs/ARCHITECTURE_TECH_FA.md`
-- `docs/PERFORMANCE_SCALABILITY_SLA_FA.md`
-- `docs/SECRETS_AND_RATELIMITING_FA.md`
+- `docs/architecture/MACRO_ARCHITECTURE_AND_DIAGRAMS_FA.md`
+- `docs/architecture/ARCHITECTURE_TECH_FA.md`
+- `docs/development/PERFORMANCE_SCALABILITY_SLA_FA.md`
+- `docs/security/SECRETS_AND_RATELIMITING_FA.md`
 
 

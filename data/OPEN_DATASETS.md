@@ -7,18 +7,18 @@ This project can download the following openly accessible datasets. They are rea
 From the repository root:
 
 ```bash
-python data/download_open_datasets.py --dataset all
+python data/scripts/download_open_datasets.py --dataset all
 ```
 
 For Parkinson's OpenNeuro datasets, install the AWS CLI first (the script uses anonymous public S3 access; no AWS account/key is needed). To download one dataset only:
 
 ```bash
-python data/download_open_datasets.py --dataset alzheimer
-python data/download_open_datasets.py --dataset parkinson-lhsc
-python data/download_open_datasets.py --dataset parkinson-rest
+python data/scripts/download_open_datasets.py --dataset alzheimer
+python data/scripts/download_open_datasets.py --dataset parkinson-lhsc
+python data/scripts/download_open_datasets.py --dataset parkinson-rest
 ```
 
-Files are placed in `data/raw/`. They are intentionally excluded from Git commits because MRI archives can be large and have their own dataset terms.
+Files are placed in `data/raw/`. New raw downloads are excluded from Git; existing tracked source metadata and license files remain at their original paths. Review release-specific subject definitions and terms before use. The project’s benchmark records the actual available cohort composition; do not infer a clinical cohort from the dataset name.
 
 ## Included sources
 

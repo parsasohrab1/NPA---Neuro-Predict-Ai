@@ -212,8 +212,8 @@ async def main():
     
     # Paths to data files
     project_root = Path(__file__).parent.parent.parent
-    synthetic_csv = project_root / 'data' / 'data' / 'csv' / 'sample_dataset_complete.csv'
-    real_csv = project_root / 'data' / 'real_data' / 'csv' / 'real_dataset_complete.csv'
+    synthetic_csv = project_root / 'data' / 'synthetic' / 'samples' / 'csv' / 'sample_dataset_complete.csv'
+    real_csv = project_root / 'data' / 'synthetic' / 'research_inspired' / 'csv' / 'real_dataset_complete.csv'
     
     total_stats = {
         "patients": 0,
@@ -232,11 +232,11 @@ async def main():
             for key in total_stats:
                 total_stats[key] += synthetic_stats[key]
             
-            # Load real data
+            # Load research-inspired synthetic data
             print("\n" + "=" * 70)
-            print("2. Loading REAL DATA")
+            print("2. Loading RESEARCH-INSPIRED SYNTHETIC DATA")
             print("=" * 70)
-            real_stats = await load_dataset(real_csv, "Real Dataset", session)
+            real_stats = await load_dataset(real_csv, "Research-Inspired Synthetic Dataset", session)
             for key in total_stats:
                 total_stats[key] += real_stats[key]
             

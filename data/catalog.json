@@ -1,0 +1,1056 @@
+{
+  "schema_version": 1,
+  "classification": "Repository-documented generated/simulated fixtures; historical real filenames do not establish clinical provenance. Byte identity is tracked, not clinical validity.",
+  "snapshot_commit": "3d10103a0c0643a54132009c67959796a72fac3b",
+  "groups": [
+    {
+      "legacy_prefix": "data/data/",
+      "path": "data/synthetic/samples/",
+      "count": 16,
+      "bytes": 110835
+    },
+    {
+      "legacy_prefix": "data/real_data/",
+      "path": "data/synthetic/research_inspired/",
+      "count": 112,
+      "bytes": 1964110
+    },
+    {
+      "legacy_prefix": "data/large_dataset/synthetic/",
+      "path": "data/synthetic/large/generated/",
+      "count": 6,
+      "bytes": 23282418
+    },
+    {
+      "legacy_prefix": "data/large_dataset/real/",
+      "path": "data/synthetic/large/research_inspired/",
+      "count": 6,
+      "bytes": 23522966
+    }
+  ],
+  "fixtures": [
+    {
+      "legacy_path": "data/data/csv/biomarker_data.csv",
+      "path": "data/synthetic/samples/csv/biomarker_data.csv",
+      "git_blob_sha": "50d588fa9d1cfe09becab761d6db9117632fe5be",
+      "bytes": 6296,
+      "mode": "100644"
+    },
+    {
+      "legacy_path": "data/data/csv/cognitive_data.csv",
+      "path": "data/synthetic/samples/csv/cognitive_data.csv",
+      "git_blob_sha": "a9daa4170c34bd983a9d3c7a9feabd61b7aa21c4",
+      "bytes": 9845,
+      "mode": "100644"
+    },
+    {
+      "legacy_path": "data/data/csv/demographic_data.csv",
+      "path": "data/synthetic/samples/csv/demographic_data.csv",
+      "git_blob_sha": "572417325cd1c58743130c7c1ef8171b416e232a",
+      "bytes": 7496,
+      "mode": "100644"
+    },
+    {
+      "legacy_path": "data/data/csv/labels.csv",
+      "path": "data/synthetic/samples/csv/labels.csv",
+      "git_blob_sha": "325077bccaf13f1363b34a0fec7f190e4e6bc785",
+      "bytes": 2017,
+      "mode": "100644"
+    },
+    {
+      "legacy_path": "data/data/csv/mri_features.csv",
+      "path": "data/synthetic/samples/csv/mri_features.csv",
+      "git_blob_sha": "92b3036ee8c7488abd6e3ec83a4f08c0d6b86125",
+      "bytes": 10158,
+      "mode": "100644"
+    },
+    {
+      "legacy_path": "data/data/csv/sample_dataset_complete.csv",
+      "path": "data/synthetic/samples/csv/sample_dataset_complete.csv",
+      "git_blob_sha": "404187b847034caf7d4e0f73ba73ab120a67f01b",
+      "bytes": 32783,
+      "mode": "100644"
+    },
+    {
+      "legacy_path": "data/data/images/PT_0001_Normal.npy",
+      "path": "data/synthetic/samples/images/PT_0001_Normal.npy",
+      "git_blob_sha": "a50d07d5aa119856171e3640ab7bd1897d6948de",
+      "bytes": 4224,
+      "mode": "100644"
+    },
+    {
+      "legacy_path": "data/data/images/PT_0002_Normal.npy",
+      "path": "data/synthetic/samples/images/PT_0002_Normal.npy",
+      "git_blob_sha": "2e5f97c2a4d7423ac797205ac66b28c77e6acc6b",
+      "bytes": 4224,
+      "mode": "100644"
+    },
+    {
+      "legacy_path": "data/data/images/PT_0003_Normal.npy",
+      "path": "data/synthetic/samples/images/PT_0003_Normal.npy",
+      "git_blob_sha": "e1561c859ea033e03a8d45c7065baad8aa9a4b49",
+      "bytes": 4224,
+      "mode": "100644"
+    },
+    {
+      "legacy_path": "data/data/images/PT_0004_Normal.npy",
+      "path": "data/synthetic/samples/images/PT_0004_Normal.npy",
+      "git_blob_sha": "22e9af5de3f5784316b1891d84dc2e3a4ba172d7",
+      "bytes": 4224,
+      "mode": "100644"
+    },
+    {
+      "legacy_path": "data/data/images/PT_0005_Normal.npy",
+      "path": "data/synthetic/samples/images/PT_0005_Normal.npy",
+      "git_blob_sha": "68b17d99e42c0ea6853f8644a32ba96a17a98fda",
+      "bytes": 4224,
+      "mode": "100644"
+    },
+    {
+      "legacy_path": "data/data/images/PT_0071_Alzheimer.npy",
+      "path": "data/synthetic/samples/images/PT_0071_Alzheimer.npy",
+      "git_blob_sha": "befb62c76806dd3ca24c418a2229317e186f465b",
+      "bytes": 4224,
+      "mode": "100644"
+    },
+    {
+      "legacy_path": "data/data/images/PT_0072_Alzheimer.npy",
+      "path": "data/synthetic/samples/images/PT_0072_Alzheimer.npy",
+      "git_blob_sha": "728b06094ae387bc4aaf44e3693f931ff58a3ac6",
+      "bytes": 4224,
+      "mode": "100644"
+    },
+    {
+      "legacy_path": "data/data/images/PT_0073_Alzheimer.npy",
+      "path": "data/synthetic/samples/images/PT_0073_Alzheimer.npy",
+      "git_blob_sha": "832c58b85b987ab3dd35434ab1438ff68d462e48",
+      "bytes": 4224,
+      "mode": "100644"
+    },
+    {
+      "legacy_path": "data/data/images/PT_0091_Parkinson.npy",
+      "path": "data/synthetic/samples/images/PT_0091_Parkinson.npy",
+      "git_blob_sha": "639d2d34f8c4832e2c8ccf0385493db929d6f792",
+      "bytes": 4224,
+      "mode": "100644"
+    },
+    {
+      "legacy_path": "data/data/images/PT_0092_Parkinson.npy",
+      "path": "data/synthetic/samples/images/PT_0092_Parkinson.npy",
+      "git_blob_sha": "f9852a8d9bef0f36fece96ac313b847fd3540721",
+      "bytes": 4224,
+      "mode": "100644"
+    },
+    {
+      "legacy_path": "data/large_dataset/real/real_patients_batch_01.csv",
+      "path": "data/synthetic/large/research_inspired/real_patients_batch_01.csv",
+      "git_blob_sha": "97d85a8ba4a6bbb5824510f23ee113346b0b804d",
+      "bytes": 2352176,
+      "mode": "100644"
+    },
+    {
+      "legacy_path": "data/large_dataset/real/real_patients_batch_02.csv",
+      "path": "data/synthetic/large/research_inspired/real_patients_batch_02.csv",
+      "git_blob_sha": "732d7a19a29961b6b46b907faa4df4c4be10f0e5",
+      "bytes": 2352781,
+      "mode": "100644"
+    },
+    {
+      "legacy_path": "data/large_dataset/real/real_patients_batch_03.csv",
+      "path": "data/synthetic/large/research_inspired/real_patients_batch_03.csv",
+      "git_blob_sha": "dc5b51220e2fd393fa0f5c07e8579c401b91f91c",
+      "bytes": 2352779,
+      "mode": "100644"
+    },
+    {
+      "legacy_path": "data/large_dataset/real/real_patients_batch_04.csv",
+      "path": "data/synthetic/large/research_inspired/real_patients_batch_04.csv",
+      "git_blob_sha": "2df1dcafadfae013db5ad62817b3b43e19c14912",
+      "bytes": 2352364,
+      "mode": "100644"
+    },
+    {
+      "legacy_path": "data/large_dataset/real/real_patients_batch_05.csv",
+      "path": "data/synthetic/large/research_inspired/real_patients_batch_05.csv",
+      "git_blob_sha": "fe7a8c1c2ce46ca9750b8af5e02a92f945f9b525",
+      "bytes": 2352105,
+      "mode": "100644"
+    },
+    {
+      "legacy_path": "data/large_dataset/real/real_patients_complete.csv",
+      "path": "data/synthetic/large/research_inspired/real_patients_complete.csv",
+      "git_blob_sha": "052a95f151415564d13e5e4d076e71d93e162b8c",
+      "bytes": 11760761,
+      "mode": "100644"
+    },
+    {
+      "legacy_path": "data/large_dataset/synthetic/synthetic_patients_batch_01.csv",
+      "path": "data/synthetic/large/generated/synthetic_patients_batch_01.csv",
+      "git_blob_sha": "70919e49fbb9656bca801669c648b2ace0fd94d3",
+      "bytes": 2328149,
+      "mode": "100644"
+    },
+    {
+      "legacy_path": "data/large_dataset/synthetic/synthetic_patients_batch_02.csv",
+      "path": "data/synthetic/large/generated/synthetic_patients_batch_02.csv",
+      "git_blob_sha": "0347f186cde81489ea36e8c17ac729f7baba5be2",
+      "bytes": 2328323,
+      "mode": "100644"
+    },
+    {
+      "legacy_path": "data/large_dataset/synthetic/synthetic_patients_batch_03.csv",
+      "path": "data/synthetic/large/generated/synthetic_patients_batch_03.csv",
+      "git_blob_sha": "152e8e22baa117680664126044cd521e7bc3aecf",
+      "bytes": 2328510,
+      "mode": "100644"
+    },
+    {
+      "legacy_path": "data/large_dataset/synthetic/synthetic_patients_batch_04.csv",
+      "path": "data/synthetic/large/generated/synthetic_patients_batch_04.csv",
+      "git_blob_sha": "947d9826e885ba2a7dd484e42c31421046e5b503",
+      "bytes": 2328356,
+      "mode": "100644"
+    },
+    {
+      "legacy_path": "data/large_dataset/synthetic/synthetic_patients_batch_05.csv",
+      "path": "data/synthetic/large/generated/synthetic_patients_batch_05.csv",
+      "git_blob_sha": "3cc54af0f23e053056f54be1e205b822571306ae",
+      "bytes": 2328593,
+      "mode": "100644"
+    },
+    {
+      "legacy_path": "data/large_dataset/synthetic/synthetic_patients_complete.csv",
+      "path": "data/synthetic/large/generated/synthetic_patients_complete.csv",
+      "git_blob_sha": "09dbe419d2d770c8b3cba87fa090eef66d9b1492",
+      "bytes": 11640487,
+      "mode": "100644"
+    },
+    {
+      "legacy_path": "data/real_data/csv/additional_real_patients_102.csv",
+      "path": "data/synthetic/research_inspired/csv/additional_real_patients_102.csv",
+      "git_blob_sha": "252eac4711ac8b3bed20b998d57b34625b033b0c",
+      "bytes": 36310,
+      "mode": "100644"
+    },
+    {
+      "legacy_path": "data/real_data/csv/data_sources.csv",
+      "path": "data/synthetic/research_inspired/csv/data_sources.csv",
+      "git_blob_sha": "372d5e708ba4efabb904a44b8fbfbcff3d0ddc88",
+      "bytes": 10753,
+      "mode": "100644"
+    },
+    {
+      "legacy_path": "data/real_data/csv/patients_for_import.csv",
+      "path": "data/synthetic/research_inspired/csv/patients_for_import.csv",
+      "git_blob_sha": "6eab216619726709ec0c11aea2a0731026116a3a",
+      "bytes": 34177,
+      "mode": "100644"
+    },
+    {
+      "legacy_path": "data/real_data/csv/real_biomarker_data.csv",
+      "path": "data/synthetic/research_inspired/csv/real_biomarker_data.csv",
+      "git_blob_sha": "1c86c1bd328d6bc047cb9b079d7d436f9a0d8eac",
+      "bytes": 6672,
+      "mode": "100644"
+    },
+    {
+      "legacy_path": "data/real_data/csv/real_cognitive_data.csv",
+      "path": "data/synthetic/research_inspired/csv/real_cognitive_data.csv",
+      "git_blob_sha": "b83d93986cbb19bf3b30b61312d632f47e25c52f",
+      "bytes": 9928,
+      "mode": "100644"
+    },
+    {
+      "legacy_path": "data/real_data/csv/real_dataset_complete.csv",
+      "path": "data/synthetic/research_inspired/csv/real_dataset_complete.csv",
+      "git_blob_sha": "3e7b6e4efff73adb5967d37807352b0361063ebe",
+      "bytes": 42231,
+      "mode": "100644"
+    },
+    {
+      "legacy_path": "data/real_data/csv/real_demographic_data.csv",
+      "path": "data/synthetic/research_inspired/csv/real_demographic_data.csv",
+      "git_blob_sha": "b56b4653e4fd99e09b01fab8df6d1ea03abe00d9",
+      "bytes": 17700,
+      "mode": "100644"
+    },
+    {
+      "legacy_path": "data/real_data/csv/real_labels.csv",
+      "path": "data/synthetic/research_inspired/csv/real_labels.csv",
+      "git_blob_sha": "35934ad2442040fb53b7fc8995e2c4e36d464dba",
+      "bytes": 2312,
+      "mode": "100644"
+    },
+    {
+      "legacy_path": "data/real_data/csv/real_mri_features.csv",
+      "path": "data/synthetic/research_inspired/csv/real_mri_features.csv",
+      "git_blob_sha": "3c2dcef33c6a5b04fe5d2f12495e6bc44f077d87",
+      "bytes": 10448,
+      "mode": "100644"
+    },
+    {
+      "legacy_path": "data/real_data/csv/real_patients_200.csv",
+      "path": "data/synthetic/research_inspired/csv/real_patients_200.csv",
+      "git_blob_sha": "7a2373e7131ccff54025add064628bcb1226447f",
+      "bytes": 70004,
+      "mode": "100644"
+    },
+    {
+      "legacy_path": "data/real_data/csv/synthetic_patients_200.csv",
+      "path": "data/synthetic/research_inspired/csv/synthetic_patients_200.csv",
+      "git_blob_sha": "86aa2cfcff2a930abf1b1d28cc2ec82a7a85531b",
+      "bytes": 70599,
+      "mode": "100644"
+    },
+    {
+      "legacy_path": "data/real_data/data_sources_metadata.json",
+      "path": "data/synthetic/research_inspired/data_sources_metadata.json",
+      "git_blob_sha": "4d3318019935414c33036b1cd74b9ad165d743c9",
+      "bytes": 1776,
+      "mode": "100644"
+    },
+    {
+      "legacy_path": "data/real_data/images/ADNI_AD_001_Alzheimer.npy",
+      "path": "data/synthetic/research_inspired/images/ADNI_AD_001_Alzheimer.npy",
+      "git_blob_sha": "4e82eb4594be3e2b753d5d4bd8c244739a98ea9d",
+      "bytes": 16512,
+      "mode": "100644"
+    },
+    {
+      "legacy_path": "data/real_data/images/ADNI_AD_002_Alzheimer.npy",
+      "path": "data/synthetic/research_inspired/images/ADNI_AD_002_Alzheimer.npy",
+      "git_blob_sha": "d5d72daf93da37c2d79fedf99c92ec54f842cc8a",
+      "bytes": 16512,
+      "mode": "100644"
+    },
+    {
+      "legacy_path": "data/real_data/images/ADNI_AD_003_Alzheimer.npy",
+      "path": "data/synthetic/research_inspired/images/ADNI_AD_003_Alzheimer.npy",
+      "git_blob_sha": "f394ab4bb5a0e3d2d35a657419d559808d244131",
+      "bytes": 16512,
+      "mode": "100644"
+    },
+    {
+      "legacy_path": "data/real_data/images/ADNI_AD_004_Alzheimer.npy",
+      "path": "data/synthetic/research_inspired/images/ADNI_AD_004_Alzheimer.npy",
+      "git_blob_sha": "ab57655547d7505e26bdb2b1d72400cbea70351c",
+      "bytes": 16512,
+      "mode": "100644"
+    },
+    {
+      "legacy_path": "data/real_data/images/ADNI_AD_005_Alzheimer.npy",
+      "path": "data/synthetic/research_inspired/images/ADNI_AD_005_Alzheimer.npy",
+      "git_blob_sha": "bb95a204dda8ee5bce2612e78db26f8f60cfd242",
+      "bytes": 16512,
+      "mode": "100644"
+    },
+    {
+      "legacy_path": "data/real_data/images/ADNI_AD_006_Alzheimer.npy",
+      "path": "data/synthetic/research_inspired/images/ADNI_AD_006_Alzheimer.npy",
+      "git_blob_sha": "f11d58d124b52cd23b18882b95e134128aad3764",
+      "bytes": 16512,
+      "mode": "100644"
+    },
+    {
+      "legacy_path": "data/real_data/images/ADNI_AD_007_Alzheimer.npy",
+      "path": "data/synthetic/research_inspired/images/ADNI_AD_007_Alzheimer.npy",
+      "git_blob_sha": "5aff9892d869222327c6f1b0344cc58fbb6427e6",
+      "bytes": 16512,
+      "mode": "100644"
+    },
+    {
+      "legacy_path": "data/real_data/images/ADNI_AD_008_Alzheimer.npy",
+      "path": "data/synthetic/research_inspired/images/ADNI_AD_008_Alzheimer.npy",
+      "git_blob_sha": "c678b32fd4b9b1ea3d561ac4dc3fff1d24a22e98",
+      "bytes": 16512,
+      "mode": "100644"
+    },
+    {
+      "legacy_path": "data/real_data/images/ADNI_AD_009_Alzheimer.npy",
+      "path": "data/synthetic/research_inspired/images/ADNI_AD_009_Alzheimer.npy",
+      "git_blob_sha": "4a8b232d6de61c5f173ac25dc15333ee4f5623eb",
+      "bytes": 16512,
+      "mode": "100644"
+    },
+    {
+      "legacy_path": "data/real_data/images/ADNI_AD_010_Alzheimer.npy",
+      "path": "data/synthetic/research_inspired/images/ADNI_AD_010_Alzheimer.npy",
+      "git_blob_sha": "dd1ac1447d25f726900a44cedbf0802a95779175",
+      "bytes": 16512,
+      "mode": "100644"
+    },
+    {
+      "legacy_path": "data/real_data/images/ADNI_AD_011_Alzheimer.npy",
+      "path": "data/synthetic/research_inspired/images/ADNI_AD_011_Alzheimer.npy",
+      "git_blob_sha": "15669650455490127e105a9bcdbe3c74fdb18989",
+      "bytes": 16512,
+      "mode": "100644"
+    },
+    {
+      "legacy_path": "data/real_data/images/ADNI_AD_012_Alzheimer.npy",
+      "path": "data/synthetic/research_inspired/images/ADNI_AD_012_Alzheimer.npy",
+      "git_blob_sha": "f7484df83670bd8d281c21a7c141a4254f765f89",
+      "bytes": 16512,
+      "mode": "100644"
+    },
+    {
+      "legacy_path": "data/real_data/images/ADNI_AD_013_Alzheimer.npy",
+      "path": "data/synthetic/research_inspired/images/ADNI_AD_013_Alzheimer.npy",
+      "git_blob_sha": "0597f9df1167b23cd7e3cee946ac74271f647e5d",
+      "bytes": 16512,
+      "mode": "100644"
+    },
+    {
+      "legacy_path": "data/real_data/images/ADNI_AD_014_Alzheimer.npy",
+      "path": "data/synthetic/research_inspired/images/ADNI_AD_014_Alzheimer.npy",
+      "git_blob_sha": "6ab2ba5d63c943da01e5f41d60f12665e3de87fe",
+      "bytes": 16512,
+      "mode": "100644"
+    },
+    {
+      "legacy_path": "data/real_data/images/ADNI_AD_015_Alzheimer.npy",
+      "path": "data/synthetic/research_inspired/images/ADNI_AD_015_Alzheimer.npy",
+      "git_blob_sha": "0b7eeda8a7f8a26326d43d3ab9add98f2eed0e61",
+      "bytes": 16512,
+      "mode": "100644"
+    },
+    {
+      "legacy_path": "data/real_data/images/ADNI_NC_001_Normal.npy",
+      "path": "data/synthetic/research_inspired/images/ADNI_NC_001_Normal.npy",
+      "git_blob_sha": "503bdda5869374cd55ef5a43827c4ad7a4e48dc6",
+      "bytes": 16512,
+      "mode": "100644"
+    },
+    {
+      "legacy_path": "data/real_data/images/ADNI_NC_002_Normal.npy",
+      "path": "data/synthetic/research_inspired/images/ADNI_NC_002_Normal.npy",
+      "git_blob_sha": "1ac0667f0b9957f5ef4bcca53bb837ab139ebfb1",
+      "bytes": 16512,
+      "mode": "100644"
+    },
+    {
+      "legacy_path": "data/real_data/images/ADNI_NC_003_Normal.npy",
+      "path": "data/synthetic/research_inspired/images/ADNI_NC_003_Normal.npy",
+      "git_blob_sha": "6c5148cdcaa080e3c13fec26508d0c2ff47db763",
+      "bytes": 16512,
+      "mode": "100644"
+    },
+    {
+      "legacy_path": "data/real_data/images/ADNI_NC_004_Normal.npy",
+      "path": "data/synthetic/research_inspired/images/ADNI_NC_004_Normal.npy",
+      "git_blob_sha": "f5c43d3218980121d2994bb5bfce64e6d66ab594",
+      "bytes": 16512,
+      "mode": "100644"
+    },
+    {
+      "legacy_path": "data/real_data/images/ADNI_NC_005_Normal.npy",
+      "path": "data/synthetic/research_inspired/images/ADNI_NC_005_Normal.npy",
+      "git_blob_sha": "832a499a8466dfa0a6f7273beb2e7b871c339add",
+      "bytes": 16512,
+      "mode": "100644"
+    },
+    {
+      "legacy_path": "data/real_data/images/ADNI_NC_006_Normal.npy",
+      "path": "data/synthetic/research_inspired/images/ADNI_NC_006_Normal.npy",
+      "git_blob_sha": "8a4b62a2dd272351c4fc96881fc403a994a160e9",
+      "bytes": 16512,
+      "mode": "100644"
+    },
+    {
+      "legacy_path": "data/real_data/images/ADNI_NC_007_Normal.npy",
+      "path": "data/synthetic/research_inspired/images/ADNI_NC_007_Normal.npy",
+      "git_blob_sha": "b8ff99247b78b59267ec3a32bb917a4285a30b40",
+      "bytes": 16512,
+      "mode": "100644"
+    },
+    {
+      "legacy_path": "data/real_data/images/ADNI_NC_008_Normal.npy",
+      "path": "data/synthetic/research_inspired/images/ADNI_NC_008_Normal.npy",
+      "git_blob_sha": "fcfa958aef669d19ed986b8ac2c23c158c9acc85",
+      "bytes": 16512,
+      "mode": "100644"
+    },
+    {
+      "legacy_path": "data/real_data/images/ADNI_NC_009_Normal.npy",
+      "path": "data/synthetic/research_inspired/images/ADNI_NC_009_Normal.npy",
+      "git_blob_sha": "5c4c9f6ab6521f5550d4ddc28575a8bb841c154e",
+      "bytes": 16512,
+      "mode": "100644"
+    },
+    {
+      "legacy_path": "data/real_data/images/ADNI_NC_010_Normal.npy",
+      "path": "data/synthetic/research_inspired/images/ADNI_NC_010_Normal.npy",
+      "git_blob_sha": "bb96afb083ae5c9bd1714ea6518f6d6e3a3c6978",
+      "bytes": 16512,
+      "mode": "100644"
+    },
+    {
+      "legacy_path": "data/real_data/images/ADNI_NC_011_Normal.npy",
+      "path": "data/synthetic/research_inspired/images/ADNI_NC_011_Normal.npy",
+      "git_blob_sha": "5f2302bb5f2d4acd5fc1fab611a615602125d462",
+      "bytes": 16512,
+      "mode": "100644"
+    },
+    {
+      "legacy_path": "data/real_data/images/ADNI_NC_012_Normal.npy",
+      "path": "data/synthetic/research_inspired/images/ADNI_NC_012_Normal.npy",
+      "git_blob_sha": "d8d379c61ebe9c4a52fae5430188f5e9a783e639",
+      "bytes": 16512,
+      "mode": "100644"
+    },
+    {
+      "legacy_path": "data/real_data/images/ADNI_NC_013_Normal.npy",
+      "path": "data/synthetic/research_inspired/images/ADNI_NC_013_Normal.npy",
+      "git_blob_sha": "d1f1377e87bc4c04568adb84fa9be5bcde856a2e",
+      "bytes": 16512,
+      "mode": "100644"
+    },
+    {
+      "legacy_path": "data/real_data/images/ADNI_NC_014_Normal.npy",
+      "path": "data/synthetic/research_inspired/images/ADNI_NC_014_Normal.npy",
+      "git_blob_sha": "acca73ef44445b7bd22622b47c3d044197118f49",
+      "bytes": 16512,
+      "mode": "100644"
+    },
+    {
+      "legacy_path": "data/real_data/images/ADNI_NC_015_Normal.npy",
+      "path": "data/synthetic/research_inspired/images/ADNI_NC_015_Normal.npy",
+      "git_blob_sha": "1ca6c63151611e46345b0018121727b1ee188d99",
+      "bytes": 16512,
+      "mode": "100644"
+    },
+    {
+      "legacy_path": "data/real_data/images/ADNI_NC_016_Normal.npy",
+      "path": "data/synthetic/research_inspired/images/ADNI_NC_016_Normal.npy",
+      "git_blob_sha": "83a2c43f1d14fe842db2a7f86132c205f0bdb11e",
+      "bytes": 16512,
+      "mode": "100644"
+    },
+    {
+      "legacy_path": "data/real_data/images/ADNI_NC_017_Normal.npy",
+      "path": "data/synthetic/research_inspired/images/ADNI_NC_017_Normal.npy",
+      "git_blob_sha": "747380cadc23402e2e68964f143c24cd4baed0f4",
+      "bytes": 16512,
+      "mode": "100644"
+    },
+    {
+      "legacy_path": "data/real_data/images/ADNI_NC_018_Normal.npy",
+      "path": "data/synthetic/research_inspired/images/ADNI_NC_018_Normal.npy",
+      "git_blob_sha": "02c7578437765ef1b1d040651181843787668bc4",
+      "bytes": 16512,
+      "mode": "100644"
+    },
+    {
+      "legacy_path": "data/real_data/images/ADNI_NC_019_Normal.npy",
+      "path": "data/synthetic/research_inspired/images/ADNI_NC_019_Normal.npy",
+      "git_blob_sha": "dd134862b151f273fa6a87dd2ddecdb7b131dfb1",
+      "bytes": 16512,
+      "mode": "100644"
+    },
+    {
+      "legacy_path": "data/real_data/images/ADNI_NC_020_Normal.npy",
+      "path": "data/synthetic/research_inspired/images/ADNI_NC_020_Normal.npy",
+      "git_blob_sha": "c9fb2b18c4ac42a6e2f48dd33d371a9d598d3a40",
+      "bytes": 16512,
+      "mode": "100644"
+    },
+    {
+      "legacy_path": "data/real_data/images/ADNI_NC_021_Normal.npy",
+      "path": "data/synthetic/research_inspired/images/ADNI_NC_021_Normal.npy",
+      "git_blob_sha": "2c2ba21ec87f3821fb107da60664f1b543af9d00",
+      "bytes": 16512,
+      "mode": "100644"
+    },
+    {
+      "legacy_path": "data/real_data/images/ADNI_NC_022_Normal.npy",
+      "path": "data/synthetic/research_inspired/images/ADNI_NC_022_Normal.npy",
+      "git_blob_sha": "a1d9c65f20544b6c5c374ccaebdd87e560ef638a",
+      "bytes": 16512,
+      "mode": "100644"
+    },
+    {
+      "legacy_path": "data/real_data/images/ADNI_NC_023_Normal.npy",
+      "path": "data/synthetic/research_inspired/images/ADNI_NC_023_Normal.npy",
+      "git_blob_sha": "84237628545f2d03945ccb46b6132279f1485067",
+      "bytes": 16512,
+      "mode": "100644"
+    },
+    {
+      "legacy_path": "data/real_data/images/ADNI_NC_024_Normal.npy",
+      "path": "data/synthetic/research_inspired/images/ADNI_NC_024_Normal.npy",
+      "git_blob_sha": "3b8155a2602b0ede6c9c009aac2d9d911e5a70d7",
+      "bytes": 16512,
+      "mode": "100644"
+    },
+    {
+      "legacy_path": "data/real_data/images/ADNI_NC_025_Normal.npy",
+      "path": "data/synthetic/research_inspired/images/ADNI_NC_025_Normal.npy",
+      "git_blob_sha": "43435668cd73babc45a5a8fc9980b3c62dfd5291",
+      "bytes": 16512,
+      "mode": "100644"
+    },
+    {
+      "legacy_path": "data/real_data/images/OASIS_AD_001_Alzheimer.npy",
+      "path": "data/synthetic/research_inspired/images/OASIS_AD_001_Alzheimer.npy",
+      "git_blob_sha": "b8ceabce970c4338284706972fa9aa8fbb3117ad",
+      "bytes": 16512,
+      "mode": "100644"
+    },
+    {
+      "legacy_path": "data/real_data/images/OASIS_AD_002_Alzheimer.npy",
+      "path": "data/synthetic/research_inspired/images/OASIS_AD_002_Alzheimer.npy",
+      "git_blob_sha": "1cbf5cec48948a79cfeaa2796afc64e096412830",
+      "bytes": 16512,
+      "mode": "100644"
+    },
+    {
+      "legacy_path": "data/real_data/images/OASIS_AD_003_Alzheimer.npy",
+      "path": "data/synthetic/research_inspired/images/OASIS_AD_003_Alzheimer.npy",
+      "git_blob_sha": "19a40a353570ae0d28a78e283526b9c0357b7684",
+      "bytes": 16512,
+      "mode": "100644"
+    },
+    {
+      "legacy_path": "data/real_data/images/OASIS_AD_004_Alzheimer.npy",
+      "path": "data/synthetic/research_inspired/images/OASIS_AD_004_Alzheimer.npy",
+      "git_blob_sha": "de0b8e63b0225c77c966a1dea1e44437bb4f1a60",
+      "bytes": 16512,
+      "mode": "100644"
+    },
+    {
+      "legacy_path": "data/real_data/images/OASIS_AD_005_Alzheimer.npy",
+      "path": "data/synthetic/research_inspired/images/OASIS_AD_005_Alzheimer.npy",
+      "git_blob_sha": "4314b6d592d156501027b6a8b73150e1945b915e",
+      "bytes": 16512,
+      "mode": "100644"
+    },
+    {
+      "legacy_path": "data/real_data/images/OASIS_AD_006_Alzheimer.npy",
+      "path": "data/synthetic/research_inspired/images/OASIS_AD_006_Alzheimer.npy",
+      "git_blob_sha": "9ec63dbdbbee35c59d6d3f7e2ae0c53f085f7490",
+      "bytes": 16512,
+      "mode": "100644"
+    },
+    {
+      "legacy_path": "data/real_data/images/OASIS_AD_007_Alzheimer.npy",
+      "path": "data/synthetic/research_inspired/images/OASIS_AD_007_Alzheimer.npy",
+      "git_blob_sha": "5f9534c81f37849c1c9718358a3eb161a4f3b25b",
+      "bytes": 16512,
+      "mode": "100644"
+    },
+    {
+      "legacy_path": "data/real_data/images/OASIS_AD_008_Alzheimer.npy",
+      "path": "data/synthetic/research_inspired/images/OASIS_AD_008_Alzheimer.npy",
+      "git_blob_sha": "7382bb13e19cd877d1c0eabbe48dc5c78c8b507a",
+      "bytes": 16512,
+      "mode": "100644"
+    },
+    {
+      "legacy_path": "data/real_data/images/OASIS_AD_009_Alzheimer.npy",
+      "path": "data/synthetic/research_inspired/images/OASIS_AD_009_Alzheimer.npy",
+      "git_blob_sha": "6845818529dad52d0de35f0d4e438b3d7aeaafe0",
+      "bytes": 16512,
+      "mode": "100644"
+    },
+    {
+      "legacy_path": "data/real_data/images/OASIS_AD_010_Alzheimer.npy",
+      "path": "data/synthetic/research_inspired/images/OASIS_AD_010_Alzheimer.npy",
+      "git_blob_sha": "9bedea6915780a6818e14cd2ae68c15863a850ee",
+      "bytes": 16512,
+      "mode": "100644"
+    },
+    {
+      "legacy_path": "data/real_data/images/OASIS_AD_011_Alzheimer.npy",
+      "path": "data/synthetic/research_inspired/images/OASIS_AD_011_Alzheimer.npy",
+      "git_blob_sha": "b9aa338f043b807943fd9346e5c1fc105e3df43b",
+      "bytes": 16512,
+      "mode": "100644"
+    },
+    {
+      "legacy_path": "data/real_data/images/OASIS_AD_012_Alzheimer.npy",
+      "path": "data/synthetic/research_inspired/images/OASIS_AD_012_Alzheimer.npy",
+      "git_blob_sha": "c20136be89cc6e17aa65f401e22b04b4d7331dbf",
+      "bytes": 16512,
+      "mode": "100644"
+    },
+    {
+      "legacy_path": "data/real_data/images/OASIS_NC_001_Normal.npy",
+      "path": "data/synthetic/research_inspired/images/OASIS_NC_001_Normal.npy",
+      "git_blob_sha": "f6bd2a10c25cf3427bcd3a60ece4c7f711bb30ff",
+      "bytes": 16512,
+      "mode": "100644"
+    },
+    {
+      "legacy_path": "data/real_data/images/OASIS_NC_002_Normal.npy",
+      "path": "data/synthetic/research_inspired/images/OASIS_NC_002_Normal.npy",
+      "git_blob_sha": "f10eb29647abcfa485f6126e89dee706de475f3d",
+      "bytes": 16512,
+      "mode": "100644"
+    },
+    {
+      "legacy_path": "data/real_data/images/OASIS_NC_003_Normal.npy",
+      "path": "data/synthetic/research_inspired/images/OASIS_NC_003_Normal.npy",
+      "git_blob_sha": "3e5a14e85e2d2e37fab703b64a322fe50d1dfd9c",
+      "bytes": 16512,
+      "mode": "100644"
+    },
+    {
+      "legacy_path": "data/real_data/images/OASIS_NC_004_Normal.npy",
+      "path": "data/synthetic/research_inspired/images/OASIS_NC_004_Normal.npy",
+      "git_blob_sha": "023b0f7dcf4b424af8a62c8aabc5735f4b000069",
+      "bytes": 16512,
+      "mode": "100644"
+    },
+    {
+      "legacy_path": "data/real_data/images/OASIS_NC_005_Normal.npy",
+      "path": "data/synthetic/research_inspired/images/OASIS_NC_005_Normal.npy",
+      "git_blob_sha": "701ec5262d01e23f31ceaa6067c8bfe2e7ad20bc",
+      "bytes": 16512,
+      "mode": "100644"
+    },
+    {
+      "legacy_path": "data/real_data/images/OASIS_NC_006_Normal.npy",
+      "path": "data/synthetic/research_inspired/images/OASIS_NC_006_Normal.npy",
+      "git_blob_sha": "1f0c29d744e1f6ba18b2bf317c64445ac5245dd5",
+      "bytes": 16512,
+      "mode": "100644"
+    },
+    {
+      "legacy_path": "data/real_data/images/OASIS_NC_007_Normal.npy",
+      "path": "data/synthetic/research_inspired/images/OASIS_NC_007_Normal.npy",
+      "git_blob_sha": "7bfc88df1f2a06e0e66319e8f9f5150450b3293a",
+      "bytes": 16512,
+      "mode": "100644"
+    },
+    {
+      "legacy_path": "data/real_data/images/OASIS_NC_008_Normal.npy",
+      "path": "data/synthetic/research_inspired/images/OASIS_NC_008_Normal.npy",
+      "git_blob_sha": "eb9e84d001be18d459fd37a564d12a3d867256f4",
+      "bytes": 16512,
+      "mode": "100644"
+    },
+    {
+      "legacy_path": "data/real_data/images/OASIS_NC_009_Normal.npy",
+      "path": "data/synthetic/research_inspired/images/OASIS_NC_009_Normal.npy",
+      "git_blob_sha": "521fd3b1ca5edfb2589b3b9c2725a6a8e3b8dcd6",
+      "bytes": 16512,
+      "mode": "100644"
+    },
+    {
+      "legacy_path": "data/real_data/images/OASIS_NC_010_Normal.npy",
+      "path": "data/synthetic/research_inspired/images/OASIS_NC_010_Normal.npy",
+      "git_blob_sha": "6eebf970dc4234dc4c4946f74073e0d5d3563e15",
+      "bytes": 16512,
+      "mode": "100644"
+    },
+    {
+      "legacy_path": "data/real_data/images/OASIS_NC_011_Normal.npy",
+      "path": "data/synthetic/research_inspired/images/OASIS_NC_011_Normal.npy",
+      "git_blob_sha": "e04d5825df666a048d8b19acedc3333a1578da3b",
+      "bytes": 16512,
+      "mode": "100644"
+    },
+    {
+      "legacy_path": "data/real_data/images/OASIS_NC_012_Normal.npy",
+      "path": "data/synthetic/research_inspired/images/OASIS_NC_012_Normal.npy",
+      "git_blob_sha": "91d9e384849ce8c504d5152d880862d4029b1b83",
+      "bytes": 16512,
+      "mode": "100644"
+    },
+    {
+      "legacy_path": "data/real_data/images/OASIS_NC_013_Normal.npy",
+      "path": "data/synthetic/research_inspired/images/OASIS_NC_013_Normal.npy",
+      "git_blob_sha": "e5e86d08bc281ff36a99fc369fbed2806397adfb",
+      "bytes": 16512,
+      "mode": "100644"
+    },
+    {
+      "legacy_path": "data/real_data/images/OASIS_NC_014_Normal.npy",
+      "path": "data/synthetic/research_inspired/images/OASIS_NC_014_Normal.npy",
+      "git_blob_sha": "2b6258b2fcce3d680cd5a9612399d4f886ee20f1",
+      "bytes": 16512,
+      "mode": "100644"
+    },
+    {
+      "legacy_path": "data/real_data/images/OASIS_NC_015_Normal.npy",
+      "path": "data/synthetic/research_inspired/images/OASIS_NC_015_Normal.npy",
+      "git_blob_sha": "45f8b9cc0930fe8b2fc3e23662147373924f052f",
+      "bytes": 16512,
+      "mode": "100644"
+    },
+    {
+      "legacy_path": "data/real_data/images/OASIS_NC_016_Normal.npy",
+      "path": "data/synthetic/research_inspired/images/OASIS_NC_016_Normal.npy",
+      "git_blob_sha": "38ceede5161d0a1012b08106b404a6e485d02aa4",
+      "bytes": 16512,
+      "mode": "100644"
+    },
+    {
+      "legacy_path": "data/real_data/images/OASIS_NC_017_Normal.npy",
+      "path": "data/synthetic/research_inspired/images/OASIS_NC_017_Normal.npy",
+      "git_blob_sha": "b07a2a8d8f5f7ab38503d0a2ab53c31ea9efa2b8",
+      "bytes": 16512,
+      "mode": "100644"
+    },
+    {
+      "legacy_path": "data/real_data/images/OASIS_NC_018_Normal.npy",
+      "path": "data/synthetic/research_inspired/images/OASIS_NC_018_Normal.npy",
+      "git_blob_sha": "ab07361612029b78511f193e877ac8f98ba3b965",
+      "bytes": 16512,
+      "mode": "100644"
+    },
+    {
+      "legacy_path": "data/real_data/images/OASIS_NC_019_Normal.npy",
+      "path": "data/synthetic/research_inspired/images/OASIS_NC_019_Normal.npy",
+      "git_blob_sha": "52f71851a96cc47a47b6389c222dae9543e87f85",
+      "bytes": 16512,
+      "mode": "100644"
+    },
+    {
+      "legacy_path": "data/real_data/images/OASIS_NC_020_Normal.npy",
+      "path": "data/synthetic/research_inspired/images/OASIS_NC_020_Normal.npy",
+      "git_blob_sha": "d74400e3f5baa578857417fb32a59e7ed38e2e32",
+      "bytes": 16512,
+      "mode": "100644"
+    },
+    {
+      "legacy_path": "data/real_data/images/OASIS_NC_021_Normal.npy",
+      "path": "data/synthetic/research_inspired/images/OASIS_NC_021_Normal.npy",
+      "git_blob_sha": "f9bd8c1f9f4dbf00fc55e7e16aab4cac9ba4f6cb",
+      "bytes": 16512,
+      "mode": "100644"
+    },
+    {
+      "legacy_path": "data/real_data/images/OASIS_NC_022_Normal.npy",
+      "path": "data/synthetic/research_inspired/images/OASIS_NC_022_Normal.npy",
+      "git_blob_sha": "40436b56817495c7d2365adc9c0783369981a6c2",
+      "bytes": 16512,
+      "mode": "100644"
+    },
+    {
+      "legacy_path": "data/real_data/images/OASIS_NC_023_Normal.npy",
+      "path": "data/synthetic/research_inspired/images/OASIS_NC_023_Normal.npy",
+      "git_blob_sha": "01e81f1e53d8b6e7a59d678a7bb23d11901074a0",
+      "bytes": 16512,
+      "mode": "100644"
+    },
+    {
+      "legacy_path": "data/real_data/images/OASIS_NC_024_Normal.npy",
+      "path": "data/synthetic/research_inspired/images/OASIS_NC_024_Normal.npy",
+      "git_blob_sha": "c43c38858aa82bad03413f8b76f57b330a5353da",
+      "bytes": 16512,
+      "mode": "100644"
+    },
+    {
+      "legacy_path": "data/real_data/images/OASIS_NC_025_Normal.npy",
+      "path": "data/synthetic/research_inspired/images/OASIS_NC_025_Normal.npy",
+      "git_blob_sha": "145b099239e2bd73722aef73bd23a91903ac4985",
+      "bytes": 16512,
+      "mode": "100644"
+    },
+    {
+      "legacy_path": "data/real_data/images/OASIS_NC_026_Normal.npy",
+      "path": "data/synthetic/research_inspired/images/OASIS_NC_026_Normal.npy",
+      "git_blob_sha": "681d988c0d359759f5cde13ca2678d63ba72fc1c",
+      "bytes": 16512,
+      "mode": "100644"
+    },
+    {
+      "legacy_path": "data/real_data/images/OASIS_NC_027_Normal.npy",
+      "path": "data/synthetic/research_inspired/images/OASIS_NC_027_Normal.npy",
+      "git_blob_sha": "028dc08eef15097956ec7c0289cc148ef9470000",
+      "bytes": 16512,
+      "mode": "100644"
+    },
+    {
+      "legacy_path": "data/real_data/images/OASIS_NC_028_Normal.npy",
+      "path": "data/synthetic/research_inspired/images/OASIS_NC_028_Normal.npy",
+      "git_blob_sha": "109368b48887f2231f51a3de3ab8156b92bef9b8",
+      "bytes": 16512,
+      "mode": "100644"
+    },
+    {
+      "legacy_path": "data/real_data/images/OASIS_NC_029_Normal.npy",
+      "path": "data/synthetic/research_inspired/images/OASIS_NC_029_Normal.npy",
+      "git_blob_sha": "a17cd25466085cd5e080b8852bb9cec832bf67cf",
+      "bytes": 16512,
+      "mode": "100644"
+    },
+    {
+      "legacy_path": "data/real_data/images/OASIS_NC_030_Normal.npy",
+      "path": "data/synthetic/research_inspired/images/OASIS_NC_030_Normal.npy",
+      "git_blob_sha": "ae2ddf407ebbad87408914dc50337543dac76874",
+      "bytes": 16512,
+      "mode": "100644"
+    },
+    {
+      "legacy_path": "data/real_data/images/OASIS_PD_001_Parkinson.npy",
+      "path": "data/synthetic/research_inspired/images/OASIS_PD_001_Parkinson.npy",
+      "git_blob_sha": "b890e309e7b525009647ca7ea6e6e71e3a912407",
+      "bytes": 16512,
+      "mode": "100644"
+    },
+    {
+      "legacy_path": "data/real_data/images/OASIS_PD_002_Parkinson.npy",
+      "path": "data/synthetic/research_inspired/images/OASIS_PD_002_Parkinson.npy",
+      "git_blob_sha": "37295dbf3378f6b4cdaf5f9e606515a550ff0b04",
+      "bytes": 16512,
+      "mode": "100644"
+    },
+    {
+      "legacy_path": "data/real_data/images/OASIS_PD_003_Parkinson.npy",
+      "path": "data/synthetic/research_inspired/images/OASIS_PD_003_Parkinson.npy",
+      "git_blob_sha": "a459548d1f368ea79cf1a559ad538120e5b62c9c",
+      "bytes": 16512,
+      "mode": "100644"
+    },
+    {
+      "legacy_path": "data/real_data/images/OASIS_PD_004_Parkinson.npy",
+      "path": "data/synthetic/research_inspired/images/OASIS_PD_004_Parkinson.npy",
+      "git_blob_sha": "109b27b9bc2821b8dc3b267dfda077c152f4a3b9",
+      "bytes": 16512,
+      "mode": "100644"
+    },
+    {
+      "legacy_path": "data/real_data/images/OASIS_PD_005_Parkinson.npy",
+      "path": "data/synthetic/research_inspired/images/OASIS_PD_005_Parkinson.npy",
+      "git_blob_sha": "5d72f67329bf17ea63ffc75b8592ead47b18e28a",
+      "bytes": 16512,
+      "mode": "100644"
+    },
+    {
+      "legacy_path": "data/real_data/images/OASIS_PD_006_Parkinson.npy",
+      "path": "data/synthetic/research_inspired/images/OASIS_PD_006_Parkinson.npy",
+      "git_blob_sha": "9991dc17f2f0491b768e00565ec6861e34201122",
+      "bytes": 16512,
+      "mode": "100644"
+    },
+    {
+      "legacy_path": "data/real_data/images/OASIS_PD_007_Parkinson.npy",
+      "path": "data/synthetic/research_inspired/images/OASIS_PD_007_Parkinson.npy",
+      "git_blob_sha": "49d84ab7c524105b253693d390a43e029e031be9",
+      "bytes": 16512,
+      "mode": "100644"
+    },
+    {
+      "legacy_path": "data/real_data/images/OASIS_PD_008_Parkinson.npy",
+      "path": "data/synthetic/research_inspired/images/OASIS_PD_008_Parkinson.npy",
+      "git_blob_sha": "47ec02e2ef4e39c6c28b7753e7325d81562db55f",
+      "bytes": 16512,
+      "mode": "100644"
+    },
+    {
+      "legacy_path": "data/real_data/images/PPMI_PD_001_Parkinson.npy",
+      "path": "data/synthetic/research_inspired/images/PPMI_PD_001_Parkinson.npy",
+      "git_blob_sha": "2a557558b7d2c9b568bc5a6cfab54a36a9553c4f",
+      "bytes": 16512,
+      "mode": "100644"
+    },
+    {
+      "legacy_path": "data/real_data/images/PPMI_PD_002_Parkinson.npy",
+      "path": "data/synthetic/research_inspired/images/PPMI_PD_002_Parkinson.npy",
+      "git_blob_sha": "86b3345da9792e620b6e0f020f4b90b6a6e85f87",
+      "bytes": 16512,
+      "mode": "100644"
+    },
+    {
+      "legacy_path": "data/real_data/images/PPMI_PD_003_Parkinson.npy",
+      "path": "data/synthetic/research_inspired/images/PPMI_PD_003_Parkinson.npy",
+      "git_blob_sha": "1a54e3e8885327491cf51daabecfb0b2a94b46f3",
+      "bytes": 16512,
+      "mode": "100644"
+    },
+    {
+      "legacy_path": "data/real_data/images/PPMI_PD_004_Parkinson.npy",
+      "path": "data/synthetic/research_inspired/images/PPMI_PD_004_Parkinson.npy",
+      "git_blob_sha": "7fbcd5b4e6e063c5fe4a39ca63cff3d48c12adc2",
+      "bytes": 16512,
+      "mode": "100644"
+    },
+    {
+      "legacy_path": "data/real_data/images/PPMI_PD_005_Parkinson.npy",
+      "path": "data/synthetic/research_inspired/images/PPMI_PD_005_Parkinson.npy",
+      "git_blob_sha": "450db1788f8b867872524e06030f543193ce6110",
+      "bytes": 16512,
+      "mode": "100644"
+    },
+    {
+      "legacy_path": "data/real_data/images/PPMI_PD_006_Parkinson.npy",
+      "path": "data/synthetic/research_inspired/images/PPMI_PD_006_Parkinson.npy",
+      "git_blob_sha": "fa31dec102f550b3b3ae271c6a6c19144eae16b3",
+      "bytes": 16512,
+      "mode": "100644"
+    },
+    {
+      "legacy_path": "data/real_data/images/PPMI_PD_007_Parkinson.npy",
+      "path": "data/synthetic/research_inspired/images/PPMI_PD_007_Parkinson.npy",
+      "git_blob_sha": "9dc29350b90570579887a4daee8306df98dbedce",
+      "bytes": 16512,
+      "mode": "100644"
+    },
+    {
+      "legacy_path": "data/real_data/images/PPMI_PD_008_Parkinson.npy",
+      "path": "data/synthetic/research_inspired/images/PPMI_PD_008_Parkinson.npy",
+      "git_blob_sha": "f47c63f7044cb506242b0c8b1d99df62e244e6fc",
+      "bytes": 16512,
+      "mode": "100644"
+    },
+    {
+      "legacy_path": "data/real_data/images/PPMI_PD_009_Parkinson.npy",
+      "path": "data/synthetic/research_inspired/images/PPMI_PD_009_Parkinson.npy",
+      "git_blob_sha": "37ac21dc4bb52911ce8357f65e03892ebc78938d",
+      "bytes": 16512,
+      "mode": "100644"
+    },
+    {
+      "legacy_path": "data/real_data/images/PPMI_PD_010_Parkinson.npy",
+      "path": "data/synthetic/research_inspired/images/PPMI_PD_010_Parkinson.npy",
+      "git_blob_sha": "ba97fc79ccd1dcd2f3844c2d942c7cda7cb13de2",
+      "bytes": 16512,
+      "mode": "100644"
+    }
+  ],
+  "retained": {
+    "raw_research_metadata_files": 290,
+    "raw_policy": "Existing raw research metadata is retained at the original paths; new raw downloads must remain local and untracked.",
+    "models_policy": "Registry, laboratory checkpoint/preprocessing/drift reference and validation evidence remain at stable paths. No model is activated or loaded.",
+    "model_artifacts": [
+      {
+        "path": "models/laboratory/drift_state.json",
+        "git_blob_sha": "6f735ac6b18eee6f93fb3b82b327e77865cebf5f",
+        "bytes": 449714,
+        "mode": "100644"
+      },
+      {
+        "path": "models/laboratory/trl4_breadboard.preprocessing.json",
+        "git_blob_sha": "38401094cd58af50c7c3b8031203e6249e551770",
+        "bytes": 1984,
+        "mode": "100644"
+      },
+      {
+        "path": "models/laboratory/trl4_breadboard.pth",
+        "git_blob_sha": "0e40398e85ad90e4475066627bb6a578e6d0a85d",
+        "bytes": 250951,
+        "mode": "100644"
+      },
+      {
+        "path": "models/registry.json",
+        "git_blob_sha": "d00ea860778f06eabe76e0e0dc8e2e26cd909349",
+        "bytes": 340,
+        "mode": "100644"
+      },
+      {
+        "path": "models/validation/laboratory_trl4.json",
+        "git_blob_sha": "395609987ef2f9be8bc1660e3aeb8d3c57a4bff7",
+        "bytes": 2290,
+        "mode": "100644"
+      },
+      {
+        "path": "models/validation/real_parkinson_metadata_benchmark.json",
+        "git_blob_sha": "8a7e4530dbed35d5bc616d7e04ab9ff93ab9211b",
+        "bytes": 2231,
+        "mode": "100644"
+      }
+    ]
+  }
+}

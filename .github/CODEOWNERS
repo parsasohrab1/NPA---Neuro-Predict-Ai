@@ -15,7 +15,5 @@
 # Infra / DevOps / Security
 /.github/                           @parsasohrab1
 /infra/                             @parsasohrab1
-/k8s/                               @parsasohrab1
-/nginx/                             @parsasohrab1
 /docker-compose*.yml                @parsasohrab1
 SECURITY.md                         @parsasohrab1
