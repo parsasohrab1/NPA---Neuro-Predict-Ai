@@ -78,3 +78,27 @@ def test_deidentify_extra_rules() -> None:
         extra_rules=[("AccessionNumber", "remove")],
     )
     assert "AccessionNumber" in report.removed
+
+
+def test_redact_free_text_without_changing_original_or_pixels():
+    from app.services.integration.dicom_deidentify import deidentify_dataset
+
+    ds = _build_dataset()
+    ds.SeriesDescription = "synthetic case identifier"
+    ds.ImageComments = "synthetic case identifier"
+    ds.PixelData = bytes([0, 1, 2, 3])
+    redacted, report = deidentify_dataset(ds, replacement_id="anon-5")
+    for keyword in ["SeriesDescription", "ImageComments"]:
+        assert keyword not in redacted
+        assert keyword in report.removed
+        assert getattr(ds, keyword) == "synthetic case identifier"
+    assert redacted.PixelData == ds.PixelData
+    assert "synthetic case identifier" not in str(report.as_dict())
+
+
+@pytest.mark.parametrize("rule", [("SeriesComments", "remove"), ("StudyID", "typo")])
+def test_invalid_rules_fail_even_when_field_absent(rule):
+    from app.services.integration.dicom_deidentify import deidentify_dataset
+
+    with pytest.raises(ValueError, match="Unknown"):
+        deidentify_dataset(_build_dataset(), replacement_id="anon-6", extra_rules=[rule])

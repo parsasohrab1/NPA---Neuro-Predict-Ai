@@ -28,7 +28,7 @@ jobs:
           ENVIRONMENT: test
           DATABASE_URL: sqlite+aiosqlite://
         run: |
-          grep -Ei '^(fastapi|pydantic(\[email\])?|pydantic-settings|sqlalchemy|python-jose\[cryptography\]|passlib\[bcrypt\]|python-multipart|pytest|pytest-asyncio|httpx|aiosqlite)==' requirements.txt > "$RUNNER_TEMP/access.txt"
+          grep -Ei '^(fastapi|starlette|pydantic(\[email\])?|pydantic-settings|sqlalchemy|python-jose\[cryptography\]|passlib\[bcrypt\]|python-multipart|pytest|pytest-asyncio|httpx|aiosqlite)==' requirements.txt > "$RUNNER_TEMP/access.txt"
           python -m pip install -r "$RUNNER_TEMP/access.txt"
           export SECRET_KEY="$(python -c 'import secrets; print(secrets.token_hex(32))')"
           python -m pytest -c /dev/null --noconftest -q tests/test_auth_registration.py tests/unit/services/test_prediction_access.py

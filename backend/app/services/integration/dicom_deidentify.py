@@ -62,7 +62,7 @@ DEIDENTIFY_RULES: tuple[tuple[str, str], ...] = (
     ("InstitutionalDepartmentName", "remove"),
     # Free-text comments that often leak PHI
     ("StudyComments", "remove"),
-    ("SeriesComments", "remove"),
+    ("SeriesDescription", "remove"),
     ("ImageComments", "remove"),
     ("PatientComments", "remove"),
     ("RequestedProcedureComments", "remove"),
@@ -116,6 +116,8 @@ def deidentify_dataset(
     """
     import copy
 
+    from pydicom.datadict import tag_for_keyword
+
     if not replacement_id:
         raise ValueError("replacement_id must be a non-empty string")
 
@@ -124,6 +126,10 @@ def deidentify_dataset(
 
     rules = list(DEIDENTIFY_RULES) + list(extra_rules)
     for keyword, action in rules:
+        if tag_for_keyword(keyword) is None:
+            raise ValueError(f"Unknown DICOM keyword: {keyword!r}")
+        if action not in {"remove", "blank", "id"}:
+            raise ValueError(f"Unknown de-identification action: {action!r}")
         if keyword not in redacted:
             report.missing.append(keyword)
             continue
@@ -142,8 +148,6 @@ def deidentify_dataset(
         elif action == "blank":
             _blank_value(redacted, keyword)
             report.blanked.append(keyword)
-        else:  # pragma: no cover - guarded by static rules table
-            raise ValueError(f"Unknown de-identification action: {action!r}")
 
     # Mark the dataset as de-identified per DICOM PS3.3 C.7.1.1
     redacted.PatientIdentityRemoved = "YES"
