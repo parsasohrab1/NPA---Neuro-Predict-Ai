@@ -173,12 +173,11 @@ class DataLoader:
         }
         
         # Create binary labels for Alzheimer's (1 if Alzheimer, 0 otherwise)
-        alzheimer_labels = df['diagnosis'].map(diagnosis_map).fillna(0)
-        alzheimer_labels = (alzheimer_labels == 1).astype(float).values
-        
-        # Create binary labels for Parkinson's (1 if Parkinson, 0 otherwise)
-        parkinson_labels = df['diagnosis'].map(diagnosis_map).fillna(0)
-        parkinson_labels = (parkinson_labels == 2).astype(float).values
+        diagnoses = df['diagnosis'].map(diagnosis_map)
+        if diagnoses.isna().any():
+            raise ValueError("Missing or unsupported diagnosis in training data")
+        alzheimer_labels = (diagnoses == 1).astype(float).values
+        parkinson_labels = (diagnoses == 2).astype(float).values
         
         logger.info(f"Features shape: {features.shape}")
         logger.info(f"Alzheimer labels - Positive: {alzheimer_labels.sum()}, Negative: {len(alzheimer_labels) - alzheimer_labels.sum()}")

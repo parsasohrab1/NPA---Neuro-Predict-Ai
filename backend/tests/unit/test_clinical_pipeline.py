@@ -97,3 +97,82 @@ def test_metrics_and_baseline_comparison():
     models = trainer.fit_and_evaluate(x[::2], y[::2], x[1::2], y[1::2])
     assert len(models) == 2
     assert not trainer.deep_model_justified(1.0, models)["deep_model_justified"]
+
+
+@pytest.mark.asyncio
+async def test_clinician_api_contract(client, test_patient, test_prediction, test_user, test_db):
+    import secrets
+    from app.core.security import get_password_hash
+
+    password = secrets.token_urlsafe(24)
+    test_user.hashed_password = get_password_hash(password)
+    await test_db.commit()
+    login = await client.post("/api/v1/auth/login", data={
+        "username": test_user.username, "password": password
+    })
+    assert login.status_code == 200
+    headers = {"Authorization": "Bearer " + login.json()["access_token"]}
+    me = await client.get("/api/v1/auth/me", headers=headers)
+    assert me.json()["role"] == "doctor"
+    patients = await client.get("/api/v1/patients?limit=13&skip=0", headers=headers)
+    assert [row["id"] for row in patients.json()] == [test_patient.id]
+    url = f"/api/v1/predictions?patient_id={test_patient.id}&limit=6&skip=0"
+    predictions = await client.get(url, headers=headers)
+    assert predictions.status_code == 200
+    assert "no-store" in predictions.headers["cache-control"]
+    row, = predictions.json()
+    assert row["id"] == test_prediction.id
+    assert row["alzheimer_prediction"]["risk_score"] == 0.65
+    assert row["parkinson_prediction"] is None
+    assert (await client.get(url)).status_code == 401
+
+
+def test_preprocessing_rejects_unlabelled_rows(tmp_path):
+    import pandas as pd
+
+    loader = DataLoader(str(tmp_path))
+    with pytest.raises(FileNotFoundError):
+        loader.load_from_csv()
+    frame = pd.DataFrame({
+        key: [1, 2, 3] for key in (
+            "patient_id", "age", "education_years", "mmse_score", "moca_score",
+            "amyloid_beta", "tau_protein", "dopamine_level", "apoe_e4_status",
+            "hippocampal_volume", "cortical_thickness", "ventricular_volume",
+        )
+    })
+    frame["gender"] = ["F", "M", "F"]
+    frame["diagnosis"] = ["Normal", "Alzheimer", "Parkinson"]
+    frame.to_csv(tmp_path / "sample_dataset_complete.csv", index=False)
+    features, first, second = loader.preprocess_data(loader.load_from_csv())
+    assert features.shape == (3, len(loader.feature_names))
+    assert first.tolist() == [0, 1, 0]
+    assert second.tolist() == [0, 0, 1]
+    for invalid in [None, "Pending"]:
+        frame.loc[0, "diagnosis"] = invalid
+        with pytest.raises(ValueError, match="diagnosis"):
+            loader.preprocess_data(frame)
+
+
+def test_registry_validation_and_persistence(tmp_path):
+    from app.services.training.model_registry import ModelRegistry
+
+    path = tmp_path / "registry.json"
+    registry = ModelRegistry(path)
+    assert registry.get_active_model() is None
+    assert registry.get_latest_model() is None
+    artifact = tmp_path / "test.bin"
+    artifact.write_bytes(b"synthetic")
+    scores = {"alzheimer_auc_roc": 0.85, "parkinson_auc_roc": 0.81}
+    for bad in [None, True, 0.1, np.inf, np.nan, 1.5]:
+        invalid = dict(scores, alzheimer_auc_roc=bad)
+        result = registry.register_and_maybe_activate(artifact, {}, invalid)
+        assert not result["registered"]
+    assert registry.list_models() == []
+    result = registry.register_and_maybe_activate(artifact, {}, scores, version="fixture")
+    assert result["activated"]
+    registry = ModelRegistry(path)
+    assert not registry.set_active_model("unknown")
+    assert registry.get_active_model()["is_active"]
+    assert registry.get_latest_model()["weights_available"]
+    artifact.unlink()
+    assert not registry.get_model("fixture")["weights_available"]
