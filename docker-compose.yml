@@ -1,4 +1,4 @@
-# Local development. The dashboard can run alone without patient services.
+# Local development automatically loads docker-compose.override.yml. The dashboard can run alone without patient services.
 # docker compose up -d dashboard
 # Optional profiles:
 #   --profile observability → Prometheus + Grafana
@@ -68,7 +68,6 @@ services:
       context: ./backend
       dockerfile: Dockerfile
     container_name: neuropredict-backend
-    command: uvicorn app.main:app --host 0.0.0.0 --port 8000 --reload
     ports:
       - "127.0.0.1:8001:8000"
     environment:
@@ -79,7 +78,6 @@ services:
       - DEBUG=True
       - SECRET_KEY=neuropredict-ai-secret-key-for-development-only-change-in-production-2024
     volumes:
-      - ./backend:/app
       - ./models:/app/models
       - ./uploads:/app/uploads
       - ./data:/app/data:ro

@@ -9,7 +9,7 @@ services:
     environment:
       - ENVIRONMENT=production
       - DEBUG=False
-      - SECRET_KEY
+      - SECRET_KEY=
       - DATABASE_URL
       - DATABASE_URL_SYNC
     # Require explicit production settings; never inherit development credentials.
@@ -56,7 +56,7 @@ services:
   postgres:
     environment:
       # Use secret for password
-      - POSTGRES_PASSWORD
+      - POSTGRES_PASSWORD=
       - POSTGRES_PASSWORD_FILE=/run/secrets/database_password
     secrets:
       - database_password

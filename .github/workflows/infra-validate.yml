@@ -6,6 +6,7 @@ on:
     paths:
       - "docker-compose.yml"
       - "docker-compose.prod.yml"
+      - "docker-compose.override.yml"
       - "infra/**"
       - "backend/Dockerfile"
       - ".github/workflows/infra-validate.yml"
@@ -14,6 +15,7 @@ on:
     paths:
       - "docker-compose.yml"
       - "docker-compose.prod.yml"
+      - "docker-compose.override.yml"
       - "infra/**"
       - "backend/Dockerfile"
       - ".github/workflows/infra-validate.yml"
@@ -34,6 +36,35 @@ jobs:
 
       - name: Validate production stack compose file
         run: docker compose -f docker-compose.yml -f docker-compose.prod.yml --profile observability --profile elk config -q
+
+      - name: Verify isolation of local and production settings
+        env:
+          POSTGRES_PASSWORD: local-only-test
+          SECRET_KEY: local-only-test
+        run: |
+          python - <<'PY'
+          import json
+          import subprocess
+
+          def services(*args):
+              return json.loads(subprocess.check_output(
+                  ["docker", "compose", *args, "config", "--format", "json"]
+              ))["services"]
+
+          local = services()["backend"]
+          prod = services("-f", "docker-compose.yml", "-f", "docker-compose.prod.yml")
+          api = prod["backend"]
+          assert "--reload" in local["command"]
+          assert any(v["target"] == "/app" for v in local["volumes"])
+          assert "--reload" not in api["command"]
+          assert all(v["target"] != "/app" for v in api["volumes"])
+          assert not api["environment"].get("SECRET_KEY")
+          assert api["environment"]["ENVIRONMENT"] == "production"
+          assert "postgres:postgres@" not in (api["environment"].get("DATABASE_URL") or "")
+          db = prod["postgres"]["environment"]
+          assert not db.get("POSTGRES_PASSWORD")
+          assert db["POSTGRES_PASSWORD_FILE"] == "/run/secrets/database_password"
+          PY
 
       - name: Validate monitoring stack compose file
         run: docker compose -f infra/monitoring/docker-compose.monitoring.yml config -q
