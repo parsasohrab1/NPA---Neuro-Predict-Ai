@@ -79,9 +79,11 @@ async def get_current_user(
     )
     
     payload = decode_token(token)
+    if payload.get("type") != "access":
+        raise credentials_exception
     user_id: str = payload.get("sub")
     
-    if user_id is None:
+    if not isinstance(user_id, str) or not user_id.isascii() or not user_id.isdigit() or len(user_id) > 10:
         raise credentials_exception
     
     # Query user from database
@@ -101,14 +103,16 @@ async def get_current_user_from_token(token: str) -> Optional[User]:
     """Get user from token (for WebSocket authentication)"""
     try:
         payload = decode_token(token)
+        if payload.get("type") != "access":
+            return None
         user_id: str = payload.get("sub")
         
-        if user_id is None:
+        if not isinstance(user_id, str) or not user_id.isascii() or not user_id.isdigit() or len(user_id) > 10:
             return None
         
         # Create a new session for this query
-        from ..db.session import async_session_maker
-        async with async_session_maker() as db:
+        from ..db.session import AsyncSessionLocal
+        async with AsyncSessionLocal() as db:
             result = await db.execute(select(User).where(User.id == int(user_id)))
             user = result.scalar_one_or_none()
             
@@ -138,6 +142,10 @@ def check_permission(user: User, required_role: str) -> bool:
         "viewer": 0
     }
     
+    if required_role not in role_hierarchy or user.role not in role_hierarchy:
+        return False
+    if required_role in {"doctor", "radiologist"}:
+        return user.role in {"admin", required_role}
     user_level = role_hierarchy.get(user.role, 0)
     required_level = role_hierarchy.get(required_role, 0)
     

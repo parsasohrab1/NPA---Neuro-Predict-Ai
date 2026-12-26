@@ -15,18 +15,13 @@ from ..models.medical_record import MedicalRecord
 from ..models.prediction import Prediction, DiseaseType
 from ..models.audit import AuditLog
 from ..schemas.prediction import PredictionRequest, PredictionResponse, PredictionReview
-from ..core.security import get_current_user, require_role
-from ..core.cache import cache_service
+from ..core.security import require_role
 from ..services.ai_model_service import ai_model_service, ModelUnavailableError
+from ..services.prediction_access import can_access_patient, scoped_predictions
 from ..services.prediction_inputs import build_prediction_inputs, InvalidPredictionInputs
 from ..services.clinical_explainability_service import clinical_explainability_service
 
 router = APIRouter(prefix="/predictions", tags=["Predictions"])
-
-# Cache TTL in seconds
-PREDICTION_ITEM_TTL = 300   # 5 min for single prediction
-PREDICTION_LIST_TTL = 180  # 3 min for list
-
 
 def _json_safe_metadata(obj: Any) -> Any:
     """Make metadata JSON-serializable (e.g. numpy scalars)."""
@@ -51,7 +46,8 @@ async def create_prediction(
     latest_mr_subq = (
         select(MedicalRecord.id)
         .where(MedicalRecord.patient_id == request.patient_id)
-        .order_by(MedicalRecord.visit_date.desc())
+        .order_by(MedicalRecord.visit_date.desc(), MedicalRecord.id.desc())
+        .correlate(None)
         .limit(1)
         .scalar_subquery()
     )
@@ -68,7 +64,7 @@ async def create_prediction(
     result = await db.execute(stmt)
     row = result.one_or_none()
 
-    if not row:
+    if not row or not can_access_patient(current_user, row[0]):
         raise HTTPException(
             status_code=status.HTTP_404_NOT_FOUND,
             detail=f"Patient with ID {request.patient_id} not found"
@@ -169,17 +165,7 @@ async def create_prediction(
     await db.commit()
     await db.refresh(new_prediction)
 
-    # Invalidate cache: list for this patient and global list
-    await cache_service.delete_pattern("prediction", f"list:{request.patient_id}:*")
-    await cache_service.delete_pattern("prediction", "list:all:*")
-
     return new_prediction
-
-
-def _prediction_to_cache_dict(p: Prediction) -> dict:
-    """Convert Prediction ORM to JSON-serializable dict for cache."""
-    resp = PredictionResponse.model_validate(p)
-    return resp.model_dump(mode="json")
 
 
 @router.get("/", response_model=List[PredictionResponse])
@@ -188,51 +174,27 @@ async def get_predictions(
     skip: int = Query(0, ge=0),
     limit: int = Query(100, ge=1, le=1000),
     db: AsyncSession = Depends(get_db),
-    current_user: User = Depends(get_current_user)
+    current_user: User = Depends(require_role("doctor"))
 ):
-    """Get list of predictions with optional patient filter (cached)."""
-    cache_key = f"list:{patient_id or 'all'}:{skip}:{limit}"
-    cached = await cache_service.get("prediction", cache_key)
-    if cached is not None:
-        return [PredictionResponse.model_validate(d) for d in cached]
-
-    query = select(Prediction)
+    """List only predictions for patients accessible to the current user."""
+    query = scoped_predictions(current_user)
     if patient_id is not None:
         query = query.where(Prediction.patient_id == patient_id)
-    query = query.order_by(Prediction.created_at.desc()).offset(skip).limit(limit)
-
-    result = await db.execute(query)
-    predictions = result.scalars().all()
-    cache_value = [_prediction_to_cache_dict(p) for p in predictions]
-    await cache_service.set("prediction", cache_key, cache_value, ttl=PREDICTION_LIST_TTL)
-
-    return predictions
+    result = await db.execute(query.order_by(Prediction.created_at.desc(), Prediction.id.desc()).offset(skip).limit(limit))
+    return result.scalars().all()
 
 
 @router.get("/{prediction_id}", response_model=PredictionResponse)
 async def get_prediction(
     prediction_id: int,
     db: AsyncSession = Depends(get_db),
-    current_user: User = Depends(get_current_user)
+    current_user: User = Depends(require_role("doctor"))
 ):
-    """Get prediction by ID (cached)."""
-    cache_key = f"item:{prediction_id}"
-    cached = await cache_service.get("prediction", cache_key)
-    if cached is not None:
-        return PredictionResponse.model_validate(cached)
-
-    result = await db.execute(
-        select(Prediction).where(Prediction.id == prediction_id)
-    )
+    """Read a prediction after applying patient-level access control."""
+    result = await db.execute(scoped_predictions(current_user).where(Prediction.id == prediction_id))
     prediction = result.scalar_one_or_none()
     if not prediction:
-        raise HTTPException(
-            status_code=status.HTTP_404_NOT_FOUND,
-            detail=f"Prediction with ID {prediction_id} not found"
-        )
-
-    cache_value = _prediction_to_cache_dict(prediction)
-    await cache_service.set("prediction", cache_key, cache_value, ttl=PREDICTION_ITEM_TTL)
+        raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail="Prediction not found")
     return prediction
 
 
@@ -245,7 +207,7 @@ async def review_prediction(
 ):
     """Review and approve a prediction"""
     result = await db.execute(
-        select(Prediction).where(Prediction.id == prediction_id)
+        scoped_predictions(current_user).where(Prediction.id == prediction_id)
     )
     prediction = result.scalar_one_or_none()
     
@@ -263,11 +225,6 @@ async def review_prediction(
 
     await db.commit()
     await db.refresh(prediction)
-
-    # Invalidate cache for this prediction and lists including it
-    await cache_service.delete("prediction", f"item:{prediction_id}")
-    await cache_service.delete_pattern("prediction", f"list:{prediction.patient_id}:*")
-    await cache_service.delete_pattern("prediction", "list:all:*")
 
     return prediction
 
