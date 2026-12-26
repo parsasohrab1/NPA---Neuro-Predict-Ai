@@ -37,17 +37,6 @@ def test_imports():
         return False
     
     try:
-        import tensorflow as tf
-        import keras
-        if keras.backend.backend() != "tensorflow":
-            print("Expected Keras to use the TensorFlow backend")
-            return False
-        print(f"✓ TensorFlow {tf.__version__} imported successfully")
-    except ImportError as e:
-        print(f"✗ TensorFlow import failed: {e}")
-        return False
-    
-    try:
         import numpy as np
         print(f"✓ NumPy {np.__version__} imported successfully")
     except ImportError as e:
@@ -79,18 +68,16 @@ def test_compatibility():
         print(f"✗ Compatibility test failed: {e}")
         return False
     
-    try:
-        import tensorflow as tf
-        import numpy as np
-        
-        # Test TensorFlow <-> NumPy
-        tensor = tf.constant([[1.0, 2.0], [3.0, 4.0]])
-        array = tensor.numpy()
-        assert isinstance(array, np.ndarray)
-        print("✓ TensorFlow <-> NumPy interop works")
-        
-    except Exception as e:
-        print(f"✗ TensorFlow compatibility test failed: {e}")
+    # Keep TensorFlow out of the Torch/Triton process.
+    probe = """
+import keras
+import numpy as np
+import tensorflow as tf
+assert keras.backend.backend() == 'tensorflow'
+np.testing.assert_array_equal(tf.constant([1., 2.]).numpy(), [1., 2.])
+print("TensorFlow", tf.__version__, "and Keras", keras.__version__, "OK")
+"""
+    if subprocess.run([sys.executable, "-c", probe]).returncode != 0:
         return False
     
     return True
