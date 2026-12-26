@@ -1,0 +1,46 @@
+# NPA 2.x — research model development and data acquisition roadmap
+Date: 2026-12-26. Proposed plan, not clinical release approval.
+
+## Starting point and scope
+- SRS v3: 50-value input, including 32 optional image slots left at zero by current HTTP inference. Dense PyTorch backbone; no active production checkpoint.
+- Parkinson demographic baseline: 55 participants, AUROC 0.687; major age/sex subgroup instability. This is classification of existing disease/cohort membership, not prospective risk. Keep AD and PD separate. For prospective risk, define an index visit, target population, time horizon and incident outcome with longitudinal follow-up; never infer it from cross-sectional labels.
+- All existing synthetic cohorts remain fixtures only. No raw image, participant table, patient export or private checkpoint is added by this plan.
+
+## Roadmap and exit criteria
+| Phase | Deliverable / implementation target | Exit criterion |
+|---|---|---|
+| 0 — experiment safety (3–5 working days) | Refactor backend/app/services/training/trainer.py, data_loader.py, model_registry.py and backend/scripts/train_and_validate.py: task-specific labels; reject missing patient identifier for research, patient/group-level splits including PD-specific stratification and training-only preprocessing; isolated experiment registry, no clinical auto-activation or force bypass; deterministic config and tests | Leakage, missing labels, unknown source, duplicate subject and activation-denial tests pass; synthetic runs cannot activate |
+| 1 — governed data (5–10 days after access) | Source catalog, release/DOI, SHA-256, license and data-use terms, schema, QC and source-specific ID normalization; keep data/local ignored; source-overlap check; data dictionary and cohort flow | Reproducible verified downloads; all subject IDs and labels traceable; no row duplicates or accidental source mixing |
+| 2 — Parkinson voice and tabular baselines (5–10 days) | UCI 470/489/174 voice classification: separate study protocols, participant-disjoint nested CV; logistic regression, RF and XGBoost, class imbalance handling on training folds only. UCI 189 UPDRS regression is separate | Baseline comparison on identical folds, CIs/AUROC/AUPRC/sensitivity/specificity/calibration; no test-tuning |
+| 3 — imaging research (10–20 days) | NIfTI QC, defacing/provenance check, modality, acquisition/site QC; extracted structural features + regularized baseline before optional 3D CNN/MONAI transfer learning; only participant-disjoint evaluation. Use ds005892 T1 for PD pilot, ds004471 only case-only methods/QC, ds007561 only pipeline pilot, not reliable AD classification | Traceable preprocessing, size/shape/intensity QC, failure cases and site distribution; compare imaging to baseline, report uncertainty |
+| 4 — Alzheimer's model (after approved data; 10–20 days) | ADNI/OASIS with subject IDs and compatible diagnostic endpoints; separate AD, MCI and control labels; longitudinal target only if feasible; no claim based on unlinked image slices | Prespecified cohort and leakage-safe partitions; separate held-out assessment |
+| 5 — fusion and explanations (10–20 days after paired data) | Only align modalities from same consented subject and visit; missing-modality masks; late fusion vs unimodal models, ablations; calibrated predictions; SHAP or appropriately verified attribution; uncertainty/abstention | Added performance demonstrated on held-out subjects; missing modality tests, calibration and subgroup analysis |
+| 6 — external evaluation and clinical readiness (dependent on collaboration) | Lock model, preprocessing, threshold and protocol; assess independent institution/source with no participant overlap; subgroup CI, calibration, clinical review; report TRIPOD+AI and evaluate risk of bias; relevant ethics/DUA/regulatory review | External evaluation evidence and review documented; no clinical deployment/TRL escalation without appropriate evidence |
+
+## Download inventory and suitability (2026-12-26)
+Confirmed downloaded offline in a private workspace; NOT committed to public GitHub. All UCI archives passed ZIP CRC; 75 downloaded T1 NIfTI files across two OpenNeuro datasets matched the public S3 object sizes and MD5 ETags and contained NIfTI-1 headers. The T1 downloads are modality subsets, not the full fMRI/PET studies.
+
+| Source | Subjects / records | Acquisition outcome | License / limitations |
+|---|---|---|---|
+| [UCI 174](https://archive.ics.uci.edu/dataset/174/parkinsons) | 31 people, 195 voice-feature rows | Complete original ZIP | CC BY 4.0; includes duplicate telemonitoring archive, do not double count |
+| [UCI 470](https://archive.ics.uci.edu/dataset/470/parkinson+s+disease+classification) | 252 people (188 PD / 64 control), 756 recordings | Complete original ZIP (nested RAR) | CC BY 4.0; high-dimensional, grouped splits |
+| [UCI 489](https://archive.ics.uci.edu/dataset/489/parkinson+dataset+with+replicated+acoustic+features) | 80 people, 240 rows | Complete original ZIP | Verify release terms/attribution, repeated recordings |
+| [UCI 301](https://archive.ics.uci.edu/dataset/301/parkinson+speech+dataset+with+multiple+types+of+sound+recordings) | 40 development participants; 28 PD-only test participants | Complete original ZIP (nested RAR) | CC BY 4.0; independent test is case-only, cannot estimate specificity |
+| [UCI 189](https://archive.ics.uci.edu/dataset/189/parkinsons+telemonitoring) | 42 PD participants, 5,875 rows | Complete original ZIP | CC BY 4.0; UPDRS regression, not case/control diagnosis |
+| [OpenNeuro ds005892 v1.0.0](https://openneuro.org/datasets/ds005892/versions/1.0.0) | 55 (33 PD, 22 controls) | 55 T1w MRI files plus corresponding JSON and available root metadata | CC0; structural modality subset (~554 MB); resting fMRI/fieldmaps not copied; S3 snapshot checked against manifest |
+| [OpenNeuro ds004471 v1.0.1](https://openneuro.org/datasets/ds004471/versions/1.0.1) | 40 PD DBS cases, no controls | Participant metadata and object inventory only | Use for MRI QC or case-only studies, not case/control classification |
+| [OpenNeuro ds007561](https://openneuro.org/datasets/ds007561) | 20 (14 Control, 5 MCI, 1 AD) | 20 T1w MRI files with available JSON and root metadata, ~298 MB | CC0; PET not copied; not adequate for AD classifier training |
+| [Alzheimer MRI Preprocessed Dataset](https://doi.org/10.17632/3r8hw8wmmk.1) | 6,400 JPEG slices; patient count unknown | Official endpoint returned HTTP 403. [Public attributed GitHub mirror](https://github.com/amanna13/Alzheimer-MRI-Preprocessed-Dataset) downloaded; ZIP CRC and 6,400 class counts match description; NOT byte-verified against original archive | Source CC BY 4.0; mirror provenance and subject identity unverified; exploration/QC only, not valid independent validation |
+| [OpenNeuro ds004504 v1.0.6](https://openneuro.org/datasets/ds004504/versions/1.0.6) | 88 AD/FTD/control EEG participants | Participant metadata and dataset description only | CC0; EEG optional separate research modality; 2.64 GB full download deferred |
+| [PPMI](https://www.ppmi-info.org/access-data-specimens/download-data) | longitudinal PD clinical/imaging/biomarkers | Access application required; not downloaded | comply with data-use terms |
+| [ADNI](https://adni.loni.usc.edu/data-samples/adni-data/) | longitudinal cognitive, imaging, biomarker/genomic data | Access application required; not downloaded | comply with data-use terms |
+| [OASIS](https://sites.wustl.edu/oasisbrains/request-access/) | AD/normal aging, longitudinal imaging | Access request required; not downloaded | comply with data-use terms |
+
+## Reproduce acquisition
+- Official UCI ZIP links: https://archive.ics.uci.edu/static/public/174/parkinsons.zip ; https://archive.ics.uci.edu/static/public/470/parkinson+s+disease+classification.zip ; https://archive.ics.uci.edu/static/public/489/parkinson+dataset+with+replicated+acoustic+features.zip ; https://archive.ics.uci.edu/static/public/301/parkinson+speech+dataset+with+multiple+types+of+sound+recordings.zip ; https://archive.ics.uci.edu/static/public/189/parkinsons+telemonitoring.zip .
+- OpenNeuro's anonymous public bucket: s3://openneuro.org/ds005892/ and s3://openneuro.org/ds007561/. List before copying; select only */anat/*_T1w.nii.gz and matching JSON, participants.tsv/json, dataset_description.json, README, CHANGES; check source version and expected object sizes/checksums. Use local ignored data paths, not Git.
+- Mendeley file metadata endpoint: https://data.mendeley.com/public-api/datasets/3r8hw8wmmk/files?folder_id=root&version=1 ; archive's published SHA256 e7d3e682d8adeda3e29980e961244d21d2e7a19562bfed71eeb1bdf1d009a379 . If direct acquisition succeeds, require exact hash before replacing mirror copy.
+- Report separate subject counts; the same study or overlapping cohorts must not be summed as unique independent patients. Data-use and participant privacy review are prerequisites. Do not copy raw public research rows into the existing synthetic dataset.
+
+## Immediate implementation sequence
+Start Phase 0 on a separate branch, then build UCI 470 participant-level baseline in research mode. Use engineering work to enable, not substitute for, scientific evidence. No model metrics, medical outcome or regulatory approval are asserted by this roadmap.
