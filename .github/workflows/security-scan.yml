@@ -28,7 +28,7 @@ jobs:
           ENVIRONMENT: test
           DATABASE_URL: sqlite+aiosqlite://
         run: |
-          grep -Ei '^(fastapi|pydantic(\[email\])?|pydantic-settings|sqlalchemy|python-jose\[cryptography\]|passlib\[bcrypt\]|python-multipart|pytest|pytest-asyncio|httpx|aiosqlite)==' requirements.txt > "$RUNNER_TEMP/access.txt"
+          grep -Ei '^(fastapi|starlette|pydantic(\[email\])?|pydantic-settings|sqlalchemy|python-jose\[cryptography\]|passlib\[bcrypt\]|python-multipart|pytest|pytest-asyncio|httpx|aiosqlite)==' requirements.txt > "$RUNNER_TEMP/access.txt"
           python -m pip install -r "$RUNNER_TEMP/access.txt"
           export SECRET_KEY="$(python -c 'import secrets; print(secrets.token_hex(32))')"
           python -m pytest -c /dev/null --noconftest -q tests/test_auth_registration.py tests/unit/services/test_prediction_access.py
@@ -63,7 +63,7 @@ jobs:
 
       - name: Safety (dependency CVEs)
         working-directory: backend
-        run: safety check --output json -r requirements.txt > security_reports/safety_report.json
+        run: safety check --output text -r requirements.txt > security_reports/safety_report.txt
         continue-on-error: true
 
       - name: pip-audit
@@ -71,6 +71,7 @@ jobs:
         run: pip-audit --strict -r requirements.txt --format json --output security_reports/pip_audit_report.json
 
       - name: Semgrep (SAST)
+        if: ${{ !cancelled() }}
         working-directory: backend
         run: semgrep --config=auto --json --output=security_reports/semgrep_report.json app
         continue-on-error: true
