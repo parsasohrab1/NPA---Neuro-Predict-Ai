@@ -219,6 +219,30 @@ jobs:
         if: always()
         run: docker compose down
 
+  clinical-review:
+    name: Clinical review in Chromium
+    runs-on: ubuntu-latest
+    timeout-minutes: 12
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+      - name: Build clinician UI without clinical services
+        run: docker compose --profile clinical up --build --no-deps -d --wait --wait-timeout 90 clinician
+      - name: Verify read-only proxy and browser workflow on synthetic records
+        run: |
+          set -eu
+          base=http://127.0.0.1:3080
+          test "$(curl -s -o /dev/null -w '%{http_code}' -X POST "$base/api/v1/patients")" = 405
+          test "$(curl -s -o /dev/null -w '%{http_code}' "$base/api/v1/admin")" = 404
+          python -m pip install playwright
+          python -m playwright install --with-deps chromium
+          python tests/clinical_browser.py
+      - name: Stop clinician UI
+        if: always()
+        run: docker compose --profile clinical down
+
   e2e-playwright:
     name: Legacy clinician app E2E (requires restored sources)
     if: vars.LEGACY_CLINICIAN_E2E == 'true'
