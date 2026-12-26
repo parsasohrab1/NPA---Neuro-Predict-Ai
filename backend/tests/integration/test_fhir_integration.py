@@ -1,142 +1,57 @@
-"""
-Integration Tests for HL7 FHIR
-"""
+"""FHIR R4 read adapter and separate optional legacy resource builder."""
 import pytest
 
+pytestmark = [pytest.mark.asyncio, pytest.mark.integration]
+
 try:
-    from app.services.integration.fhir_service import FHIRService  # noqa: F401
+    from app.services.integration.fhir_service import FHIRService
 except ImportError:
-    pytestmark = pytest.mark.skip(
-        reason="FHIR optional dependencies are not compatible with the current environment."
-    )
+    FHIRService = None
 
-from httpx import AsyncClient
-from sqlalchemy.ext.asyncio import AsyncSession
+legacy_service = pytest.mark.skipif(FHIRService is None, reason="Optional legacy FHIR builder unavailable")
 
 
-@pytest.mark.asyncio
-@pytest.mark.integration
-async def test_create_patient_resource(client: AsyncClient, auth_headers: dict):
-    """Test creating a Patient resource via FHIR API"""
-    patient_data = {
-        "name": "John Doe",
-        "birth_date": "1980-01-01",
-        "gender": "male",
-        "identifiers": []
-    }
-    
-    response = await client.post(
-        "/api/v1/fhir/Patient",
-        json=patient_data,
-        headers=auth_headers
-    )
-    
+async def test_fhir_patient_read(client, auth_headers, test_patient):
+    for identifier in (test_patient.id, test_patient.patient_id):
+        response = await client.get(f"/api/v1/fhir/Patient/{identifier}", headers=auth_headers)
+        assert response.status_code == 200
+        assert response.json()["id"] == str(test_patient.id)
+
+
+async def test_fhir_observations(client, auth_headers, test_medical_record):
+    response = await client.get("/api/v1/fhir/Observation", headers=auth_headers,
+                                params={"subject": f"Patient/{test_medical_record.patient_id}"})
     assert response.status_code == 200
-    data = response.json()
-    assert data["resourceType"] == "Patient"
-    assert data["gender"] == "male"
-    assert data["birthDate"] == "1980-01-01"
+    assert response.json()["total"] > 0
+    assert all(row["resource"]["resourceType"] == "Observation" for row in response.json()["entry"])
 
 
-@pytest.mark.asyncio
-@pytest.mark.integration
-async def test_create_observation_resource(client: AsyncClient, auth_headers: dict):
-    """Test creating an Observation resource via FHIR API"""
-    observation_data = {
-        "patient_id": "patient-123",
-        "code": {
-            "coding": [{
-                "system": "http://loinc.org",
-                "code": "33747-0",
-                "display": "MMSE Score"
-            }],
-            "text": "MMSE Score"
-        },
-        "value": 28,
-        "effective_datetime": "2024-01-15T10:00:00Z",
-        "status": "final"
-    }
-    
-    response = await client.post(
-        "/api/v1/fhir/Observation",
-        json=observation_data,
-        headers=auth_headers
-    )
-    
+async def test_fhir_report(client, auth_headers, test_prediction):
+    response = await client.get(f"/api/v1/fhir/DiagnosticReport/{test_prediction.id}", headers=auth_headers)
     assert response.status_code == 200
-    data = response.json()
-    assert data["resourceType"] == "Observation"
-    assert data["status"] == "final"
-    assert "subject" in data
+    assert "not been clinically validated" in response.json()["conclusion"]
 
 
-@pytest.mark.asyncio
-@pytest.mark.integration
-async def test_create_diagnostic_report(client: AsyncClient, auth_headers: dict):
-    """Test creating a DiagnosticReport resource via FHIR API"""
-    report_data = {
-        "patient_id": "patient-123",
-        "status": "final",
-        "category": [{
-            "coding": [{
-                "system": "http://terminology.hl7.org/CodeSystem/v2-0074",
-                "code": "LAB",
-                "display": "Laboratory"
-            }]
-        }],
-        "code": {
-            "coding": [{
-                "system": "http://loinc.org",
-                "code": "33747-0",
-                "display": "Alzheimer's Risk Assessment"
-            }]
-        },
-        "effective_datetime": "2024-01-15T10:00:00Z",
-        "conclusion": "High risk of Alzheimer's disease"
-    }
-    
-    response = await client.post(
-        "/api/v1/fhir/DiagnosticReport",
-        json=report_data,
-        headers=auth_headers
-    )
-    
+async def test_fhir_search_after_reassignment(client, auth_headers, test_prediction, test_patient, test_db):
+    test_patient.assigned_doctor_id = None
+    await test_db.commit()
+    for path in ("Patient", "DiagnosticReport", f"Observation?patient={test_patient.id}"):
+        response = await client.get(f"/api/v1/fhir/{path}", headers=auth_headers)
+        assert response.status_code == 200
+        assert response.json()["total"] == 0
+    for path in (f"Patient/{test_patient.patient_id}", f"DiagnosticReport/{test_prediction.id}"):
+        response = await client.get(f"/api/v1/fhir/{path}", headers=auth_headers)
+        assert response.status_code == 404
+
+
+async def test_fhir_capability_statement(client, admin_auth_headers):
+    response = await client.get("/api/v1/fhir/metadata", headers=admin_auth_headers)
     assert response.status_code == 200
-    data = response.json()
-    assert data["resourceType"] == "DiagnosticReport"
-    assert data["status"] == "final"
-    assert "conclusion" in data
+    assert response.json()["resourceType"] == "CapabilityStatement"
+    assert response.json()["fhirVersion"] == "4.0.1"
 
 
-@pytest.mark.asyncio
-@pytest.mark.integration
-async def test_search_observations(client: AsyncClient, auth_headers: dict):
-    """Test searching for Observation resources"""
-    response = await client.get(
-        "/api/v1/fhir/Observation?patient=patient-123",
-        headers=auth_headers
-    )
-    
-    assert response.status_code == 200
-    data = response.json()
-    assert data["resourceType"] == "Bundle"
-    assert data["type"] == "searchset"
-
-
-@pytest.mark.asyncio
-@pytest.mark.integration
-async def test_fhir_capability_statement(client: AsyncClient):
-    """Test FHIR CapabilityStatement endpoint"""
-    response = await client.get("/api/v1/fhir/metadata")
-    
-    assert response.status_code == 200
-    data = response.json()
-    assert data["resourceType"] == "CapabilityStatement"
-    assert data["fhirVersion"] == "4.0.1"
-
-
-@pytest.mark.asyncio
-@pytest.mark.integration
+@legacy_service
 async def test_fhir_service_create_patient():
     """Test FHIR service creating Patient resource"""
     fhir_service = FHIRService()
@@ -153,8 +68,7 @@ async def test_fhir_service_create_patient():
     assert patient.gender == "male"
 
 
-@pytest.mark.asyncio
-@pytest.mark.integration
+@legacy_service
 async def test_fhir_service_create_bundle():
     """Test FHIR service creating Bundle"""
     fhir_service = FHIRService()
@@ -180,8 +94,7 @@ async def test_fhir_service_create_bundle():
     assert len(bundle.entry) == 2
 
 
-@pytest.mark.asyncio
-@pytest.mark.integration
+@legacy_service
 async def test_fhir_resource_validation():
     """Test FHIR resource validation"""
     fhir_service = FHIRService()

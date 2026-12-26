@@ -1,45 +1,36 @@
-# Real-cohort exploratory benchmark
+# Parkinson cohort classification with age and sex
 
-**Status:** exploratory only; not a diagnostic system and not evidence of TRL 5.
+**Research only.** At the 0.5 cutoff this baseline missed all 11 female cases and classified all 7 male controls as cases. The results are too unstable for clinical use. The task measures membership in an existing study group. It cannot establish future disease risk.
 
-## Dataset actually used
+## Data and method
 
-- OpenNeuro ds005892, DOI: 10.18112/openneuro.ds005892.v1.0.0
-- CC0-1.0.
-- 55 participant records: 22 Control, 18 PD-NC, 15 PD-MCI.
-- The participant-level metadata includes age, sex, and cohort label.
-- Source: https://openneuro.org/datasets/ds005892
+Kemp AS et al., [OpenNeuro ds005892 v1.0.0](https://doi.org/10.18112/openneuro.ds005892.v1.0.0), CC0. The release describes consent for the original study. No new ethics approval, restricted-data access or specialist sign-off is claimed here.
 
-## What was trained
+The 55 metadata rows represent 33 Parkinson cases (18 PD-NC and 15 PD-MCI) and 22 controls. The script checks the release checksum and rejects missing or repeated participant IDs. Each of ten repetitions uses five stratified folds, with scaling, encoding and class-balanced logistic regression fitted only on the training participants. Only age and sex enter the model. Average each participant's ten held-out scores before thresholding at 0.5. Each participant contributes once to the table.
 
-A scikit-learn logistic-regression baseline using **age and sex only**. No MRI voxels, cognitive scores, biomarkers, or synthetic rows were used. Duplicate participant IDs are rejected. Preprocessing is fitted within each fold.
+## Internal evaluation
 
-Validation: 10 repetitions of stratified 5-fold cross-validation. Since repeated folds overlap, these are descriptive internal estimates, not independent external validation.
+| Group | Cases / controls | Sensitivity | Specificity | ROC AUC | Brier score | Mean score / observed case fraction |
+| --- | ---: | ---: | ---: | ---: | ---: | ---: |
+| All | 33 / 22 | 60.6% | 59.1% | 0.687 | 0.227 | 0.513 / 0.600 |
+| Under 65 | 14 / 5 | 78.6% | 60.0% | 0.786 | 0.152 | 0.629 / 0.737 |
+| 65 and older | 19 / 17 | 47.4% | 58.8% | 0.563 | 0.267 | 0.452 / 0.528 |
+| Female | 11 / 15 | 0.0% | 86.7% | 0.461 | 0.261 | 0.359 / 0.423 |
+| Male | 22 / 7 | 90.9% | 0.0% | 0.727 | 0.197 | 0.651 / 0.759 |
 
-## Results
+For the three equal-width score bands, the mean score and observed fraction were 0.237 and 0.333 (9 participants), 0.470 and 0.517 (29), and 0.733 and 0.882 (17). The [aggregate results](../../models/validation/parkinson_internal_evaluation.json) include subgroup calibration bins. Small cells, case-control sampling and class weighting limit interpretation. These figures do not estimate population calibration. The [older benchmark](../../models/validation/real_parkinson_metadata_benchmark.json) averaged fold metrics, so its numbers are not directly comparable.
 
-| Task | N | ROC-AUC (mean ± SD) | Balanced accuracy (mean ± SD) |
-|---|---:|---:|---:|
-| Parkinson cohort (PD-NC + PD-MCI) vs Control | 55 | 0.710 ± 0.127 | 0.626 ± 0.125 |
-| PD-MCI vs PD-NC | 33 | 0.560 ± 0.201 | 0.603 ± 0.169 |
+## Reproduction
 
-These weak and variable results are a more realistic warning than the near-perfect scores on generated synthetic data. Age/sex are not sufficient disease biomarkers, and the sample is small.
+From the repository root with backend dependencies installed, obtain the public metadata from the [release](https://github.com/OpenNeuroDatasets/ds005892/tree/1.0.0) without modifying line endings.
 
-## Limitations and next work
-
-1. This is one small cohort from one study; it does not establish generalization across scanners, sites, or populations.
-2. The benchmark uses demographic metadata only. It is not an MRI-trained model.
-3. The dataset has no Alzheimer cohort. Alzheimer claims must remain on hold until a real, appropriately licensed subject-level dataset is obtained.
-4. OpenNeuro ds004471 contains 40 Parkinson's disease participants who underwent DBS, without a healthy-control arm; it is useful for MRI QC and descriptive work, not standalone case-control training.
-5. The legacy `data/synthetic/large/research_inspired` and `data/synthetic/research_inspired` folders contain generated/real-pattern-inspired records, not verified real patient records. Do not use them as real-world clinical data.
-6. No model in this benchmark is activated in the clinical/current-model registry.
-
-## Reproduce
-
-From repository root:
-
-```powershell
-.venv311\Scripts\python.exe backend\scripts\real_parkinson_metadata_benchmark.py
+```bash
+git -C /path/to/ds005892 show 1.0.0:participants.tsv > /path/to/participants.tsv
+python backend/scripts/real_parkinson_metadata_benchmark.py --source /path/to/participants.tsv
 ```
 
-Machine-readable results: `models/validation/real_parkinson_metadata_benchmark.json`.
+The script saves aggregates only. It does not activate a checkpoint. This cohort contains no Alzheimer cases. The separate ds004471 DBS cohort lacks controls. Neither synthetic rows nor resampling this cohort would establish independent validation.
+
+## Outstanding review
+
+Before external evaluation, document approval for an independent dataset with controls, the applicable institutional ethics determination, participant overlap checks, inclusion criteria and the locked model, preprocessing and threshold. Record site-specific results, uncertainty and subgroup performance. A neurologist should assess the label definitions, the observed error patterns and the intended use before any clinical interpretation.

@@ -10,7 +10,7 @@ class TestCompletePredictionFlow:
     
     @pytest.mark.asyncio
     async def test_complete_prediction_workflow(
-        self, client: AsyncClient, test_user, test_db
+        self, client: AsyncClient, test_user, test_db, mock_predictions
     ):
         """Test complete flow: Login -> Create Patient -> Add Medical Record -> Create Prediction"""
         from app.models.user import User, UserRole
@@ -32,6 +32,8 @@ class TestCompletePredictionFlow:
         patient_response = await client.post(
             "/api/v1/patients",
             json={
+                "patient_id": "Integration-001",
+                "education_years": 12,
                 "first_name": "Integration",
                 "last_name": "Test",
                 "date_of_birth": "1950-01-01",
@@ -75,15 +77,16 @@ class TestCompletePredictionFlow:
             "/api/v1/predictions",
             json={
                 "patient_id": patient_id,
-                "disease_type": "alzheimer"
+                "disease_type": "both"
             },
             headers=headers
         )
         assert prediction_response.status_code == 201
         prediction_data = prediction_response.json()
-        assert "alzheimer" in prediction_data
-        assert "parkinson" in prediction_data
-        assert "recommendations" in prediction_data
+        assert prediction_data["alzheimer_prediction"]["risk_score"] >= 0
+        assert prediction_data["parkinson_prediction"]["risk_score"] >= 0
+        assert prediction_data["recommendations"] is None
+        assert prediction_data["feature_importance"] is None
         
         # 5. Get Prediction
         prediction_id = prediction_data["id"]
@@ -98,7 +101,7 @@ class TestCompletePredictionFlow:
             f"/api/v1/predictions/{prediction_id}/review",
             json={
                 "review_notes": "Integration test review",
-                "is_reviewed": True
+                "approved": True
             },
             headers=headers
         )
@@ -153,13 +156,15 @@ class TestPatientManagementFlow:
     """Test complete patient management flow"""
     
     @pytest.mark.asyncio
-    async def test_patient_crud_flow(self, client: AsyncClient, auth_headers):
+    async def test_patient_crud_flow(self, client: AsyncClient, auth_headers, admin_auth_headers):
         """Test: Create -> Read -> Update -> Delete Patient"""
         
         # 1. Create Patient
         create_response = await client.post(
             "/api/v1/patients",
             json={
+                "patient_id": "CRUD-001",
+                "education_years": 12,
                 "first_name": "CRUD",
                 "last_name": "Test",
                 "date_of_birth": "1960-01-01",
@@ -203,7 +208,9 @@ class TestPatientManagementFlow:
             f"/api/v1/patients/{patient_id}",
             headers=auth_headers
         )
-        assert delete_response.status_code == 200
+        assert delete_response.status_code == 403
+        deleted = await client.delete(f"/api/v1/patients/{patient_id}", headers=admin_auth_headers)
+        assert deleted.status_code == 204
         
         # 5. Verify Deletion
         get_after_delete = await client.get(

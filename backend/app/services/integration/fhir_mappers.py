@@ -18,6 +18,8 @@ from __future__ import annotations
 from datetime import date, datetime
 from typing import TYPE_CHECKING, Any, Iterable, Mapping
 
+from ...core.research import MODEL_WARNING
+
 if TYPE_CHECKING:  # pragma: no cover - type-only imports
     from ...models.medical_record import MedicalRecord
     from ...models.patient import Patient
@@ -273,7 +275,7 @@ def prediction_to_diagnostic_report(prediction: "Prediction") -> dict[str, Any]:
                 ).strip()
             }
         ],
-        "conclusion": "; ".join(conclusion_parts) or "No risk levels recorded.",
+        "conclusion": MODEL_WARNING + " " + ("; ".join(conclusion_parts) or "No risk levels recorded."),
         "result": components,
     }
 

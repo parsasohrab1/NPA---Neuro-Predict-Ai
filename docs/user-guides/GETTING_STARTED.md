@@ -292,7 +292,7 @@ Recommended reading:
 
 ## License
 
-Proprietary software for medical use. All rights reserved.
+Proprietary research software. [All rights reserved](../../LICENSE).
 
 ---
 

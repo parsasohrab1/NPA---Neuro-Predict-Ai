@@ -19,11 +19,14 @@ from sqlalchemy.ext.asyncio import AsyncSession
 from sqlalchemy.orm import selectinload
 
 from ..core.config import settings
+from ..core.security import require_role
 from ..db.session import get_db
 from ..models.imaging import ImagingModality, ImagingStudy
 from ..models.medical_record import MedicalRecord
 from ..models.patient import Patient
 from ..schemas.imaging import DicomUploadResponse
+from ..services.prediction_access import can_access_patient
+from .patient_access import require_study
 
 logger = logging.getLogger(__name__)
 
@@ -96,6 +99,7 @@ async def upload_dicom_study(
     ),
     file: UploadFile = File(..., description="DICOM file (.dcm)"),
     db: AsyncSession = Depends(get_db),
+    current_user=Depends(require_role("doctor")),
 ):
     """Accept a DICOM file upload, store it on disk, and register an imaging study."""
 
@@ -123,7 +127,7 @@ async def upload_dicom_study(
         .options(selectinload(Patient.medical_records))
     )
     patient = result.scalar_one_or_none()
-    if not patient:
+    if not patient or not can_access_patient(current_user, patient):
         raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail=f"Patient {patient_id} not found")
 
     # Fetch or create medical record (try from already loaded relationship first)
@@ -223,7 +227,7 @@ async def upload_dicom_study(
 
 
 @router.get(
-    "/studies/{study_id}/preview",
+    "/studies/{study_id}/preview", dependencies=[Depends(require_study)],
     summary="Get MRI preview image for a study",
 )
 async def get_study_preview(
@@ -269,7 +273,7 @@ async def get_study_preview(
 
 
 @router.get(
-    "/studies/{study_id}/slices",
+    "/studies/{study_id}/slices", dependencies=[Depends(require_study)],
     summary="Get list of available slices for multi-slice viewing",
 )
 async def get_study_slices(
@@ -292,7 +296,7 @@ async def get_study_slices(
 
 
 @router.get(
-    "/studies/{study_id}/slice/{slice_index}",
+    "/studies/{study_id}/slice/{slice_index}", dependencies=[Depends(require_study)],
     summary="Get specific slice image",
 )
 async def get_study_slice(

@@ -134,21 +134,14 @@ class TestAIModelService:
         # Low confidence (close to 0.5)
         assert service._calculate_confidence(0.5) < 0.3
     
-    def test_feature_importance_calculation(self):
-        """Test feature importance calculation"""
+    @pytest.mark.skipif(not TORCH_AVAILABLE, reason="PyTorch is not installed")
+    def test_checkpoint_output_has_no_invented_attribution_or_advice(self):
         service = AIModelService()
-        
-        features = np.random.rand(50)
-        alzheimer_prob = 0.7
-        parkinson_prob = 0.5
-        
-        importance = service._calculate_feature_importance(
-            features, alzheimer_prob, parkinson_prob
-        )
-        
-        assert importance is not None
-        assert isinstance(importance, dict)
-        assert len(importance) <= 10  # Top 10 features
+        service.preprocessing = (np.zeros(50), np.ones(50))
+        result = service._run_inference_sync({"age": 70})
+        assert result["feature_importance"] is None
+        assert result["recommendations"] is None
+        assert "not been clinically validated" in result["warning"]
 
 
 @pytest.mark.skipif(not TORCH_AVAILABLE, reason="PyTorch is not installed")

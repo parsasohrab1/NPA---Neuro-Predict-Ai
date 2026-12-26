@@ -6,19 +6,21 @@ from datetime import datetime, timedelta
 from typing import Any, Dict, List, Optional
 
 from fastapi import APIRouter, Depends, HTTPException, Query
-
-logger = logging.getLogger(__name__)
-
 from sqlalchemy import and_, select
 from sqlalchemy.ext.asyncio import AsyncSession
 
+from ..core.research import MODEL_WARNING
 from ..db.session import get_db
 from ..models.medical_record import MedicalRecord
 from ..models.patient import Gender, Patient
 from ..models.prediction import DiseaseType, Prediction, RiskLevel
 from ..models.user import User, UserRole
+from .patient_access import require_patient
+
+logger = logging.getLogger(__name__)
 
 router = APIRouter(prefix="/disease-tracking", tags=["Disease Tracking"])
+patient_router = APIRouter(prefix="/disease-tracking", tags=["Disease Tracking"])
 
 # Normal ranges for vital signs (for alerting) - (min, max) per range
 VITAL_SIGN_RANGES = {
@@ -46,12 +48,11 @@ FEATURE_RANGES = {
 }
 
 
-@router.get("/patient/{patient_id}/features")
+@patient_router.get("/patient/{patient_id}/features", dependencies=[Depends(require_patient)])
 async def get_patient_features(
     patient_id: int,
     days: int = Query(default=365, ge=1, le=3650),
     db: AsyncSession = Depends(get_db),
-    # current_user = Depends(require_role("doctor")),  # Disabled for development
 ) -> Dict[str, Any]:
     """
     Get all features for a patient over time with trends and alerts
@@ -300,6 +301,7 @@ async def get_patient_features(
         "trends": feature_trends,
         "alerts": alerts,
         "latest_prediction": {
+            "warning": MODEL_WARNING,
             "alzheimer_risk": latest_prediction.alzheimer_risk_score if latest_prediction else None,
             "parkinson_risk": latest_prediction.parkinson_risk_score if latest_prediction else None,
             "alzheimer_level": latest_prediction.alzheimer_risk_level.value if latest_prediction and latest_prediction.alzheimer_risk_level else None,
@@ -309,12 +311,11 @@ async def get_patient_features(
     }
 
 
-@router.get("/patient/{patient_id}/future-risk")
+@patient_router.get("/patient/{patient_id}/future-risk", dependencies=[Depends(require_patient)])
 async def predict_future_risk(
     patient_id: int,
     months_ahead: int = Query(default=12, ge=1, le=60),
     db: AsyncSession = Depends(get_db),
-    # current_user = Depends(require_role("doctor")),  # Disabled for development
 ) -> Dict[str, Any]:
     """
     Predict future disease risk based on current trends
@@ -396,6 +397,7 @@ async def predict_future_risk(
 
     return {
         "patient_id": patient_id,
+        "warning": MODEL_WARNING,
         "months_ahead": months_ahead,
         "projected_values": {
             "mmse_score": projected_mmse,
@@ -420,160 +422,16 @@ async def predict_future_risk(
     }
 
 
-@router.get("/patient/{patient_id}/recommendations")
+@patient_router.get("/patient/{patient_id}/recommendations", dependencies=[Depends(require_patient)])
 async def get_recommendations(
     patient_id: int,
     db: AsyncSession = Depends(get_db),
-    # current_user = Depends(require_role("doctor")),  # Disabled for development
 ) -> Dict[str, Any]:
-    """
-    Get prevention and control recommendations based on patient's current status
-    """
-    # Get patient and latest data
-    result = await db.execute(select(Patient).where(Patient.id == patient_id))
-    patient = result.scalar_one_or_none()
-    if not patient:
-        raise HTTPException(status_code=404, detail="Patient not found")
-
-    result = await db.execute(
-        select(MedicalRecord)
-        .where(MedicalRecord.patient_id == patient_id)
-        .order_by(MedicalRecord.visit_date.desc())
-        .limit(1)
-    )
-    latest_record = result.scalar_one_or_none()
-
-    result = await db.execute(
-        select(Prediction)
-        .where(Prediction.patient_id == patient_id)
-        .order_by(Prediction.created_at.desc())
-        .limit(1)
-    )
-    latest_prediction = result.scalar_one_or_none()
-
-    recommendations = {
-        "alzheimer": [],
-        "parkinson": [],
-        "general": [],
-    }
-
-    if latest_record:
-        # Alzheimer's recommendations
-        if latest_record.mmse_score is not None and latest_record.mmse_score < 24:
-            recommendations["alzheimer"].append({
-                "priority": "high",
-                "category": "Cognitive Training",
-                "title": "Cognitive Rehabilitation Program",
-                "description": "Engage in structured cognitive training exercises to improve memory and executive function",
-                "actions": [
-                    "Participate in memory training programs",
-                    "Practice problem-solving activities",
-                    "Engage in social activities",
-                ],
-            })
-        
-        if latest_record.amyloid_beta is not None and latest_record.amyloid_beta < 400:
-            recommendations["alzheimer"].append({
-                "priority": "high",
-                "category": "Lifestyle",
-                "title": "Amyloid-Beta Management",
-                "description": "Low amyloid-beta levels indicate increased risk. Focus on lifestyle interventions",
-                "actions": [
-                    "Maintain Mediterranean diet",
-                    "Regular physical exercise (150 min/week)",
-                    "Adequate sleep (7-9 hours)",
-                    "Stress management",
-                ],
-            })
-        
-        if latest_record.hippocampal_volume is not None and latest_record.hippocampal_volume < 3000:
-            recommendations["alzheimer"].append({
-                "priority": "medium",
-                "category": "Medical",
-                "title": "Hippocampal Volume Monitoring",
-                "description": "Reduced hippocampal volume detected. Regular monitoring recommended",
-                "actions": [
-                    "Schedule follow-up MRI in 6 months",
-                    "Consider neuroprotective medications",
-                    "Monitor cognitive function closely",
-                ],
-            })
-
-        # Parkinson's recommendations
-        if latest_record.dopamine_level is not None and latest_record.dopamine_level < 70:
-            recommendations["parkinson"].append({
-                "priority": "high",
-                "category": "Medical",
-                "title": "Dopamine Level Management",
-                "description": "Low dopamine levels detected. Consider medical intervention",
-                "actions": [
-                    "Consult with neurologist",
-                    "Consider dopamine replacement therapy",
-                    "Monitor motor symptoms",
-                ],
-            })
-
-        # General recommendations
-        age = (datetime.now().date() - patient.date_of_birth).days // 365
-        if age > 65:
-            recommendations["general"].append({
-                "priority": "medium",
-                "category": "Lifestyle",
-                "title": "Age-Related Risk Management",
-                "description": "Age is a significant risk factor. Focus on preventive measures",
-                "actions": [
-                    "Regular health checkups",
-                    "Maintain active lifestyle",
-                    "Healthy diet rich in antioxidants",
-                    "Social engagement",
-                ],
-            })
-
-        if latest_record.apoe_e4_status:
-            recommendations["alzheimer"].append({
-                "priority": "medium",
-                "category": "Genetic",
-                "title": "APOE ε4 Carrier Management",
-                "description": "APOE ε4 allele detected. Increased Alzheimer's risk",
-                "actions": [
-                    "Enhanced monitoring schedule",
-                    "Lifestyle modifications",
-                    "Consider genetic counseling",
-                ],
-            })
-
-    if latest_prediction:
-        if latest_prediction.alzheimer_risk_score and latest_prediction.alzheimer_risk_score > 0.66:
-            recommendations["alzheimer"].append({
-                "priority": "critical",
-                "category": "Medical",
-                "title": "High Alzheimer's Risk Detected",
-                "description": "Immediate medical attention and intervention recommended",
-                "actions": [
-                    "Schedule appointment with neurologist",
-                    "Consider medication evaluation",
-                    "Family counseling",
-                    "Advanced care planning",
-                ],
-            })
-        
-        if latest_prediction.parkinson_risk_score and latest_prediction.parkinson_risk_score > 0.66:
-            recommendations["parkinson"].append({
-                "priority": "critical",
-                "category": "Medical",
-                "title": "High Parkinson's Risk Detected",
-                "description": "Immediate medical attention and intervention recommended",
-                "actions": [
-                    "Schedule appointment with movement disorder specialist",
-                    "Consider medication evaluation",
-                    "Physical therapy assessment",
-                    "Monitor motor symptoms",
-                ],
-            })
-
+    """Preserve the response shape without medical advice from model scores."""
     return {
         "patient_id": patient_id,
-        "recommendations": recommendations,
+        "warning": MODEL_WARNING,
+        "recommendations": {"alzheimer": [], "parkinson": [], "general": []},
         "generated_at": datetime.now().isoformat(),
     }
 
@@ -588,36 +446,36 @@ async def health_check():
 CLASSIFICATION_FEATURE_RANGES = {
     "cognitive": {
         "mmse_score": {
-            "normal": {"min": 28, "max": 30, "label": "Healthy"},
+            "normal": {"min": 28, "max": 30, "label": "Reference range"},
             "alzheimer": {"min": 12, "max": 28, "label": "Alzheimer"},
             "parkinson": {"min": 22, "max": 30, "label": "Mild Parkinson"},
         },
         "moca_score": {
-            "normal": {"min": 26, "max": 30, "label": "Healthy"},
+            "normal": {"min": 26, "max": 30, "label": "Reference range"},
             "alzheimer": {"min": 10, "max": 26, "label": "Alzheimer"},
             "parkinson": {"min": 18, "max": 30, "label": "Mild Parkinson"},
         },
     },
     "biomarkers": {
         "amyloid_beta": {
-            "normal": {"min": 400, "max": 1000, "label": "Healthy"},
-            "alzheimer": {"min": 100, "max": 500, "label": "Low (diagnostic Alzheimer)"},
+            "normal": {"min": 400, "max": 1000, "label": "Reference range"},
+            "alzheimer": {"min": 100, "max": 500, "label": "Low"},
             "parkinson": {"min": 350, "max": 950, "label": "Normal"},
         },
         "tau_protein": {
-            "normal": {"min": 40, "max": 360, "label": "Healthy"},
-            "alzheimer": {"min": 300, "max": 900, "label": "High (diagnostic Alzheimer)"},
+            "normal": {"min": 40, "max": 360, "label": "Reference range"},
+            "alzheimer": {"min": 300, "max": 900, "label": "High"},
             "parkinson": {"min": 50, "max": 450, "label": "Normal"},
         },
         "dopamine_level": {
-            "normal": {"min": 80, "max": 160, "label": "Healthy"},
+            "normal": {"min": 80, "max": 160, "label": "Reference range"},
             "alzheimer": {"min": 60, "max": 160, "label": "Normal to slightly low"},
-            "parkinson": {"min": 0, "max": 125, "label": "Low (diagnostic Parkinson)"},
+            "parkinson": {"min": 0, "max": 125, "label": "Low"},
         },
     },
     "mri": {
         "hippocampal_volume": {
-            "normal": {"min": 3400, "max": 4600, "label": "Healthy"},
+            "normal": {"min": 3400, "max": 4600, "label": "Reference range"},
             "alzheimer": {"min": 1500, "max": 3500, "label": "Atrophy"},
             "parkinson": {"min": 2700, "max": 4300, "label": "Mild decrease"},
         },
@@ -632,16 +490,17 @@ async def get_feature_ranges() -> Dict[str, Any]:
     Used by admin dashboard to display feature ranges.
     """
     return {
+        "warning": MODEL_WARNING,
         "risk_score_ranges": {
             "alzheimer": {
-                "low": {"min": 0, "max": 0.33, "label": "Healthy", "label_en": "Healthy"},
-                "medium": {"min": 0.33, "max": 0.66, "label": "At Risk", "label_en": "At Risk"},
-                "high": {"min": 0.66, "max": 1.0, "label": "High Risk / Disease", "label_en": "High Risk / Disease"},
+                "low": {"min": 0, "max": 0.33, "label": "Low score", "label_en": "Low score"},
+                "medium": {"min": 0.33, "max": 0.66, "label": "Medium score", "label_en": "Medium score"},
+                "high": {"min": 0.66, "max": 1.0, "label": "High score", "label_en": "High score"},
             },
             "parkinson": {
-                "low": {"min": 0, "max": 0.33, "label": "Healthy", "label_en": "Healthy"},
-                "medium": {"min": 0.33, "max": 0.66, "label": "At Risk", "label_en": "At Risk"},
-                "high": {"min": 0.66, "max": 1.0, "label": "High Risk / Disease", "label_en": "High Risk / Disease"},
+                "low": {"min": 0, "max": 0.33, "label": "Low score", "label_en": "Low score"},
+                "medium": {"min": 0.33, "max": 0.66, "label": "Medium score", "label_en": "Medium score"},
+                "high": {"min": 0.66, "max": 1.0, "label": "High score", "label_en": "High score"},
             },
         },
         "biomarker_ranges": FEATURE_RANGES,
@@ -654,8 +513,7 @@ async def get_patient_classification(
     db: AsyncSession = Depends(get_db),
 ) -> Dict[str, Any]:
     """
-    Patient classification in database by diagnosis (normal/Alzheimer/Parkinson).
-    Returns patient classification with diagnosis, feature ranges, and per-patient breakdown.
+    Report score history without inferring a diagnosis from a prediction request.
     """
     from sqlalchemy.orm import selectinload
 
@@ -689,21 +547,9 @@ async def get_patient_classification(
         )
         latest_record = mr_result.scalar_one_or_none()
 
+        # The requested disease type is not an observed diagnosis.
         diagnosis = "unknown"
-        if latest_pred and latest_pred.disease_type:
-            dt_val = latest_pred.disease_type.value if hasattr(latest_pred.disease_type, "value") else str(latest_pred.disease_type)
-            dt = (dt_val or "").lower()
-            if dt == "alzheimer":
-                diagnosis = "alzheimer"
-                classification_summary["alzheimer"] += 1
-            elif dt == "parkinson":
-                diagnosis = "parkinson"
-                classification_summary["parkinson"] += 1
-            else:
-                diagnosis = "normal"
-                classification_summary["normal"] += 1
-        else:
-            classification_summary["unknown"] += 1
+        classification_summary["unknown"] += 1
 
         age = (datetime.now().date() - patient.date_of_birth).days // 365 if patient.date_of_birth else None
         features = {}
@@ -724,12 +570,13 @@ async def get_patient_classification(
             "age": age,
             "diagnosis": diagnosis,
             "diagnosis_fa": {"normal": "Normal", "alzheimer": "Alzheimer", "parkinson": "Parkinson", "unknown": "Unknown"}.get(diagnosis, "Unknown"),
-            "alzheimer_risk": round(latest_pred.alzheimer_risk_score, 3) if latest_pred else None,
-            "parkinson_risk": round(latest_pred.parkinson_risk_score, 3) if latest_pred else None,
+            "alzheimer_risk": round(latest_pred.alzheimer_risk_score, 3) if latest_pred and latest_pred.alzheimer_risk_score is not None else None,
+            "parkinson_risk": round(latest_pred.parkinson_risk_score, 3) if latest_pred and latest_pred.parkinson_risk_score is not None else None,
             "features": features,
         })
 
     return {
+        "warning": MODEL_WARNING,
         "feature_ranges": CLASSIFICATION_FEATURE_RANGES,
         "classification_summary": classification_summary,
         "classification_summary_fa": {
@@ -741,6 +588,12 @@ async def get_patient_classification(
         "total_patients": len(all_patients),
         "patients": patients_list,
     }
+
+
+def _score_band(score: float | None) -> str | None:
+    if score is None:
+        return None
+    return "high" if score >= 0.66 else "medium" if score >= 0.33 else "low"
 
 
 EMPTY_SUMMARY = {
@@ -771,6 +624,7 @@ async def get_all_patients_summary(
         return EMPTY_SUMMARY
 
     summary = {
+        "warning": MODEL_WARNING,
         "total_patients": len(all_patients),
         "high_risk_alzheimer": 0,
         "high_risk_parkinson": 0,
@@ -792,31 +646,18 @@ async def get_all_patients_summary(
                 .order_by(Prediction.created_at.desc())
                 .limit(1)
             )
-            latest_prediction = result.scalar_one_or_none()
+            latest_prediction = result.one_or_none()
 
-            alz_risk = 0.0
-            park_risk = 0.0
-            if latest_prediction:
-                alz = latest_prediction.alzheimer_risk_score
-                park = latest_prediction.parkinson_risk_score
-                alz_risk = float(alz) if alz is not None else 0.0
-                park_risk = float(park) if park is not None else 0.0
-
-            if alz_risk > 0.66 or park_risk > 0.66:
-                if alz_risk > 0.66:
-                    summary["high_risk_alzheimer"] += 1
-                if park_risk > 0.66:
-                    summary["high_risk_parkinson"] += 1
-            elif alz_risk > 0.33 or park_risk > 0.33:
-                if alz_risk > 0.33:
-                    summary["medium_risk_alzheimer"] += 1
-                if park_risk > 0.33:
-                    summary["medium_risk_parkinson"] += 1
-            else:
+            alz_risk = latest_prediction.alzheimer_risk_score if latest_prediction else None
+            park_risk = latest_prediction.parkinson_risk_score if latest_prediction else None
+            alz_level = _score_band(alz_risk)
+            park_level = _score_band(park_risk)
+            for disease, level in (("alzheimer", alz_level), ("parkinson", park_level)):
+                if level in {"high", "medium"}:
+                    summary[f"{level}_risk_{disease}"] += 1
+            if alz_level == park_level == "low":
                 summary["low_risk"] += 1
 
-            alz_level = "high" if alz_risk >= 0.66 else "medium" if alz_risk >= 0.33 else "low"
-            park_level = "high" if park_risk >= 0.66 else "medium" if park_risk >= 0.33 else "low"
             first = str(patient.first_name) if patient.first_name is not None else ""
             last = str(patient.last_name) if patient.last_name is not None else ""
             patient_name = f"{first} {last}".strip() or f"Patient #{patient.id}"
@@ -827,8 +668,8 @@ async def get_all_patients_summary(
             summary["patients"].append({
                 "patient_id": patient.id,
                 "name": patient_name,
-                "alzheimer_risk": round(alz_risk, 3),
-                "parkinson_risk": round(park_risk, 3),
+                "alzheimer_risk": round(alz_risk, 3) if alz_risk is not None else None,
+                "parkinson_risk": round(park_risk, 3) if park_risk is not None else None,
                 "alzheimer_level": alz_level,
                 "parkinson_level": park_level,
                 "last_prediction_date": last_date,

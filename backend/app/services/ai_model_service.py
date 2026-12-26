@@ -18,6 +18,7 @@ from typing import Dict
 import numpy as np
 
 from ..core.config import settings
+from ..core.research import MODEL_WARNING
 from ..models.prediction import RiskLevel
 from .feature_preprocessing import FEATURE_NAMES, load_preprocessing, patient_vector, transform_vector
 
@@ -148,78 +149,29 @@ class AIModelService:
         """
         return 2.0 * abs(probability - 0.5)
     
-    def _calculate_feature_importance(self, features: np.ndarray, 
-                                     alzheimer_prob: float, 
-                                     parkinson_prob: float) -> Dict[str, float]:
-        """
-        Calculate feature importance using simple attribution
-        In production, use methods like SHAP or Integrated Gradients
-        """
-        importance = {}
-        
-        # Simple feature importance based on feature values and prediction
-        # This is a placeholder - in production use proper explainability methods
-        for _i, (feat_name, feat_value) in enumerate(zip(self.feature_names, features, strict=False)):
-            # Simple heuristic importance
-            if 'alzheimer' in feat_name.lower() or feat_name in ['mmse_score', 'hippocampal_volume', 'tau_protein']:
-                importance[feat_name] = float(abs(feat_value - 0.5) * alzheimer_prob)
-            elif 'parkinson' in feat_name.lower() or feat_name in ['dopamine_level']:
-                importance[feat_name] = float(abs(feat_value - 0.5) * parkinson_prob)
-            else:
-                importance[feat_name] = float(abs(feat_value - 0.5) * max(alzheimer_prob, parkinson_prob))
-        
-        # Normalize importance scores
-        total = sum(importance.values())
-        if total > 0:
-            importance = {k: v/total for k, v in importance.items()}
-        
-        # Return top 10 most important features
-        sorted_importance = sorted(importance.items(), key=lambda x: x[1], reverse=True)
-        return dict(sorted_importance[:10])
-
     def _compute_attention_scores(self, feature_importance: Dict[str, float]) -> Dict[str, float]:
         """The current network has no attention mechanism. Do not invent weights."""
         return {}
 
-    def _generate_recommendations(self, alzheimer_risk: float, 
-                                 parkinson_risk: float,
-                                 patient_data: Dict) -> str:
-        """Generate clinical recommendations based on predictions"""
-        recommendations = []
-        
-        if alzheimer_risk > 0.66:
-            recommendations.append("⚠️ High Alzheimer's risk detected:")
-            recommendations.append("- Immediate neurological consultation recommended")
-            recommendations.append("- Consider comprehensive neuropsychological testing")
-            recommendations.append("- Evaluate for amyloid PET imaging")
-            recommendations.append("- Discuss treatment options and clinical trial eligibility")
-        elif alzheimer_risk > 0.33:
-            recommendations.append("⚡ Moderate Alzheimer's risk detected:")
-            recommendations.append("- Schedule follow-up cognitive assessment in 6 months")
-            recommendations.append("- Implement cognitive training programs")
-            recommendations.append("- Consider lifestyle interventions (exercise, diet, social engagement)")
-        
-        if parkinson_risk > 0.66:
-            recommendations.append("\n⚠️ High Parkinson's risk detected:")
-            recommendations.append("- Immediate movement disorder specialist consultation")
-            recommendations.append("- Consider DaT scan for dopamine transporter imaging")
-            recommendations.append("- Evaluate motor symptoms and potential treatment")
-        elif parkinson_risk > 0.33:
-            recommendations.append("\n⚡ Moderate Parkinson's risk detected:")
-            recommendations.append("- Monitor for motor symptoms development")
-            recommendations.append("- Schedule neurological follow-up in 6 months")
-        
-        # General recommendations
-        if not recommendations:
-            recommendations.append("✓ Low risk detected - Continue regular health monitoring")
-        
-        recommendations.append("\n📋 General recommendations:")
-        recommendations.append("- Maintain cognitive and physical activity")
-        recommendations.append("- Ensure adequate sleep and stress management")
-        recommendations.append("- Follow Mediterranean diet rich in omega-3 fatty acids")
-        recommendations.append("- Regular cardiovascular exercise (150 min/week)")
-        
-        return "\n".join(recommendations)
+    def _result(self, alzheimer: float, parkinson: float, *, mock: bool) -> Dict:
+        def score(value):
+            return {
+                "risk_score": value,
+                "risk_level": self._determine_risk_level(value),
+                "confidence": self._calculate_confidence(value),
+            }
+
+        return {
+            "alzheimer": score(alzheimer),
+            "parkinson": score(parkinson),
+            "feature_importance": None,
+            "attention_scores": self._compute_attention_scores({}),
+            "recommendations": None,
+            "warning": MODEL_WARNING,
+            "model_version": "1.2.0-mock" if mock else "1.1.0",
+            "model_name": "MockPredictionModel" if mock else "MultiModalNeuralNetwork",
+            "weights_loaded": not mock,
+        }
 
     def _run_inference_sync(self, patient_data: Dict) -> Dict:
         """
@@ -234,35 +186,7 @@ class AIModelService:
             alzheimer_prob, parkinson_prob = self.model(features_tensor)
             alzheimer_prob = float(alzheimer_prob.cpu().numpy()[0][0])
             parkinson_prob = float(parkinson_prob.cpu().numpy()[0][0])
-        alzheimer_risk_level = self._determine_risk_level(alzheimer_prob)
-        parkinson_risk_level = self._determine_risk_level(parkinson_prob)
-        alzheimer_confidence = self._calculate_confidence(alzheimer_prob)
-        parkinson_confidence = self._calculate_confidence(parkinson_prob)
-        feature_importance = self._calculate_feature_importance(
-            features, alzheimer_prob, parkinson_prob
-        )
-        attention_scores = self._compute_attention_scores(feature_importance)
-        recommendations = self._generate_recommendations(
-            alzheimer_prob, parkinson_prob, patient_data
-        )
-        return {
-            "alzheimer": {
-                "risk_score": alzheimer_prob,
-                "risk_level": alzheimer_risk_level,
-                "confidence": alzheimer_confidence,
-            },
-            "parkinson": {
-                "risk_score": parkinson_prob,
-                "risk_level": parkinson_risk_level,
-                "confidence": parkinson_confidence,
-            },
-            "feature_importance": feature_importance,
-            "attention_scores": attention_scores,
-            "recommendations": recommendations,
-            "model_version": "1.1.0",
-            "model_name": "MultiModalNeuralNetwork",
-            "weights_loaded": self.weights_loaded,
-        }
+        return self._result(alzheimer_prob, parkinson_prob, mock=False)
 
     def availability(self) -> str:
         """Report runtime state without implying clinical validation."""
@@ -292,49 +216,11 @@ class AIModelService:
                 mmse = patient_data.get('mmse_score', 25) / 30.0
                 tau = patient_data.get('tau_protein', 200) / 800.0
                 
-                # Simple heuristic-based mock predictions
-                alzheimer_prob = max(0.1, min(0.9, (100 - age) / 100.0 + (1 - mmse) * 0.3 + tau * 0.2))
-                parkinson_prob = max(0.1, min(0.9, (100 - age) / 120.0))
-                
-                alzheimer_risk_level = self._determine_risk_level(alzheimer_prob)
-                parkinson_risk_level = self._determine_risk_level(parkinson_prob)
-                
-                alzheimer_confidence = self._calculate_confidence(alzheimer_prob)
-                parkinson_confidence = self._calculate_confidence(parkinson_prob)
-                
-                feature_importance = {
-                    'age': 0.25,
-                    'mmse_score': 0.20,
-                    'tau_protein': 0.15,
-                    'hippocampal_volume': 0.12,
-                    'moca_score': 0.10,
-                    'dopamine_level': 0.08,
-                    'apoe_e4_status': 0.05,
-                    'cortical_thickness': 0.03,
-                    'ventricular_volume': 0.02
-                }
-                attention_scores = self._compute_attention_scores(feature_importance)
-                recommendations = self._generate_recommendations(
-                    alzheimer_prob, parkinson_prob, patient_data
-                )
-                return {
-                    'alzheimer': {
-                        'risk_score': alzheimer_prob,
-                        'risk_level': alzheimer_risk_level,
-                        'confidence': alzheimer_confidence
-                    },
-                    'parkinson': {
-                        'risk_score': parkinson_prob,
-                        'risk_level': parkinson_risk_level,
-                        'confidence': parkinson_confidence
-                    },
-                    'feature_importance': feature_importance,
-                    'attention_scores': attention_scores,
-                    'recommendations': recommendations,
-                    'model_version': '1.1.0-mock',
-                    'model_name': 'MockPredictionModel',
-                    'weights_loaded': False,
-                }
+                # Development fixture only. Keep other inputs fixed and both
+                # scores increase with age until the display bounds are reached.
+                alzheimer_prob = max(0.1, min(0.9, age / 100.0 + (1 - mmse) * 0.3 + tau * 0.2))
+                parkinson_prob = max(0.1, min(0.9, age / 120.0))
+                return self._result(alzheimer_prob, parkinson_prob, mock=True)
 
             if self.model is None or self.use_mock:
                 raise ModelUnavailableError("The trained model is unavailable.")

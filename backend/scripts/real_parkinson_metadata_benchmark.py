@@ -1,81 +1,120 @@
 #!/usr/bin/env python
-"""Exploratory real-cohort metadata benchmark; not a diagnostic model."""
+"""Internal evaluation of the Parkinson vs control demographic baseline."""
+
+import argparse
+import hashlib
 import json
 from pathlib import Path
+
 import numpy as np
 import pandas as pd
+import sklearn
 from sklearn.compose import ColumnTransformer
-from sklearn.preprocessing import OneHotEncoder, StandardScaler
-from sklearn.pipeline import Pipeline
-from sklearn.impute import SimpleImputer
 from sklearn.linear_model import LogisticRegression
+from sklearn.metrics import brier_score_loss, confusion_matrix, roc_auc_score
 from sklearn.model_selection import RepeatedStratifiedKFold
-from sklearn.metrics import balanced_accuracy_score, f1_score, roc_auc_score, confusion_matrix
+from sklearn.pipeline import make_pipeline
+from sklearn.preprocessing import OneHotEncoder, StandardScaler
 
 ROOT = Path(__file__).resolve().parents[2]
 SRC = ROOT / "data/raw/parkinson_ds005892/participants.tsv"
-OUT = ROOT / "models/validation/real_parkinson_metadata_benchmark.json"
-df = pd.read_csv(SRC, sep="\t").replace({"group": {"HC": "Control"}})
-if df.participant_id.duplicated().any():
-    raise SystemExit("Duplicate participant IDs; refusing non-independent split")
+OUT = ROOT / "models/validation/parkinson_internal_evaluation.json"
+SOURCE_SHA256 = "e82591daf4bfc74264e0b3bf261299563523bc2570e0abefda3454247c0fc8ff"
+LABELS = {"HC": 0, "Control": 0, "PD-NC": 1, "PD-MCI": 1}
+REPEATS = 10
+FOLDS = 5
 
-tasks = {
-    "parkinson_vs_control": (df.copy(), {"Control": 0, "PD-NC": 1, "PD-MCI": 1}),
-    "pd_mci_vs_pd_nc": (df[df.group.isin(["PD-NC", "PD-MCI"])].copy(), {"PD-NC": 0, "PD-MCI": 1}),
-}
-results = {}
-for name, (part, mapping) in tasks.items():
-    part["target"] = part.group.map(mapping)
-    X, y = part[["age", "sex"]], part.target.astype(int).to_numpy()
-    if len(np.unique(y)) != 2 or np.bincount(y).min() < 5:
-        results[name] = {"status": "insufficient_class_support", "n": int(len(part))}
-        continue
-    prep = ColumnTransformer([
-        ("age", Pipeline([("impute", SimpleImputer(strategy="median")), ("scale", StandardScaler())]), ["age"]),
-        ("sex", Pipeline([("impute", SimpleImputer(strategy="most_frequent")), ("onehot", OneHotEncoder(handle_unknown="ignore"))]), ["sex"]),
-    ])
-    model = Pipeline([("prep", prep), ("clf", LogisticRegression(max_iter=2000, class_weight="balanced"))])
-    cv = RepeatedStratifiedKFold(n_splits=5, n_repeats=10, random_state=42)
-    rows = []
-    for tr, te in cv.split(X, y):
-        model.fit(X.iloc[tr], y[tr])
-        prob = model.predict_proba(X.iloc[te])[:, 1]
-        pred = (prob >= .5).astype(int)
-        tn, fp, fn, tp = confusion_matrix(y[te], pred, labels=[0, 1]).ravel()
-        rows.append({
-            "balanced_accuracy": float(balanced_accuracy_score(y[te], pred)),
-            "f1": float(f1_score(y[te], pred, zero_division=0)),
-            "auc": float(roc_auc_score(y[te], prob)) if len(np.unique(y[te])) == 2 else None,
-            "sensitivity": float(tp/(tp+fn)) if tp+fn else None,
-            "specificity": float(tn/(tn+fp)) if tn+fp else None,
-        })
-    metrics = {}
-    for key in rows[0]:
-        vals = [r[key] for r in rows if r[key] is not None]
-        metrics[key] = {"mean": float(np.mean(vals)), "std": float(np.std(vals, ddof=1))}
-    results[name] = {
-        "n": int(len(part)),
-        "class_counts": {str(k): int(v) for k, v in part.group.value_counts().items()},
-        "features": ["age", "sex"],
-        "validation": "10x repeated stratified 5-fold cross-validation",
-        "metrics": metrics,
+
+def summarize(y, scores):
+    """Use one mean out-of-fold score per participant, never 10 independent rows."""
+    if len(y) == 0:
+        return {"n": 0}
+    tn, fp, fn, tp = confusion_matrix(y, scores >= 0.5, labels=[0, 1]).ravel()
+    bins = []
+    for lower, upper in [(0, 1 / 3), (1 / 3, 2 / 3), (2 / 3, 1)]:
+        mask = (scores >= lower) & ((scores < upper) if upper < 1 else (scores <= 1))
+        if mask.any():
+            bins.append(
+                {
+                    "lower": lower,
+                    "upper": upper,
+                    "n": int(mask.sum()),
+                    "mean_score": float(scores[mask].mean()),
+                    "observed_fraction": float(y[mask].mean()),
+                }
+            )
+    return {
+        "n": len(y),
+        "cases": int(y.sum()),
+        "controls": int(len(y) - y.sum()),
+        "sensitivity": float(tp / (tp + fn)) if tp + fn else None,
+        "specificity": float(tn / (tn + fp)) if tn + fp else None,
+        "auc": float(roc_auc_score(y, scores)) if len(np.unique(y)) == 2 else None,
+        "brier": float(brier_score_loss(y, scores, pos_label=1)),
+        "mean_score": float(scores.mean()),
+        "observed_fraction": float(y.mean()),
+        "calibration_bins": bins,
     }
 
-payload = {
-    "dataset": "OpenNeuro ds005892",
-    "doi": "10.18112/openneuro.ds005892.v1.0.0",
-    "license": "CC0-1.0",
-    "data_type": "real participant metadata",
-    "n_participants": int(len(df)),
-    "group_counts": {str(k): int(v) for k, v in df.group.value_counts().items()},
-    "limitations": [
-        "Exploratory single-cohort benchmark; small sample.",
-        "Features are age and sex only; no MRI image features or biomarkers.",
-        "Not a clinical diagnostic model and not evidence of TRL 5.",
-        "Repeated CV folds overlap; metrics are descriptive, not external validation."
-    ],
-    "tasks": results,
-}
-OUT.parent.mkdir(parents=True, exist_ok=True)
-OUT.write_text(json.dumps(payload, indent=2), encoding="utf-8")
-print(json.dumps(payload, indent=2))
+
+def evaluate(df):
+    ids = df.participant_id.astype("string").str.strip()
+    if ids.isna().any() or ids.eq("").any() or ids.duplicated().any():
+        raise ValueError("A unique, nonempty ID is required for every participant")
+    y = df.group.map(LABELS)
+    if y.isna().any() or y.nunique() != 2 or y.value_counts().min() < FOLDS:
+        raise ValueError("Unknown group or insufficient support for stratification")
+    if not df.sex.isin(["F", "M"]).all() or not df.age.between(0, 120).all():
+        raise ValueError("Unexpected age or sex in this release")
+    y = y.to_numpy(dtype=int)
+    features = df[["age", "sex"]]
+    model = make_pipeline(
+        ColumnTransformer(
+            [
+                ("age", StandardScaler(), ["age"]),
+                ("sex", OneHotEncoder(handle_unknown="ignore"), ["sex"]),
+            ]
+        ),
+        LogisticRegression(max_iter=2000, class_weight="balanced"),
+    )
+    splitter = RepeatedStratifiedKFold(n_splits=FOLDS, n_repeats=REPEATS, random_state=42)
+    held_out = np.full((REPEATS, len(y)), np.nan)
+    for index, (train, test) in enumerate(splitter.split(features, y)):
+        if set(ids.iloc[train]).intersection(ids.iloc[test]):
+            raise ValueError("Participant overlap between training and test")
+        model.fit(features.iloc[train], y[train])
+        held_out[index // FOLDS, test] = model.predict_proba(features.iloc[test])[:, 1]
+    if not np.isfinite(held_out).all():
+        raise ValueError("Missing out-of-fold predictions")
+    scores = held_out.mean(axis=0)
+    groups = {"age_under_65": df.age < 65, "age_65_plus": df.age >= 65, "sex_F": df.sex == "F", "sex_M": df.sex == "M"}
+    return {
+        "overall": summarize(y, scores),
+        "subgroups": {name: summarize(y[mask], scores[mask]) for name, mask in groups.items()},
+    }
+
+
+def main():
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("--source", type=Path, default=SRC)
+    args = parser.parse_args()
+    if hashlib.sha256(args.source.read_bytes()).hexdigest() != SOURCE_SHA256:
+        raise SystemExit("Expected the unmodified ds005892 v1.0.0 participants.tsv")
+    report = {
+        "dataset": "OpenNeuro ds005892 v1.0.0",
+        "doi": "10.18112/openneuro.ds005892.v1.0.0",
+        "sha256": SOURCE_SHA256,
+        "license": "CC0-1.0",
+        "sklearn": sklearn.__version__,
+        "task": "PD-NC or PD-MCI versus healthy control",
+        "model": "Balanced logistic regression using age and sex only",
+        "validation": "Internal only. Mean of 10 out-of-fold scores per participant, 5 folds, seed 42.",
+        "threshold": 0.5,
+        "warning": "Small case-control sample. No external validation or clinical risk calibration.",
+        **evaluate(pd.read_csv(args.source, sep="\t")),
+    }
+    OUT.write_text(json.dumps(report, indent=2, allow_nan=False) + "\n", encoding="utf-8")
+
+
+if __name__ == "__main__":
+    main()

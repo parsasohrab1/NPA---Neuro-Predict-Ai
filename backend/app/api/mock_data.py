@@ -9,6 +9,7 @@ from fastapi import APIRouter, Depends, HTTPException, status
 from sqlalchemy import select
 from sqlalchemy.ext.asyncio import AsyncSession
 
+from ..core.research import MODEL_WARNING
 from ..db.session import get_db
 from ..models.patient import Patient
 
@@ -157,6 +158,7 @@ def generate_mock_predictions():
                           "alzheimer" if alzheimer_risk > parkinson_risk else "parkinson"
             
             predictions.append({
+                "warning": MODEL_WARNING,
                 "id": len(predictions) + 1,
                 "patient_id": patient["id"],
                 "created_by": 1,
@@ -321,6 +323,7 @@ async def get_mock_longitudinal_data(patient_id: int):
     
     return {
         "patient_id": patient_id,
+        "warning": MODEL_WARNING,
         "total_predictions": len(patient_predictions),
         "timeline": timeline
     }

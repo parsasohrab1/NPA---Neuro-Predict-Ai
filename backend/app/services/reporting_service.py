@@ -81,7 +81,6 @@ class ReportingService:
                 alzheimer_risk_level=p.alzheimer_risk_level,
                 parkinson_risk_score=p.parkinson_risk_score,
                 parkinson_risk_level=p.parkinson_risk_level,
-                recommendations=p.recommendations,
             )
             for p in predictions
         ]

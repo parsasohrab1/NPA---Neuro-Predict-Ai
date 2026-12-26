@@ -170,61 +170,19 @@ class TestConfidenceCalculation:
         assert conf_01 > conf_02
 
 
-class TestFeatureImportance:
-    """Test feature importance calculation"""
-    
-    def test_calculate_feature_importance(self, ai_service, sample_patient_data):
-        """Test feature importance calculation"""
-        
-        features = ai_service.extract_features(sample_patient_data)
-        importance = ai_service._calculate_feature_importance(
-            features, alzheimer_prob=0.7, parkinson_prob=0.3
-        )
-        
-        assert isinstance(importance, dict)
-        assert len(importance) <= 10  # Top 10 features
-        # Importance scores should sum to approximately 1.0
-        total_importance = sum(importance.values())
-        assert 0.9 <= total_importance <= 1.1
-    
-    def test_feature_importance_normalized(self, ai_service, sample_patient_data):
-        """Test that feature importance is normalized"""
-        
-        features = ai_service.extract_features(sample_patient_data)
-        importance = ai_service._calculate_feature_importance(
-            features, alzheimer_prob=0.6, parkinson_prob=0.4
-        )
-        
-        # All values should be positive and sum to ~1
-        assert all(v >= 0 for v in importance.values())
-
-
-class TestRecommendations:
-    """Test clinical recommendations generation"""
-    
-    def test_generate_recommendations_high_alzheimer(self, ai_service, sample_patient_data):
-        """Test recommendations for high Alzheimer's risk"""
-        recommendations = ai_service._generate_recommendations(
-            alzheimer_risk=0.8,
-            parkinson_risk=0.2,
-            patient_data=sample_patient_data
-        )
-        
-        assert isinstance(recommendations, str)
-        assert len(recommendations) > 0
-        assert "High Alzheimer's risk" in recommendations or "high" in recommendations.lower()
-    
-    def test_generate_recommendations_low_risk(self, ai_service, sample_patient_data):
-        """Test recommendations for low risk"""
-        recommendations = ai_service._generate_recommendations(
-            alzheimer_risk=0.2,
-            parkinson_risk=0.1,
-            patient_data=sample_patient_data
-        )
-        
-        assert isinstance(recommendations, str)
-        assert "Low risk" in recommendations or "low" in recommendations.lower()
-        assert "General recommendations" in recommendations
+@pytest.mark.asyncio
+async def test_age_is_monotone_in_mock(ai_service):
+    ai_service.weights_loaded = False
+    rows = [await ai_service.predict({"age": age}) for age in (0, 30, 50, 70, 90, 120)]
+    for disease in ("alzheimer", "parkinson"):
+        scores = [row[disease]["risk_score"] for row in rows]
+        assert scores == sorted(scores)
+        assert scores[1] < scores[2] < scores[3]
+        assert 0.1 <= scores[0] <= scores[-1] <= 0.9
+    for row in rows:
+        assert row["recommendations"] is None
+        assert row["feature_importance"] is None
+        assert "not been clinically validated" in row["warning"]
 
 
 class TestModelPrediction:

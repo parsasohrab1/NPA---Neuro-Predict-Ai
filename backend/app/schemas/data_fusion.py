@@ -6,6 +6,8 @@ from typing import Dict, Optional
 
 from pydantic import BaseModel, Field
 
+from ..core.research import MODEL_WARNING
+
 
 class FusionScoresResponse(BaseModel):
     """Fusion scores for each modality"""
@@ -63,6 +65,7 @@ class FusionMetadataResponse(BaseModel):
 
 class DataFusionReportResponse(BaseModel):
     """Complete Data Fusion Report Response"""
+    warning: str = MODEL_WARNING
     id: int
     patient_id: int
     medical_record_id: Optional[int]

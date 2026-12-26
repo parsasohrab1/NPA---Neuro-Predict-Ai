@@ -120,7 +120,7 @@ async def test_metrics_forward_response(kind):
 
 
 async def test_unscoped_fusion_requires_admin(client, auth_headers):
-    url = "/api/v1/data-fusion/generate"
+    url = "/api/v1/data-fusion/batch-generate"
     assert (await client.post(url, json={})).status_code == 401
     assert (await client.post(url, json={}, headers=auth_headers)).status_code == 403
 

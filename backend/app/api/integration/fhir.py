@@ -8,7 +8,7 @@ from sqlalchemy import select
 from sqlalchemy.ext.asyncio import AsyncSession
 
 from ...core.config import settings
-from ...core.security import get_current_user
+from ...core.security import require_role
 from ...db.session import get_db
 from ...models.medical_record import MedicalRecord
 from ...models.patient import Patient
@@ -21,6 +21,7 @@ from ...services.integration.fhir_mappers import (
     patient_to_fhir,
     prediction_to_diagnostic_report,
 )
+from ...services.prediction_access import scoped_patients, scoped_predictions
 
 router = APIRouter(prefix="/fhir", tags=["FHIR"])
 
@@ -46,17 +47,17 @@ def _operation_outcome(severity: str, code: str, diagnostics: str) -> dict[str, 
 
 # --- metadata ---------------------------------------------------------------
 
-@router.get("/metadata")
+@router.get("/metadata", dependencies=[Depends(require_role("admin"))])
 async def get_capability_statement() -> dict[str, Any]:
-    """FHIR ``CapabilityStatement`` (does not require auth, per FHIR spec)."""
+    """FHIR ``CapabilityStatement``."""
     return build_capability_statement()
 
 
 # --- Patient ----------------------------------------------------------------
 
-async def _resolve_patient(db: AsyncSession, patient_id: str) -> Optional[Patient]:
+async def _resolve_patient(db: AsyncSession, patient_id: str, current_user: User) -> Optional[Patient]:
     """Resolve a Patient by numeric internal id or by external ``patient_id``."""
-    stmt = select(Patient)
+    stmt = scoped_patients(current_user)
     if patient_id.isdigit():
         stmt = stmt.where(Patient.id == int(patient_id))
     else:
@@ -69,10 +70,10 @@ async def _resolve_patient(db: AsyncSession, patient_id: str) -> Optional[Patien
 async def read_patient(
     patient_id: str,
     db: AsyncSession = Depends(get_db),
-    current_user: User = Depends(get_current_user),
+    current_user: User = Depends(require_role("doctor")),
 ) -> dict[str, Any]:
     """Read a Patient by id (internal numeric id or external ``patient_id``)."""
-    patient = await _resolve_patient(db, patient_id)
+    patient = await _resolve_patient(db, patient_id, current_user)
     if patient is None:
         raise HTTPException(
             status_code=status.HTTP_404_NOT_FOUND,
@@ -87,10 +88,10 @@ async def search_patient(
     identifier: Optional[str] = Query(None, description="External patient identifier"),
     _id: Optional[str] = Query(None, alias="_id"),
     db: AsyncSession = Depends(get_db),
-    current_user: User = Depends(get_current_user),
+    current_user: User = Depends(require_role("doctor")),
 ) -> dict[str, Any]:
     """Search Patient by ``identifier`` or ``_id`` (returns a searchset Bundle)."""
-    stmt = select(Patient)
+    stmt = scoped_patients(current_user)
     if _id and _id.isdigit():
         stmt = stmt.where(Patient.id == int(_id))
     if identifier:
@@ -111,7 +112,7 @@ async def search_observation(
     subject: Optional[str] = Query(None, description="Patient/{id} reference"),
     patient: Optional[str] = Query(None, description="Patient id (shortcut)"),
     db: AsyncSession = Depends(get_db),
-    current_user: User = Depends(get_current_user),
+    current_user: User = Depends(require_role("doctor")),
 ) -> dict[str, Any]:
     """Search Observations for a patient (vital signs / labs / cognitive scores)."""
     pid: Optional[str] = patient
@@ -126,7 +127,7 @@ async def search_observation(
                 "subject=Patient/{id} or patient={id} query parameter is required",
             ),
         )
-    target = await _resolve_patient(db, pid)
+    target = await _resolve_patient(db, pid, current_user)
     if target is None:
         return build_searchset_bundle((), base_url=_base_url(request))
 
@@ -149,7 +150,7 @@ async def search_observation(
 async def read_diagnostic_report(
     report_id: str,
     db: AsyncSession = Depends(get_db),
-    current_user: User = Depends(get_current_user),
+    current_user: User = Depends(require_role("doctor")),
 ) -> dict[str, Any]:
     """Read a DiagnosticReport for a stored prediction."""
     if not report_id.isdigit():
@@ -157,7 +158,7 @@ async def read_diagnostic_report(
             status_code=status.HTTP_400_BAD_REQUEST,
             detail=_operation_outcome("error", "invalid", "DiagnosticReport id must be numeric"),
         )
-    result = await db.execute(select(Prediction).where(Prediction.id == int(report_id)))
+    result = await db.execute(scoped_predictions(current_user).where(Prediction.id == int(report_id)))
     prediction = result.scalar_one_or_none()
     if prediction is None:
         raise HTTPException(
@@ -174,16 +175,16 @@ async def search_diagnostic_report(
     patient: Optional[str] = Query(None),
     status_param: Optional[str] = Query(None, alias="status"),
     db: AsyncSession = Depends(get_db),
-    current_user: User = Depends(get_current_user),
+    current_user: User = Depends(require_role("doctor")),
 ) -> dict[str, Any]:
     """Search DiagnosticReports by patient (status filter is currently no-op)."""
     pid: Optional[str] = patient
     if subject and subject.startswith("Patient/"):
         pid = subject.split("/", 1)[1]
 
-    stmt = select(Prediction)
+    stmt = scoped_predictions(current_user)
     if pid:
-        target = await _resolve_patient(db, pid)
+        target = await _resolve_patient(db, pid, current_user)
         if target is None:
             return build_searchset_bundle((), base_url=_base_url(request))
         stmt = stmt.where(Prediction.patient_id == target.id)
@@ -204,7 +205,7 @@ async def search_imaging_study(
     request: Request,
     patient: Optional[str] = Query(None),
     modality: Optional[str] = Query(None),
-    current_user: User = Depends(get_current_user),
+    current_user: User = Depends(require_role("doctor")),
 ) -> dict[str, Any]:
     """ImagingStudy search.
 

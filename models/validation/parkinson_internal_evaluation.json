@@ -1,0 +1,170 @@
+{
+  "dataset": "OpenNeuro ds005892 v1.0.0",
+  "doi": "10.18112/openneuro.ds005892.v1.0.0",
+  "sha256": "e82591daf4bfc74264e0b3bf261299563523bc2570e0abefda3454247c0fc8ff",
+  "license": "CC0-1.0",
+  "sklearn": "1.5.2",
+  "task": "PD-NC or PD-MCI versus healthy control",
+  "model": "Balanced logistic regression using age and sex only",
+  "validation": "Internal only. Mean of 10 out-of-fold scores per participant, 5 folds, seed 42.",
+  "threshold": 0.5,
+  "warning": "Small case-control sample. No external validation or clinical risk calibration.",
+  "overall": {
+    "n": 55,
+    "cases": 33,
+    "controls": 22,
+    "sensitivity": 0.6060606060606061,
+    "specificity": 0.5909090909090909,
+    "auc": 0.6873278236914601,
+    "brier": 0.227200595223829,
+    "mean_score": 0.5132135155663875,
+    "observed_fraction": 0.6,
+    "calibration_bins": [
+      {
+        "lower": 0,
+        "upper": 0.3333333333333333,
+        "n": 9,
+        "mean_score": 0.2372416418017915,
+        "observed_fraction": 0.3333333333333333
+      },
+      {
+        "lower": 0.3333333333333333,
+        "upper": 0.6666666666666666,
+        "n": 29,
+        "mean_score": 0.4697958547882916,
+        "observed_fraction": 0.5172413793103449
+      },
+      {
+        "lower": 0.6666666666666666,
+        "upper": 1,
+        "n": 17,
+        "mean_score": 0.7333816935926315,
+        "observed_fraction": 0.8823529411764706
+      }
+    ]
+  },
+  "subgroups": {
+    "age_under_65": {
+      "n": 19,
+      "cases": 14,
+      "controls": 5,
+      "sensitivity": 0.7857142857142857,
+      "specificity": 0.6,
+      "auc": 0.7857142857142857,
+      "brier": 0.152139268970653,
+      "mean_score": 0.6289479516605246,
+      "observed_fraction": 0.7368421052631579,
+      "calibration_bins": [
+        {
+          "lower": 0.3333333333333333,
+          "upper": 0.6666666666666666,
+          "n": 8,
+          "mean_score": 0.4582044183395684,
+          "observed_fraction": 0.375
+        },
+        {
+          "lower": 0.6666666666666666,
+          "upper": 1,
+          "n": 11,
+          "mean_score": 0.7531250668030385,
+          "observed_fraction": 1.0
+        }
+      ]
+    },
+    "age_65_plus": {
+      "n": 36,
+      "cases": 19,
+      "controls": 17,
+      "sensitivity": 0.47368421052631576,
+      "specificity": 0.5882352941176471,
+      "auc": 0.563467492260062,
+      "brier": 0.266816295190783,
+      "mean_score": 0.4521314520722595,
+      "observed_fraction": 0.5277777777777778,
+      "calibration_bins": [
+        {
+          "lower": 0,
+          "upper": 0.3333333333333333,
+          "n": 9,
+          "mean_score": 0.2372416418017915,
+          "observed_fraction": 0.3333333333333333
+        },
+        {
+          "lower": 0.3333333333333333,
+          "upper": 0.6666666666666666,
+          "n": 21,
+          "mean_score": 0.47421164010209094,
+          "observed_fraction": 0.5714285714285714
+        },
+        {
+          "lower": 0.6666666666666666,
+          "upper": 1,
+          "n": 6,
+          "mean_score": 0.6971855093735523,
+          "observed_fraction": 0.6666666666666666
+        }
+      ]
+    },
+    "sex_F": {
+      "n": 26,
+      "cases": 11,
+      "controls": 15,
+      "sensitivity": 0.0,
+      "specificity": 0.8666666666666667,
+      "auc": 0.46060606060606063,
+      "brier": 0.2609063928424558,
+      "mean_score": 0.359203908188935,
+      "observed_fraction": 0.4230769230769231,
+      "calibration_bins": [
+        {
+          "lower": 0,
+          "upper": 0.3333333333333333,
+          "n": 8,
+          "mean_score": 0.24953494200568221,
+          "observed_fraction": 0.25
+        },
+        {
+          "lower": 0.3333333333333333,
+          "upper": 0.6666666666666666,
+          "n": 18,
+          "mean_score": 0.4079456709370473,
+          "observed_fraction": 0.5
+        }
+      ]
+    },
+    "sex_M": {
+      "n": 29,
+      "cases": 22,
+      "controls": 7,
+      "sensitivity": 0.9090909090909091,
+      "specificity": 0.0,
+      "auc": 0.7272727272727273,
+      "brier": 0.19698160425540484,
+      "mean_score": 0.6512910945944483,
+      "observed_fraction": 0.7586206896551724,
+      "calibration_bins": [
+        {
+          "lower": 0,
+          "upper": 0.3333333333333333,
+          "n": 1,
+          "mean_score": 0.13889524017066626,
+          "observed_fraction": 1.0
+        },
+        {
+          "lower": 0.3333333333333333,
+          "upper": 0.6666666666666666,
+          "n": 11,
+          "mean_score": 0.5710052465448731,
+          "observed_fraction": 0.5454545454545454
+        },
+        {
+          "lower": 0.6666666666666666,
+          "upper": 1,
+          "n": 17,
+          "mean_score": 0.7333816935926315,
+          "observed_fraction": 0.8823529411764706
+        }
+      ]
+    }
+  }
+}

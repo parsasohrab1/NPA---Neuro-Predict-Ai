@@ -7,18 +7,21 @@ from collections import defaultdict
 from datetime import datetime, timedelta
 from typing import Optional
 
-from fastapi import APIRouter, Depends, HTTPException, Query
+from fastapi import APIRouter, Depends, Query
 from sqlalchemy import and_, desc, func, or_, select, text
 from sqlalchemy.ext.asyncio import AsyncSession
 
 from ..core.metrics import get_metrics_response
-from ..core.security import get_current_user, require_role
+from ..core.research import MODEL_WARNING
+from ..core.security import require_role
 from ..db.session import get_db
 from ..models.audit import AuditLog
 from ..models.medical_record import MedicalRecord
 from ..models.patient import Patient
 from ..models.prediction import Prediction, RiskLevel
 from ..models.user import User, UserRole
+from ..services.prediction_access import scoped_patients
+from .patient_access import require_patient
 
 router = APIRouter(prefix="/monitoring", tags=["Monitoring"])
 
@@ -216,53 +219,8 @@ async def get_feature_importance(
     db: AsyncSession = Depends(get_db),
     current_user: User = Depends(require_role("admin"))
 ):
-    """نمایش اهمیت ویژگی‌های ورودی (Explainability)"""
-    cutoff_time = datetime.utcnow() - timedelta(hours=hours)
-    
-    result = await db.execute(
-        select(Prediction)
-        .where(
-            and_(
-                Prediction.created_at >= cutoff_time,
-                Prediction.feature_importance.isnot(None)
-            )
-        )
-        .order_by(Prediction.created_at.desc())
-        .limit(1000)
-    )
-    predictions = result.scalars().all()
-    
-    if not predictions:
-        return {
-            "features": [],
-            "message": "No feature importance data available"
-        }
-    
-    # Aggregate feature importance across predictions
-    feature_importance_agg = defaultdict(list)
-    for pred in predictions:
-        if pred.feature_importance:
-            for feature, importance in pred.feature_importance.items():
-                feature_importance_agg[feature].append(abs(importance))
-    
-    # Calculate average importance
-    feature_importance_avg = [
-        {
-            "feature": feature,
-            "avg_importance": round(statistics.mean(importances), 4),
-            "std_importance": round(statistics.stdev(importances), 4) if len(importances) > 1 else 0,
-            "frequency": len(importances)
-        }
-        for feature, importances in feature_importance_agg.items()
-    ]
-    
-    # Sort by average importance
-    feature_importance_avg.sort(key=lambda x: x["avg_importance"], reverse=True)
-    
-    return {
-        "features": feature_importance_avg[:limit],
-        "total_predictions_analyzed": len(predictions)
-    }
+    """Historical attributions have no verified method and cannot be aggregated."""
+    return {"features": [], "message": "No verified feature importance data available"}
 
 
 @router.get("/ai/multimodal-summary")
@@ -271,55 +229,16 @@ async def get_multimodal_summary(
     db: AsyncSession = Depends(get_db),
     current_user: User = Depends(require_role("admin"))
 ):
-    """
-    خلاصه آنالیز مولتی‌مودال برای کمک به تصمیم‌گیری پزشک:
-    سهم مودالیتی‌ها (MRI, Biomarker, Cognitive)، میانگین دقت/اطمینان مدل برای آلزایمر و پارکینسون.
-    """
-    cutoff_time = datetime.utcnow() - timedelta(hours=hours)
-    result = await db.execute(
-        select(Prediction)
-        .where(Prediction.created_at >= cutoff_time)
-        .order_by(Prediction.created_at.desc())
+    """Neither historical attention nor score extremity estimates accuracy."""
+    count = await db.scalar(
+        select(func.count(Prediction.id)).where(Prediction.created_at >= datetime.utcnow() - timedelta(hours=hours))
     )
-    predictions = result.scalars().all()
-
-    if not predictions:
-        return {
-            "time_range_hours": hours,
-            "total_predictions": 0,
-            "modality_weights": None,
-            "accuracy": {"alzheimer_confidence_pct": None, "parkinson_confidence_pct": None},
-            "message": "No predictions in the specified time range",
-        }
-
-    # Aggregate attention_scores (modality weights)
-    mri_list, bio_list, cog_list = [], [], []
-    for p in predictions:
-        if p.attention_scores:
-            mri_list.append(p.attention_scores.get("MRI", 0) or 0)
-            bio_list.append(p.attention_scores.get("Biomarker", 0) or 0)
-            cog_list.append(p.attention_scores.get("Cognitive", 0) or 0)
-    if mri_list:
-        modality_weights = {
-            "MRI": round(statistics.mean(mri_list), 4),
-            "Biomarker": round(statistics.mean(bio_list), 4),
-            "Cognitive": round(statistics.mean(cog_list), 4),
-        }
-    else:
-        modality_weights = None
-
-    alz_conf = [p.alzheimer_confidence for p in predictions if p.alzheimer_confidence is not None]
-    park_conf = [p.parkinson_confidence for p in predictions if p.parkinson_confidence is not None]
-    accuracy = {
-        "alzheimer_confidence_pct": round(statistics.mean(alz_conf) * 100, 2) if alz_conf else None,
-        "parkinson_confidence_pct": round(statistics.mean(park_conf) * 100, 2) if park_conf else None,
-    }
-
     return {
         "time_range_hours": hours,
-        "total_predictions": len(predictions),
-        "modality_weights": modality_weights,
-        "accuracy": accuracy,
+        "total_predictions": count,
+        "modality_weights": None,
+        "accuracy": None,
+        "warning": MODEL_WARNING,
     }
 
 
@@ -353,6 +272,7 @@ async def get_model_performance(
     reviewed = len([p for p in predictions if p.is_reviewed])
     
     return {
+        "warning": MODEL_WARNING,
         "model_version": model_version or "all",
         "time_range_hours": hours,
         "total_predictions": total,
@@ -383,16 +303,9 @@ async def get_model_performance(
 async def get_longitudinal_tracking(
     patient_id: int,
     db: AsyncSession = Depends(get_db),
-    current_user: User = Depends(get_current_user)
+    patient: Patient = Depends(require_patient)
 ):
     """ردیابی طولی پیشرفته برای بیمار"""
-    # Get patient
-    result = await db.execute(select(Patient).where(Patient.id == patient_id))
-    patient = result.scalar_one_or_none()
-    
-    if not patient:
-        raise HTTPException(status_code=404, detail="Patient not found")
-    
     # Get all predictions
     result = await db.execute(
         select(Prediction)
@@ -454,6 +367,7 @@ async def get_longitudinal_tracking(
     return {
         "patient_id": patient_id,
         "patient_name": f"{patient.first_name} {patient.last_name}",
+        "warning": MODEL_WARNING,
         "timeline": timeline,
         "trends": trends,
         "total_visits": len(medical_records),
@@ -469,10 +383,11 @@ async def get_smart_alerts(
     """هشدارهای هوشمند برای بیماران پرخطر"""
     alerts = []
     
-    # Get all patients with predictions
+    allowed_ids = scoped_patients(current_user).with_only_columns(Patient.id)
     result = await db.execute(
         select(Patient, Prediction)
         .join(Prediction, Patient.id == Prediction.patient_id)
+        .where(Patient.id.in_(allowed_ids))
         .order_by(Prediction.created_at.desc())
     )
     patient_predictions = result.all()
@@ -526,6 +441,7 @@ async def get_smart_alerts(
         select(Prediction, Patient)
         .join(Patient, Prediction.patient_id == Patient.id)
         .where(
+            Patient.id.in_(allowed_ids),
             or_(
                 Prediction.alzheimer_risk_level == RiskLevel.HIGH,
                 Prediction.parkinson_risk_level == RiskLevel.HIGH
@@ -547,6 +463,7 @@ async def get_smart_alerts(
         })
     
     return {
+        "warning": MODEL_WARNING,
         "alerts": alerts[:50],  # Limit to 50 most recent
         "total_alerts": len(alerts),
         "high_severity_count": len([a for a in alerts if a["severity"] == "high"])

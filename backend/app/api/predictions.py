@@ -3,7 +3,7 @@ AI Prediction API Endpoints
 """
 import logging
 from datetime import datetime
-from typing import Any, List, Optional
+from typing import List, Optional
 
 from fastapi import APIRouter, Depends, HTTPException, Query, Request, status
 from sqlalchemy import select
@@ -23,16 +23,6 @@ from ..services.prediction_access import can_access_patient, scoped_predictions
 from ..services.prediction_inputs import InvalidPredictionInputs, build_prediction_inputs
 
 router = APIRouter(prefix="/predictions", tags=["Predictions"])
-
-def _json_safe_metadata(obj: Any) -> Any:
-    """Make metadata JSON-serializable (e.g. numpy scalars)."""
-    if hasattr(obj, "item"):
-        return float(obj)
-    if isinstance(obj, dict):
-        return {k: _json_safe_metadata(v) for k, v in obj.items()}
-    if isinstance(obj, (list, tuple)):
-        return [_json_safe_metadata(x) for x in obj]
-    return obj
 
 
 @router.post("", response_model=PredictionResponse, status_code=status.HTTP_201_CREATED)
@@ -104,7 +94,7 @@ async def create_prediction(
             detail="Prediction failed."
         ) from None
     
-    # Build clinical explainability (feature importance with clinical labels, cohort comparison, progression)
+    # Attach only observations from the current patient.
     try:
         clinical_explanation = await clinical_explainability_service.build_full_explanation(
             db, request.patient_id, patient_data, prediction_result
@@ -136,14 +126,13 @@ async def create_prediction(
     db.add(new_prediction)
     await db.flush()
 
-    # Audit log for create_prediction (SRS: attention scores and details in audit)
+    # Record the observed attention test score separately from model output.
     audit_metadata: dict = {
         "patient_id": request.patient_id,
         "prediction_id": new_prediction.id,
         "disease_type": request.disease_type.value if hasattr(request.disease_type, "value") else str(request.disease_type),
         "attention_score": patient_data.get("attention_score"),
-        "attention_scores": _json_safe_metadata(prediction_result.get("attention_scores") or {}),
-        "feature_importance": _json_safe_metadata(prediction_result.get("feature_importance") or {}),
+        "warning": prediction_result["warning"],
         "alzheimer_risk_score": prediction_result["alzheimer"]["risk_score"],
         "parkinson_risk_score": prediction_result["parkinson"]["risk_score"],
         "model_version": prediction_result.get("model_version"),

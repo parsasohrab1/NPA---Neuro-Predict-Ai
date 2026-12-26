@@ -189,11 +189,14 @@ class TestRateLimiting:
     """Test rate limiting and brute force protection"""
     
     @pytest.mark.slow
-    async def test_login_rate_limiting(self, test_client: AsyncClient):
+    async def test_login_rate_limiting(self, test_client: AsyncClient, monkeypatch):
         """Test that login endpoint has rate limiting"""
-        # Make many login attempts quickly
+        from app.core.config import settings
+        from app.middleware.rate_limit_middleware import RateLimitMiddleware
+
+        monkeypatch.setattr(RateLimitMiddleware, "_current_minute", lambda self: 1)
         responses = []
-        for _ in range(15):  # Should hit rate limit
+        for _ in range(settings.RATE_LIMIT_AUTH_PER_MINUTE + 1):
             response = await test_client.post(
                 "/api/v1/auth/login",
                 data={"username": "admin", "password": "wrong"}
@@ -201,7 +204,7 @@ class TestRateLimiting:
             responses.append(response.status_code)
         
         # Should eventually get rate limited (429)
-        assert 429 in responses, "Login endpoint should have rate limiting"
+        assert responses == [401] * settings.RATE_LIMIT_AUTH_PER_MINUTE + [429]
     
     @pytest.mark.slow
     async def test_api_rate_limiting(self, test_client: AsyncClient, auth_token: str):

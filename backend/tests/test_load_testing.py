@@ -213,7 +213,7 @@ class TestLoadTesting:
         print(f"  Total time: {total_time:.2f}ms")
     
     @pytest.mark.load_test
-    async def test_prediction_load(self, client: AsyncClient, auth_token: str, sample_patient):
+    async def test_prediction_load(self, client: AsyncClient, auth_token: str, sample_patient, test_medical_record, mock_predictions):
         """Test prediction endpoint under load (limited due to resource intensity)"""
         if not auth_token:
             pytest.skip("Authentication required")
@@ -242,6 +242,7 @@ class TestLoadTesting:
         response_times = [r[0] for r in results if isinstance(r, tuple)]
         errors = sum(1 for r in results if isinstance(r, Exception) or (isinstance(r, tuple) and r[1] >= 500))
         
+        assert [code for _, code in results] == [201] * 5
         if response_times:
             avg_time = statistics.mean(response_times)
             max_time = max(response_times)

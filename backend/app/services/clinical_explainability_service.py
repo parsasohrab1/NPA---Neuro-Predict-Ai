@@ -313,7 +313,7 @@ class ClinicalExplainabilityService:
     ) -> Dict[str, Any]:
         """
         Return data for neurological progression visualization.
-        If longitudinal data exists, include trend; else return recommended follow-up and expected trajectory message.
+        Only observed longitudinal data is included.
         """
         from ..models.longitudinal import LongitudinalEpisode, LongitudinalVisit
 
@@ -339,28 +339,9 @@ class ClinicalExplainabilityService:
                     "has_longitudinal": True,
                 }
 
-        # Recommended follow-up based on risk
-        high_risk = alzheimer_risk_level == "high" or parkinson_risk_level == "high"
-        medium_risk = alzheimer_risk_level == "medium" or parkinson_risk_level == "medium"
-        if high_risk:
-            follow_up_months = 3
-            trajectory_fa = "با توجه به سطح خطر بالا، پیگیری ۳ ماهه و ارزیابی تخصصی عصبی توصیه می‌شود."
-            trajectory_en = "Given high risk level, 3-month follow-up and specialist neurological assessment recommended."
-        elif medium_risk:
-            follow_up_months = 6
-            trajectory_fa = "با توجه به خطر متوسط، پیگیری ۶ ماهه و تکرار ارزیابی شناختی توصیه می‌شود."
-            trajectory_en = "Given moderate risk, 6-month follow-up and repeat cognitive assessment recommended."
-        else:
-            follow_up_months = 12
-            trajectory_fa = "سطح خطر پایین؛ پیگیری سالانه برای پایش پیشرفت کافی است."
-            trajectory_en = "Low risk; annual follow-up for progression monitoring is sufficient."
-
         return {
             "has_longitudinal_data": trend_data is not None and trend_data.get("has_longitudinal"),
             "trend_data": trend_data,
-            "recommended_follow_up_months": follow_up_months,
-            "trajectory_summary_fa": trajectory_fa,
-            "trajectory_summary_en": trajectory_en,
             "risk_context": {
                 "alzheimer_risk_level": alzheimer_risk_level,
                 "parkinson_risk_level": parkinson_risk_level,
@@ -374,14 +355,9 @@ class ClinicalExplainabilityService:
         patient_data: Dict[str, Any],
         prediction_result: Dict[str, Any],
     ) -> Dict[str, Any]:
-        """
-        Build full clinical explanation: feature importance, cohort comparison, progression.
-        """
-        feature_importance_raw = prediction_result.get("feature_importance") or {}
+        """Limit patient responses to local observations, with no cross-patient aggregation."""
         alzheimer_risk = prediction_result.get("alzheimer", {})
         parkinson_risk = prediction_result.get("parkinson", {})
-        alzheimer_risk_score = alzheimer_risk.get("risk_score") or 0.0
-        parkinson_risk_score = parkinson_risk.get("risk_score") or 0.0
         alzheimer_risk_level = (alzheimer_risk.get("risk_level") or "low")
         if hasattr(alzheimer_risk_level, "value"):
             alzheimer_risk_level = alzheimer_risk_level.value
@@ -389,29 +365,14 @@ class ClinicalExplainabilityService:
         if hasattr(parkinson_risk_level, "value"):
             parkinson_risk_level = parkinson_risk_level.value
 
-        patient_age = float(patient_data.get("age", 65))
-        mmse = patient_data.get("mmse_score")
-
-        clinical_importance = self.get_clinical_feature_importance(feature_importance_raw)
-        cohort = await self.get_cohort_comparison(
-            db,
-            patient_age=patient_age,
-            mmse_score=mmse,
-            alzheimer_risk_score=alzheimer_risk_score,
-            parkinson_risk_score=parkinson_risk_score,
-            patient_id=patient_id,
-        )
         progression = await self.get_progression_visualization(
             db,
             patient_id=patient_id,
             alzheimer_risk_level=alzheimer_risk_level,
             parkinson_risk_level=parkinson_risk_level,
-            mmse_score=mmse,
         )
 
         return {
-            "clinical_feature_importance": clinical_importance,
-            "cohort_comparison": cohort,
             "progression_visualization": progression,
         }
 

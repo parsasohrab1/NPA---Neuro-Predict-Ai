@@ -1,6 +1,7 @@
 """
 Authentication API Endpoints
 """
+from asyncio import to_thread
 from datetime import datetime
 
 from fastapi import APIRouter, Depends, HTTPException, status
@@ -44,7 +45,7 @@ async def register(
         )
     
     # Create new user
-    hashed_password = get_password_hash(user_data.password)
+    hashed_password = await to_thread(get_password_hash, user_data.password)
     new_user = User(
         email=user_data.email,
         username=user_data.username,
@@ -81,7 +82,7 @@ async def login(
     matches = result.scalars().fetchmany(2)
     user = matches[0] if len(matches) == 1 else None
     
-    if not user or not verify_password(form_data.password, user.hashed_password):
+    if not user or not await to_thread(verify_password, form_data.password, user.hashed_password):
         raise HTTPException(
             status_code=status.HTTP_401_UNAUTHORIZED,
             detail="Incorrect username or password",

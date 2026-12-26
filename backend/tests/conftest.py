@@ -47,10 +47,14 @@ async def test_db() -> AsyncGenerator[AsyncSession, None]:
 
 
 @pytest.fixture(scope="function")
-async def client(test_db: AsyncSession) -> AsyncGenerator[AsyncClient, None]:
-    """Create test client"""
+async def client(test_db: AsyncSession, monkeypatch) -> AsyncGenerator[AsyncClient, None]:
+    """Give each test a fresh rate-limit window and a session per request."""
+    monkeypatch.setattr(app, "middleware_stack", None)
+    sessions = async_sessionmaker(test_db.bind, expire_on_commit=False)
+
     async def override_get_db():
-        yield test_db
+        async with sessions() as session:
+            yield session
     
     app.dependency_overrides[get_db] = override_get_db
     
@@ -250,3 +254,14 @@ def sample_medical_record_data() -> dict:
         "brain_volume_total": 1120000.0
     }
 
+
+
+@pytest.fixture
+def mock_predictions(monkeypatch):
+    """Explicit development fixture, independent of local model files."""
+    from app.core.config import settings
+    from app.services.ai_model_service import ai_model_service
+
+    monkeypatch.setattr(settings, "ENVIRONMENT", "test")
+    monkeypatch.setattr(settings, "ALLOW_MOCK_PREDICTIONS", True)
+    monkeypatch.setattr(ai_model_service, "weights_loaded", False)

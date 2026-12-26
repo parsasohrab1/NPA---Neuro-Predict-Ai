@@ -108,22 +108,22 @@ async def test_list_active_streams(client: AsyncClient, auth_headers: dict):
 
 @pytest.mark.asyncio
 @pytest.mark.integration
-def test_device_streaming_service_start_stop():
+async def test_device_streaming_service_start_stop():
     """Test device streaming service start/stop"""
     device_service = DeviceStreamingService()
     
     # Start stream
-    success = asyncio.run(device_service.start_stream(
+    success = await device_service.start_stream(
         device_id="TEST_DEVICE",
         device_type=DeviceType.VITAL_SIGNS_MONITOR,
         interval=1.0
-    ))
+    )
     
     assert success == True
     assert "TEST_DEVICE" in device_service.active_streams
     
     # Stop stream
-    success = asyncio.run(device_service.stop_stream("TEST_DEVICE"))
+    success = await device_service.stop_stream("TEST_DEVICE")
     assert success == True
     assert "TEST_DEVICE" not in device_service.active_streams
 

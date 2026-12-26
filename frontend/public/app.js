@@ -142,7 +142,8 @@ function entry(row) {
   const head = node('div',null,'row');
   const date = new Date(row.created_at);
   head.append(node('h3',row.created_at && Number.isFinite(+date) ? date.toLocaleString('fa-IR') : 'زمان نامشخص'),
-    node('small',row.is_reviewed === true ? 'تأیید شده' : 'بدون تأیید'));
+    node('small',row.is_reviewed === true ? 'مرور شده' : 'مرور نشده'));
+  const warning = node('p','مدل اعتبارسنجی نشده است. این امتیازها فقط برای پژوهش‌اند و نباید مبنای تشخیص یا درمان قرار گیرند.','warning');
   const scores = node('div', null, 'scores');
   for (const [key,label] of [['alzheimer','آلزایمر'],['parkinson','پارکینسون']]) {
     if (!['both',key].includes(row.disease_type)) continue;
@@ -153,13 +154,12 @@ function entry(row) {
       const meter = node('meter');
       meter.value = result.risk_score;
       meter.setAttribute('aria-label',label);
-      item.append(node('strong',percent.format(result.risk_score)),meter,
-        node('p','اطمینان مدل ' + percent.format(result.confidence)));
+      item.append(node('strong',percent.format(result.risk_score)),meter);
     } else item.append(node('p','نتیجه کامل در دسترس نیست.'));
     scores.append(item);
   }
   if (!scores.childElementCount) scores.append(node('p','نوع نتیجه نامشخص است.'));
-  card.append(head,scores,node('small','مدل ' + (row.model_name || 'نامشخص') + ' · نسخه ' + (row.model_version || 'نامشخص')));
+  card.append(head,warning,scores,node('small','مدل ' + (row.model_name || 'نامشخص') + ' · نسخه ' + (row.model_version || 'نامشخص')));
   return card;
 }
 

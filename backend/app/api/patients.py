@@ -14,7 +14,7 @@ from ..models.patient import Patient
 from ..models.user import User
 from ..schemas.medical_record import MedicalRecordCreate, MedicalRecordResponse
 from ..schemas.patient import PatientCreate, PatientResponse, PatientUpdate
-from ..services.prediction_access import can_access_patient
+from ..services.prediction_access import can_access_patient, scoped_patients
 
 router = APIRouter(prefix="/patients", tags=["Patients"])
 
@@ -63,12 +63,7 @@ async def get_patients(
     current_user: User = Depends(require_role("doctor"))
 ):
     """Get list of patients with pagination"""
-    query = select(Patient)
-    if current_user.role != "admin":
-        if current_user.role != "doctor":
-            query = query.where(False)
-        else:
-            query = query.where(Patient.assigned_doctor_id == current_user.id)
+    query = scoped_patients(current_user)
 
     # Search filter
     if search:

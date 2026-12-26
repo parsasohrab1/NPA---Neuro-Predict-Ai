@@ -11,15 +11,18 @@ from fastapi import APIRouter, Depends, HTTPException, status
 from sqlalchemy import desc, select
 from sqlalchemy.ext.asyncio import AsyncSession
 
+from ..core.security import require_role
 from ..db.session import get_db
 from ..models.data_fusion_report import DataFusionReport
 from ..models.medical_record import MedicalRecord
 from ..models.patient import Patient
+from ..models.user import User
 from ..schemas.data_fusion import DataFusionReportCreate, DataFusionReportResponse
 from ..services.data_fusion_model import FUSION_FEATURE_DIM, align_features
 from ..services.data_fusion_model_service import get_data_fusion_model_service
 from ..services.data_fusion_service import DataFusionService
 from ..services.data_fusion_xai_service import get_data_fusion_xai_service
+from .patient_access import check_patient, require_patient
 
 logger = logging.getLogger(__name__)
 
@@ -49,13 +52,14 @@ _FUSION_CONFIDENCE_VALUES = {
 }
 
 router = APIRouter(prefix="/data-fusion", tags=["Data Fusion Reports"])
+patient_router = APIRouter(prefix="/data-fusion", tags=["Data Fusion Reports"])
 
 
-@router.post("/generate", response_model=DataFusionReportResponse, status_code=status.HTTP_201_CREATED)
+@patient_router.post("/generate", response_model=DataFusionReportResponse, status_code=status.HTTP_201_CREATED)
 async def generate_fusion_report(
     request: DataFusionReportCreate,
     db: AsyncSession = Depends(get_db),
-    # current_user: User = Depends(get_current_user)  # Disabled for development
+    current_user: User = Depends(require_role("doctor")),
 ):
     """
     PATENT-PENDING: Generate Multi-Modal Data Fusion Report
@@ -72,8 +76,12 @@ async def generate_fusion_report(
     patient_id = request.patient_id
     medical_record_id = request.medical_record_id
     
-    # If no medical_record_id provided, use latest
-    if not medical_record_id:
+    await check_patient(db, current_user, patient_id)
+    if medical_record_id is not None:
+        record = await db.get(MedicalRecord, medical_record_id)
+        if record is None or record.patient_id != patient_id:
+            raise HTTPException(status_code=404, detail="Medical record not found")
+    else:
         result = await db.execute(
             select(MedicalRecord)
             .where(MedicalRecord.patient_id == patient_id)
@@ -108,19 +116,25 @@ async def generate_fusion_report(
         logger.error(f"Error generating fusion report: {error_detail}\n{error_traceback}")
         raise HTTPException(
             status_code=status.HTTP_500_INTERNAL_SERVER_ERROR,
-            detail=f"Error generating fusion report: {error_detail}"
+            detail="Error generating fusion report"
         ) from e
 
 
-@router.get("/patient/{patient_id}", response_model=List[DataFusionReportResponse])
+def _patient_reports():
+    # Ignore historical reports whose linked record belongs to a different patient.
+    return select(DataFusionReport).join(
+        MedicalRecord, MedicalRecord.id == DataFusionReport.medical_record_id
+    ).where(MedicalRecord.patient_id == DataFusionReport.patient_id)
+
+
+@patient_router.get("/patient/{patient_id}", dependencies=[Depends(require_patient)], response_model=List[DataFusionReportResponse])
 async def get_patient_fusion_reports(
     patient_id: int,
     db: AsyncSession = Depends(get_db),
-    # current_user: User = Depends(get_current_user)  # Disabled for development
 ):
     """Get all fusion reports for a specific patient"""
     result = await db.execute(
-        select(DataFusionReport)
+        _patient_reports()
         .where(DataFusionReport.patient_id == patient_id)
         .order_by(desc(DataFusionReport.generated_at))
     )
@@ -129,24 +143,25 @@ async def get_patient_fusion_reports(
     return [report.to_dict() for report in reports]
 
 
-@router.get("/{report_id}", response_model=DataFusionReportResponse)
+@patient_router.get("/{report_id}", response_model=DataFusionReportResponse)
 async def get_fusion_report(
     report_id: int,
     db: AsyncSession = Depends(get_db),
-    # current_user: User = Depends(get_current_user)  # Disabled for development
+    current_user: User = Depends(require_role("doctor")),
 ):
     """Get a specific fusion report by ID"""
     result = await db.execute(
-        select(DataFusionReport).where(DataFusionReport.id == report_id)
+        _patient_reports().where(DataFusionReport.id == report_id)
     )
     report = result.scalar_one_or_none()
     
     if not report:
         raise HTTPException(
             status_code=status.HTTP_404_NOT_FOUND,
-            detail=f"Fusion report {report_id} not found"
+            detail="Patient not found"
         )
     
+    await check_patient(db, current_user, report.patient_id)
     return report.to_dict()
 
 
