@@ -33,7 +33,7 @@ tensorflow==2.15.0
 keras==2.15.0
 
 # Medical Imaging
-pydicom==2.4.5
+pydicom==3.0.2
 nibabel==5.2.0
 SimpleITK==2.3.1
 opencv-python==4.8.1.78
@@ -41,9 +41,10 @@ opencv-python==4.8.1.78
 # Data Processing
 scipy==1.11.4
 scikit-image==0.22.0
-pillow==10.1.0
+pillow==13.0.0
 
 # API & Integration
+urllib3==2.8.0
 httpx==0.25.2
 aiohttp==3.14.4
 redis==5.0.1
@@ -60,10 +61,7 @@ seaborn==0.13.0
 # Monitoring & Metrics
 prometheus-client==0.19.0
 
-# Security Scanning
-bandit[toml]==1.7.5
-safety==2.3.5
-semgrep==1.45.0
+# CI installs security scanners separately in security-scan.yml.
 
 # Integration
 fhir.resources==7.0.0

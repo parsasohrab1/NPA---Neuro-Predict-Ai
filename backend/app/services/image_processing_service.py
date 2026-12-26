@@ -52,7 +52,7 @@ class ImageProcessingService:
             return image_array, metadata
             
         except Exception as e:
-            logger.error(f"Error loading DICOM file {file_path}: {e}")
+            logger.error("DICOM load failed (%s)", type(e).__name__)
             raise
     
     def compare_dicom_files(self, path_a: str, path_b: str) -> Dict:
@@ -374,7 +374,7 @@ class ImageProcessingService:
             return result
             
         except Exception as e:
-            logger.error(f"Error processing DICOM study: {e}")
+            logger.error("DICOM study processing failed (%s)", type(e).__name__)
             raise
 
 

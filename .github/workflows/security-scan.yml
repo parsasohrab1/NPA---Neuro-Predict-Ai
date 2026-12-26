@@ -63,7 +63,7 @@ jobs:
 
       - name: Safety (dependency CVEs)
         working-directory: backend
-        run: safety check --output json -r requirements.txt > security_reports/safety_report.json
+        run: safety check --output text -r requirements.txt > security_reports/safety_report.txt
         continue-on-error: true
 
       - name: pip-audit
@@ -71,6 +71,7 @@ jobs:
         run: pip-audit --strict -r requirements.txt --format json --output security_reports/pip_audit_report.json
 
       - name: Semgrep (SAST)
+        if: ${{ !cancelled() }}
         working-directory: backend
         run: semgrep --config=auto --json --output=security_reports/semgrep_report.json app
         continue-on-error: true
