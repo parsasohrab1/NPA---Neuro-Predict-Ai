@@ -81,6 +81,24 @@ class Prediction(Base):
     created_by_user = relationship("User", foreign_keys=[created_by], back_populates="predictions")
     longitudinal_visit = relationship("LongitudinalVisit", back_populates="prediction", uselist=False)
     
+    def _result(self, disease):
+        """Map complete stored results to the public schema without imputing values."""
+        if self.disease_type not in (disease, DiseaseType.BOTH):
+            return None
+        values = {
+            field: getattr(self, f"{disease.value}_{field}")
+            for field in ("risk_score", "risk_level", "confidence")
+        }
+        return values if all(value is not None for value in values.values()) else None
+
+    @property
+    def alzheimer_prediction(self):
+        return self._result(DiseaseType.ALZHEIMER)
+
+    @property
+    def parkinson_prediction(self):
+        return self._result(DiseaseType.PARKINSON)
+
     def __repr__(self):
         return f"<Prediction(id={self.id}, patient_id={self.patient_id}, disease_type={self.disease_type})>"
 
