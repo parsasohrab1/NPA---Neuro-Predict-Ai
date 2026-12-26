@@ -3,9 +3,10 @@
   "private": true,
   "version": "1.7.0",
   "scripts": {
-    "build": "python3 build.py",
-    "test": "node test.cjs",
-    "deploy": "wrangler deploy"
+    "build": "python3 scripts/build.py",
+    "check": "python3 scripts/build.py --check",
+    "test": "node tests/dashboard.test.cjs && node --test tests/worker.test.cjs tests/source.test.cjs",
+    "deploy": "npm run build && wrangler deploy"
   },
   "devDependencies": {
     "jsdom": "^26.0.0",

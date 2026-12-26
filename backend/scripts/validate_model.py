@@ -93,11 +93,9 @@ def main():
     if args.data_file:
         data_file = Path(args.data_file)
     else:
-        # Default to real data
+        # Default to local collection output; provenance must be verified separately
         project_root = Path(__file__).parent.parent.parent
-        data_file = project_root / "data" / "real_data" / "csv" / "real_cognitive_data_complete.csv"
-        if not data_file.exists():
-            data_file = Path("data") / "real_data" / "csv" / "real_cognitive_data_complete.csv"
+        data_file = project_root / "data" / "local" / "collection" / "csv" / "real_cognitive_data_complete.csv"
     
     logger.info(f"📁 Data file: {data_file}")
     

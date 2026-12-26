@@ -1,7 +1,7 @@
 #!/usr/bin/env python
 """
-Script to load real data from CSV files into the database
-This script loads data from data/real_data/csv/real_dataset_complete.csv
+Legacy demonstration loader for research-inspired synthetic CSV records
+This script loads data from data/synthetic/research_inspired/csv/real_dataset_complete.csv
 """
 import asyncio
 import sys
@@ -79,18 +79,18 @@ def calculate_risk_score(diagnosis: str, mmse: float, moca: float,
 
 async def load_real_data(csv_path: str = None, admin_user_id: int = None):
     """
-    Load real data from CSV file into database
+    Load research-inspired demonstration data from a CSV file into the database
     """
     # Default path
     if csv_path is None:
         project_root = Path(__file__).parent.parent.parent
-        csv_path = project_root / 'data' / 'real_data' / 'csv' / 'real_dataset_complete.csv'
+        csv_path = project_root / 'data' / 'synthetic' / 'research_inspired' / 'csv' / 'real_dataset_complete.csv'
     
     if not os.path.exists(csv_path):
         print(f"CSV file not found: {csv_path}")
         return
     
-    print(f"\nLoading real data from: {csv_path}")
+    print(f"\nLoading research-inspired demonstration data from: {csv_path}")
     
     # Read CSV
     try:
@@ -241,7 +241,7 @@ async def load_real_data(csv_path: str = None, admin_user_id: int = None):
                     parkinson_risk_level=calculate_risk_level(parkinson_score),
                     parkinson_confidence=0.85,
                     model_version="1.0.0",
-                    model_name="NeuroPredict-AI Real Data Model",
+                    model_name="NeuroPredict-AI Research-Inspired Demo Model",
                     input_features=input_features,
                     recommendations=f"Based on {diagnosis} diagnosis pattern. Data source: {row.get('data_source', 'Unknown')}",
                 )
@@ -271,7 +271,7 @@ async def load_real_data(csv_path: str = None, admin_user_id: int = None):
 if __name__ == "__main__":
     import argparse
     
-    parser = argparse.ArgumentParser(description='Load real data from CSV into database')
+    parser = argparse.ArgumentParser(description='Load research-inspired demonstration data from CSV into database')
     parser.add_argument('--csv', type=str, help='Path to CSV file', default=None)
     parser.add_argument('--admin-id', type=int, help='Admin user ID', default=None)
     

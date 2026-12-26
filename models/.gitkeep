@@ -1,4 +1,1 @@
-# This directory contains trained AI models
-# Model files (.pth, .pkl) are gitignored
-# Only registry.json is tracked for version control
-
+# Retained placeholder. See README.md for the tracked registry, laboratory artifacts, and validation evidence.

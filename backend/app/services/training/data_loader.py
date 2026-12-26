@@ -48,19 +48,11 @@ class DataLoader:
             data_dir: Directory containing CSV files. If None, uses default data directory
         """
         if data_dir is None:
-            # Default to data directory in project root
-            # Try multiple possible paths
-            current_file = Path(__file__)
-            # backend/app/services/training/data_loader.py -> project root
-            project_root = current_file.parent.parent.parent.parent.parent
-            data_dir = project_root / "data" / "data" / "csv"
-            
-            # If that doesn't exist, try alternative path
-            if not data_dir.exists():
-                # Try data/data/csv from backend directory
-                backend_dir = current_file.parent.parent.parent.parent
-                data_dir = backend_dir.parent / "data" / "data" / "csv"
-        
+            project_root = Path(__file__).resolve().parents[4]
+            from os import getenv
+            root = Path(getenv("NPA_DATA_DIR") or project_root / "data")
+            data_dir = root / 'synthetic' / 'samples' / 'csv'
+
         self.data_dir = Path(data_dir)
         self.scaler = StandardScaler()
         self.feature_names = []

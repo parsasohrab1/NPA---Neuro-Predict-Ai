@@ -115,18 +115,55 @@ reports/
 synthetic_mri_images/
 synthetic_neuro_dataset.csv
 
-# Ignore large generated data but keep sample data
-!data/csv/*.csv
-!data/images/*.npy
-!data/*.csv
+# Historical datasets have moved; prevent accidental reintroduction of old paths.
+/data/data/
+/data/real_data/
+/data/large_dataset/
+/data/csv/
+/data/images/
+/data/visualizations/
 
 # Docker
 .dockerignore
 
-# Alembic
-alembic/versions/*.py
-!alembic/versions/
+# Alembic migration revisions are tracked in backend/alembic/versions/.
 .venv311/
 
 # Real clinical imaging datasets (licensed source; keep raw scans out of Git)
 data/raw/firoozgar_alzheimer/
+
+# Local infrastructure credentials, TLS material and Terraform state
+.env.production
+infra/nginx/ssl/
+nginx/ssl/
+infra/k8s/secrets.yaml
+infra/k8s/legacy/secrets.yaml
+.terraform/
+*.tfstate
+*.tfstate.*
+*.tfvars
+*.tfvars.json
+
+# Standalone dashboard: reviewed portable release and Worker are tracked.
+!/neuro-dashboard-v2/dist/
+/neuro-dashboard-v2/dist/*
+!/neuro-dashboard-v2/dist/neuropredict-dashboard.html
+!/neuro-dashboard-v2/dist/worker.js
+/neuro-dashboard-v2/.wrangler/
+
+# Data/model privacy guard: existing tracked snapshots remain tracked.
+# Add new artifacts only after provenance, licensing and privacy review.
+/data/raw/
+/data/local/
+/data/*.csv
+/data/*.npy
+/data/*.nii*
+/data/*.zip
+/data/*.tar*
+/data/synthetic/**/*.csv
+/data/synthetic/**/*.npy
+/models/local/
+/models/drift_state.json
+/models/**/*.pth
+/models/**/*.ckpt
+/models/**/*.h5

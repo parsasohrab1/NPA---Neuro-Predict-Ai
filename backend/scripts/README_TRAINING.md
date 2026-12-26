@@ -84,6 +84,6 @@ python scripts/evaluate_model.py \
 ## کمک
 
 برای مشاهده راهنمای کامل:
-- `backend/docs/TRAINING_GUIDE.md` (انگلیسی)
-- `backend/docs/TRAINING_IMPLEMENTATION_FA.md` (فارسی)
+- `docs/ai-ml/TRAINING_GUIDE.md` (انگلیسی)
+- `docs/ai-ml/TRAINING_IMPLEMENTATION_FA.md` (فارسی)
 

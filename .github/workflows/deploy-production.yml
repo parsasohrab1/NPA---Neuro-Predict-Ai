@@ -59,6 +59,15 @@ jobs:
     steps:
       - uses: actions/checkout@v4
 
+      - name: Verify all production image sources before publishing
+        run: |
+          for component in backend frontend admin-dashboard; do
+            if [[ ! -s "$component/Dockerfile" ]]; then
+              echo "::error::Missing production Dockerfile for $component"
+              exit 1
+            fi
+          done
+
       - name: Set up Python
         uses: actions/setup-python@v5
         with:
@@ -101,6 +110,9 @@ jobs:
           for component in backend frontend admin-dashboard; do
             image="${{ env.IMAGE_PREFIX }}-${component}:${TAG}"
             docker build -t "${image}" -t "${{ env.IMAGE_PREFIX }}-${component}:latest" "./${component}"
+          done
+          for component in backend frontend admin-dashboard; do
+            image="${{ env.IMAGE_PREFIX }}-${component}:${TAG}"
             docker push "${image}"
             docker push "${{ env.IMAGE_PREFIX }}-${component}:latest"
           done

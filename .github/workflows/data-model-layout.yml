@@ -1,0 +1,34 @@
+name: Data and model layout validation
+
+on:
+  pull_request:
+    paths:
+      - 'data/**'
+      - 'models/**'
+      - 'backend/app/services/training/**'
+      - 'backend/scripts/**'
+      - 'scripts/data/**'
+      - '.github/workflows/data-model-layout.yml'
+  push:
+    branches: [main, develop]
+    paths:
+      - 'data/**'
+      - 'models/**'
+      - '.github/workflows/data-model-layout.yml'
+
+permissions:
+  contents: read
+
+jobs:
+  layout:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - name: Validate artifact Git metadata and reference aliases
+        run: python data/scripts/validate_layout.py
+      - name: Test validator with invented metadata (no patient data)
+        run: python -m unittest discover -s data/tests -p 'test_*.py'
