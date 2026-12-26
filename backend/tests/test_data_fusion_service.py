@@ -614,8 +614,8 @@ class TestGenerateFusionReport:
         assert report.executive_summary
         assert report.detailed_findings
         assert report.risk_assessment
-        assert report.recommendations
-        assert report.follow_up_plan
+        assert "not been clinically validated" in report.recommendations
+        assert report.follow_up_plan is None
         
         # Check metadata
         assert report.processing_time_ms > 0

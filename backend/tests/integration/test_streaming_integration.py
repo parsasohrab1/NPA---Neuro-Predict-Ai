@@ -152,9 +152,12 @@ def test_realtime_service_create_channel():
 
 @pytest.mark.asyncio
 @pytest.mark.integration
-async def test_prediction_stream_producer():
+async def test_prediction_stream_producer(monkeypatch):
     """Test prediction stream producer"""
-    channel_id = "test:predictions:123"
+    from asyncio import Queue
+
+    monkeypatch.setattr(realtime_service, "message_queue", Queue())
+    channel_id = "predictions:456"
     
     # Ensure channel exists
     if channel_id not in realtime_service.channels:
@@ -170,10 +173,10 @@ async def test_prediction_stream_producer():
         }
     )
     
-    # Check channel stats
-    stats = realtime_service.get_channel_stats(channel_id)
-    assert stats is not None
-    assert stats["message_count"] > 0
+    # The background consumer is not running in this isolated producer test.
+    queued = realtime_service.message_queue.get_nowait()
+    assert queued["channel_id"] == channel_id
+    assert queued["message"]["data"]["prediction_id"] == 123
 
 
 @pytest.mark.asyncio

@@ -8,6 +8,7 @@ from fastapi import APIRouter, Depends, HTTPException, Query, status
 from fastapi.responses import FileResponse
 from sqlalchemy.ext.asyncio import AsyncSession
 
+from ..core.research import MODEL_WARNING
 from ..db.session import get_db
 from ..models.longitudinal import MetricCategory
 from ..schemas.longitudinal import (
@@ -31,12 +32,14 @@ from ..schemas.longitudinal import (
     TrendPoint,
 )
 from ..services.longitudinal_service import longitudinal_service
+from .patient_access import require_episode, require_patient
 
 router = APIRouter(prefix="/longitudinal", tags=["Longitudinal Tracking"])
+patient_router = APIRouter(prefix="/longitudinal", tags=["Longitudinal Tracking"])
 
 
-@router.get(
-    "/{patient_id}/episodes",
+@patient_router.get(
+    "/{patient_id}/episodes", dependencies=[Depends(require_patient)],
     response_model=List[LongitudinalEpisodeSummary],
 )
 async def list_episodes(
@@ -78,8 +81,8 @@ async def create_episode(
     return detailed
 
 
-@router.get(
-    "/episodes/{episode_id}",
+@patient_router.get(
+    "/episodes/{episode_id}", dependencies=[Depends(require_episode)],
     response_model=LongitudinalEpisodeDetail,
 )
 async def get_episode(
@@ -142,8 +145,8 @@ async def add_metrics(
     return trend_points
 
 
-@router.get(
-    "/episodes/{episode_id}/timeline",
+@patient_router.get(
+    "/episodes/{episode_id}/timeline", dependencies=[Depends(require_episode)],
     response_model=List[TimelineEvent],
 )
 async def get_timeline(
@@ -168,8 +171,8 @@ async def get_timeline(
     return events
 
 
-@router.get(
-    "/episodes/{episode_id}/trend",
+@patient_router.get(
+    "/episodes/{episode_id}/trend", dependencies=[Depends(require_episode)],
     response_model=List[TrendPoint],
 )
 async def get_trend(
@@ -218,8 +221,8 @@ async def compare_imaging(
         raise HTTPException(status_code=code, detail=detail) from exc
 
 
-@router.get(
-    "/episodes/{episode_id}/alerts",
+@patient_router.get(
+    "/episodes/{episode_id}/alerts", dependencies=[Depends(require_episode)],
     response_model=List[LongitudinalAlertResponse],
 )
 async def get_alerts(
@@ -244,8 +247,8 @@ async def acknowledge_alert(
     return alert
 
 
-@router.get(
-    "/episodes/{episode_id}/progression",
+@patient_router.get(
+    "/episodes/{episode_id}/progression", dependencies=[Depends(require_episode)],
     response_model=LongitudinalProgressionSummary,
 )
 async def get_progression(
@@ -486,8 +489,8 @@ async def execute_schedule_run(
     return run
 
 
-@router.get(
-    "/episodes/{episode_id}/baseline",
+@patient_router.get(
+    "/episodes/{episode_id}/baseline", dependencies=[Depends(require_episode)],
 )
 async def get_personal_baseline(
     episode_id: int,
@@ -502,8 +505,8 @@ async def get_personal_baseline(
     return baseline
 
 
-@router.get(
-    "/episodes/{episode_id}/prediction",
+@patient_router.get(
+    "/episodes/{episode_id}/prediction", dependencies=[Depends(require_episode)],
 )
 async def get_future_prediction(
     episode_id: int,
@@ -515,11 +518,11 @@ async def get_future_prediction(
     prediction = await longitudinal_service.predict_future_progression(
         db, episode_id, metric_key, days_ahead
     )
-    return prediction
+    return {**prediction, "warning": MODEL_WARNING}
 
 
-@router.get(
-    "/episodes/{episode_id}/combined-alerts",
+@patient_router.get(
+    "/episodes/{episode_id}/combined-alerts", dependencies=[Depends(require_episode)],
 )
 async def get_combined_alerts(
     episode_id: int,

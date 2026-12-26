@@ -12,6 +12,15 @@ def can_access_patient(user, patient):
     )
 
 
+def scoped_patients(user):
+    query = select(Patient)
+    if user.role == "admin":
+        return query
+    if user.role != "doctor":
+        return query.where(False)
+    return query.where(Patient.assigned_doctor_id == user.id)
+
+
 def scoped_predictions(user):
     query = select(Prediction).join(Patient, Patient.id == Prediction.patient_id)
     if user.role != "admin":

@@ -17,6 +17,8 @@ except ImportError:
     FileSystemLoader = None
     select_autoescape = None
 
+from ..core.research import MODEL_WARNING
+
 logger = logging.getLogger(__name__)
 
 
@@ -200,7 +202,7 @@ findings through our proprietary multi-modal fusion algorithm."""
         disease_analysis = self._generate_disease_analysis(context)
         
         # Recommendations
-        recommendations = self._generate_recommendations(context)
+        recommendations = MODEL_WARNING
         
         # Technical Notes
         technical_notes = self._generate_technical_notes(context)
@@ -287,46 +289,6 @@ CROSS-MODAL CORRELATIONS:
         
         return "\n\n".join(sections)
     
-    def _generate_recommendations(self, context: Dict[str, Any]) -> str:
-        """Generate clinical recommendations based on findings"""
-        fusion_score = context['scores']['fusion']
-        
-        recommendations = []
-        
-        if fusion_score >= 85:
-            recommendations.append("• Continue routine monitoring")
-            recommendations.append("• Maintain healthy lifestyle (diet, exercise, cognitive activities)")
-        elif fusion_score >= 70:
-            recommendations.append("• Schedule follow-up assessment in 6-12 months")
-            recommendations.append("• Consider cognitive training programs")
-            recommendations.append("• Monitor for progression of symptoms")
-        elif fusion_score >= 50:
-            recommendations.append("• Comprehensive neurological evaluation recommended")
-            recommendations.append("• Consider neuropsychological testing")
-            recommendations.append("• Discuss treatment options with neurologist")
-            recommendations.append("• Family counseling may be beneficial")
-        elif fusion_score >= 30:
-            recommendations.append("• Urgent neurological consultation recommended")
-            recommendations.append("• Consider advanced imaging (PET, SPECT)")
-            recommendations.append("• Discuss disease-modifying therapies if applicable")
-            recommendations.append("• Caregiver support and resources")
-        else:
-            recommendations.append("• Immediate neurological evaluation required")
-            recommendations.append("• Consider specialized dementia care")
-            recommendations.append("• Advanced care planning recommended")
-            recommendations.append("• Multidisciplinary team approach")
-        
-        # Add XAI-specific recommendations if available
-        if context.get('xai_explanation'):
-            xai = context['xai_explanation']
-            if xai.get('top_contributing_features'):
-                recommendations.append("\nKEY FACTORS IDENTIFIED:")
-                for disease_exp in xai['top_contributing_features'][:3]:
-                    disease_name = disease_exp.get('disease', 'General').capitalize()
-                    recommendations.append(f"  • {disease_name} risk factors highlighted by explainable AI analysis")
-        
-        return "\n".join(recommendations)
-    
     def _generate_technical_notes(self, context: Dict[str, Any]) -> str:
         """Generate technical notes section"""
         notes = [
@@ -367,7 +329,7 @@ CROSS-MODAL CORRELATIONS:
                 'executive_summary': sections[0],
                 'detailed_findings': sections[1],
                 'disease_analysis': sections[2],
-                'recommendations': sections[3],
+                'recommendations': MODEL_WARNING,
                 'technical_notes': sections[4]
             }
         else:

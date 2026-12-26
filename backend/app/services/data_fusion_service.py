@@ -12,6 +12,7 @@ import numpy as np
 from sqlalchemy import select
 from sqlalchemy.ext.asyncio import AsyncSession
 
+from ..core.research import MODEL_WARNING
 from ..models.data_fusion_report import DataFusionReport, FusionConfidence, FusionInterpretation
 from ..models.medical_record import MedicalRecord
 from ..models.patient import Patient
@@ -62,7 +63,7 @@ class DataFusionService:
         patient = result.scalar_one_or_none()
         
         result = await db.execute(
-            select(MedicalRecord).where(MedicalRecord.id == medical_record_id)
+            select(MedicalRecord).where(MedicalRecord.id == medical_record_id, MedicalRecord.patient_id == patient_id)
         )
         medical_record = result.scalar_one_or_none()
         
@@ -208,8 +209,8 @@ class DataFusionService:
                 'executive_summary': f"Data fusion analysis completed for patient {patient_id}.",
                 'detailed_findings': f"Cognitive score: {cognitive_score:.2f}, Biomarker score: {biomarker_score:.2f}, Imaging score: {imaging_score:.2f}.",
                 'risk_assessment': interpretation.get('overall', 'Risk assessment completed.'),
-                'recommendations': 'Please review the detailed findings and consult clinical guidelines.',
-                'follow_up_plan': 'Regular monitoring recommended.'
+                'recommendations': MODEL_WARNING,
+                'follow_up_plan': None
             }
         
         # ====================================================================
@@ -317,8 +318,8 @@ class DataFusionService:
             executive_summary=report_sections.get('executive_summary', ''),
             detailed_findings=report_sections.get('detailed_findings', ''),
             risk_assessment=report_sections.get('risk_assessment') or report_sections.get('disease_analysis', ''),
-            recommendations=report_sections.get('recommendations', ''),
-            follow_up_plan=report_sections.get('follow_up_plan') or report_sections.get('technical_notes', ''),
+            recommendations=MODEL_WARNING,
+            follow_up_plan=None,
             
             # Quality Metrics
             data_completeness_score=completeness,

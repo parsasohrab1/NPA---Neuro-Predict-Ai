@@ -4,8 +4,9 @@ Prediction Schemas
 from datetime import datetime
 from typing import Any, Dict, List, Optional
 
-from pydantic import BaseModel, Field
+from pydantic import BaseModel, Field, field_validator
 
+from ..core.research import MODEL_WARNING
 from ..models.prediction import DiseaseType, RiskLevel
 
 # --- Clinical Explainability (Explainable AI for physicians) ---
@@ -47,14 +48,22 @@ class ProgressionVisualization(BaseModel):
     """Data for neurological progression visualization."""
     has_longitudinal_data: bool = False
     trend_data: Optional[Dict[str, Any]] = None
-    recommended_follow_up_months: int = 12
-    trajectory_summary_fa: Optional[str] = None
-    trajectory_summary_en: Optional[str] = None
     risk_context: Optional[Dict[str, str]] = None
 
 
 class ClinicalExplanation(BaseModel):
-    """Full clinical explainability: feature importance, cohort comparison, progression."""
+    """Patient-specific trends only. Historical cohort summaries were unscoped."""
+
+    @field_validator("cohort_comparison", mode="before")
+    @classmethod
+    def omit_unscoped_cohort(cls, value):
+        return None
+
+    @field_validator("clinical_feature_importance", mode="before")
+    @classmethod
+    def omit_legacy_importance(cls, value):
+        return []
+
     clinical_feature_importance: List[ClinicalFeatureImportanceItem] = Field(default_factory=list)
     cohort_comparison: Optional[CohortComparison] = None
     progression_visualization: Optional[ProgressionVisualization] = None
@@ -71,13 +80,13 @@ class PredictionRequest(BaseModel):
 class AlzheimerPrediction(BaseModel):
     risk_score: float = Field(..., ge=0.0, le=1.0)
     risk_level: RiskLevel
-    confidence: float = Field(..., ge=0.0, le=1.0)
+    confidence: float = Field(..., ge=0.0, le=1.0, description="Score extremity, not calibrated confidence")
 
 
 class ParkinsonPrediction(BaseModel):
     risk_score: float = Field(..., ge=0.0, le=1.0)
     risk_level: RiskLevel
-    confidence: float = Field(..., ge=0.0, le=1.0)
+    confidence: float = Field(..., ge=0.0, le=1.0, description="Score extremity, not calibrated confidence")
 
 
 class PredictionResponse(BaseModel):
@@ -91,14 +100,22 @@ class PredictionResponse(BaseModel):
     model_version: Optional[str] = None
     model_name: Optional[str] = None
 
+    warning: str = MODEL_WARNING
+
+    @field_validator("recommendations", "feature_importance", "attention_scores", mode="before")
+    @classmethod
+    def suppress_legacy_outputs(cls, value):
+        # Older database rows contain invented attributions and clinical advice.
+        return None
+
     feature_importance: Optional[Dict[str, float]] = None
     attention_scores: Optional[Dict[str, float]] = Field(
         None,
-        description="Optional measured modality attention weights; absent when unavailable",
+        description="Unavailable for the current model",
     )
     clinical_explanation: Optional[ClinicalExplanation] = Field(
         None,
-        description="Explainable AI for physicians: clinical feature importance, cohort comparison, progression",
+        description="Observed longitudinal data for this patient",
     )
     recommendations: Optional[str] = None
     follow_up_date: Optional[datetime] = None

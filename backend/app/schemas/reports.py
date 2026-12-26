@@ -6,6 +6,7 @@ from typing import Dict, List, Optional
 
 from pydantic import BaseModel, Field
 
+from ..core.research import MODEL_WARNING
 from ..models.prediction import DiseaseType, RiskLevel
 
 
@@ -18,6 +19,7 @@ class ClinicalPatientSummary(BaseModel):
 
 
 class ClinicalPredictionSummary(BaseModel):
+    warning: str = MODEL_WARNING
     id: int
     created_at: datetime
     disease_type: DiseaseType

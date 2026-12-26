@@ -7,6 +7,7 @@ from sqlalchemy.orm import relationship
 from sqlalchemy.sql import func
 import enum
 
+from ..core.research import MODEL_WARNING
 from ..db.session import Base
 
 
@@ -271,8 +272,8 @@ class DataFusionReport(Base):
                 "executive_summary": self.executive_summary,
                 "detailed_findings": self.detailed_findings,
                 "risk_assessment": self.risk_assessment,
-                "recommendations": self.recommendations,
-                "follow_up_plan": self.follow_up_plan,
+                "recommendations": MODEL_WARNING,
+                "follow_up_plan": None,
             },
             
             # Quality Metrics

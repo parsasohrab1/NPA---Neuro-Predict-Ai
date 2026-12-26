@@ -10,7 +10,7 @@ class TestDoctorWorkflow:
     
     @pytest.mark.asyncio
     @pytest.mark.e2e
-    async def test_complete_doctor_workflow(self, client: AsyncClient, test_user, test_db):
+    async def test_complete_doctor_workflow(self, client: AsyncClient, test_user, test_db, mock_predictions):
         """Test complete doctor workflow: Login -> Dashboard -> Patient Management -> Prediction"""
         from app.core.security import create_access_token
         
@@ -40,6 +40,8 @@ class TestDoctorWorkflow:
         patient_response = await client.post(
             "/api/v1/patients",
             json={
+                "patient_id": "E2E-001",
+                "education_years": 12,
                 "first_name": "E2E",
                 "last_name": "Patient",
                 "date_of_birth": "1955-03-15",
@@ -99,15 +101,16 @@ class TestDoctorWorkflow:
         )
         assert view_prediction.status_code == 200
         pred_data = view_prediction.json()
-        assert "alzheimer" in pred_data
-        assert "recommendations" in pred_data
+        assert pred_data["alzheimer_prediction"]["risk_score"] >= 0
+        assert pred_data["recommendations"] is None
+        assert "not been clinically validated" in pred_data["warning"]
         
         # 8. Review Prediction
         review_response = await client.post(
             f"/api/v1/predictions/{prediction_id}/review",
             json={
                 "review_notes": "E2E test review - confirmed high risk",
-                "is_reviewed": True
+                "approved": True
             },
             headers=headers
         )

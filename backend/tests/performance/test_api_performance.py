@@ -13,7 +13,7 @@ class TestAPIPerformance:
     """Performance tests for API endpoints"""
     
     @pytest.mark.asyncio
-    async def test_prediction_latency(self, client: AsyncClient, auth_headers, test_patient, test_medical_record):
+    async def test_prediction_latency(self, mock_predictions, client: AsyncClient, auth_headers, test_patient, test_medical_record):
         """Test prediction endpoint latency"""
         times = []
         
@@ -85,12 +85,12 @@ class TestDatabasePerformance:
     async def test_bulk_patient_creation(self, client: AsyncClient, auth_headers):
         """Test creating multiple patients"""
         start = time.time()
-        
         tasks = []
         for i in range(10):
             task = client.post(
                 "/api/v1/patients",
                 json={
+                    "patient_id": f"BULK-{i}",
                     "first_name": f"Bulk{i}",
                     "last_name": "Test",
                     "date_of_birth": "1950-01-01",

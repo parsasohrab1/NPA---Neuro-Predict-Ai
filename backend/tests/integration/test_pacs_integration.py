@@ -12,11 +12,11 @@ from app.services.integration.pacs_service import PACSService
 
 @pytest.mark.asyncio
 @pytest.mark.integration
-async def test_query_studies(client: AsyncClient, auth_headers: dict):
+async def test_query_studies(client: AsyncClient, admin_auth_headers: dict):
     """Test querying studies from PACS"""
     response = await client.get(
         "/api/v1/pacs/studies?patient_id=PATIENT123",
-        headers=auth_headers
+        headers=admin_auth_headers
     )
     
     assert response.status_code == 200
@@ -27,13 +27,13 @@ async def test_query_studies(client: AsyncClient, auth_headers: dict):
 
 @pytest.mark.asyncio
 @pytest.mark.integration
-async def test_get_study(client: AsyncClient, auth_headers: dict):
+async def test_get_study(client: AsyncClient, admin_auth_headers: dict):
     """Test retrieving a study from PACS"""
     study_uid = "1.2.840.113619.2.55.3.123456"
     
     response = await client.get(
         f"/api/v1/pacs/studies/{study_uid}",
-        headers=auth_headers
+        headers=admin_auth_headers
     )
     
     assert response.status_code == 200
@@ -44,7 +44,7 @@ async def test_get_study(client: AsyncClient, auth_headers: dict):
 
 @pytest.mark.asyncio
 @pytest.mark.integration
-async def test_validate_dicom_file(client: AsyncClient, auth_headers: dict):
+async def test_validate_dicom_file(client: AsyncClient, admin_auth_headers: dict):
     """Test validating a DICOM file"""
     # Create a mock DICOM file for testing
     # In real scenario, this would be an actual DICOM file
@@ -59,7 +59,7 @@ async def test_validate_dicom_file(client: AsyncClient, auth_headers: dict):
             response = await client.post(
                 "/api/v1/pacs/validate",
                 files=files,
-                headers=auth_headers
+                headers=admin_auth_headers
             )
         
         assert response.status_code == 200
@@ -73,11 +73,11 @@ async def test_validate_dicom_file(client: AsyncClient, auth_headers: dict):
 
 @pytest.mark.asyncio
 @pytest.mark.integration
-async def test_get_worklist(client: AsyncClient, auth_headers: dict):
+async def test_get_worklist(client: AsyncClient, admin_auth_headers: dict):
     """Test getting Modality Worklist from PACS"""
     response = await client.get(
         "/api/v1/pacs/worklist?patient_id=PATIENT123",
-        headers=auth_headers
+        headers=admin_auth_headers
     )
     
     assert response.status_code == 200

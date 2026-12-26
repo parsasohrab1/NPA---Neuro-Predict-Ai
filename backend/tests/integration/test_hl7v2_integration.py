@@ -9,7 +9,7 @@ from app.services.integration.hl7v2_service import HL7v2Service, HL7v2Message
 
 @pytest.mark.asyncio
 @pytest.mark.integration
-async def test_create_admit_message(client: AsyncClient, auth_headers: dict):
+async def test_create_admit_message(client: AsyncClient, admin_auth_headers: dict):
     """Test creating ADT^A01 (Admit Patient) message"""
     admit_data = {
         "patient_id": "PATIENT123",
@@ -23,7 +23,7 @@ async def test_create_admit_message(client: AsyncClient, auth_headers: dict):
     response = await client.post(
         "/api/v1/hl7v2/admit",
         json=admit_data,
-        headers=auth_headers
+        headers=admin_auth_headers
     )
     
     assert response.status_code == 200
@@ -35,7 +35,7 @@ async def test_create_admit_message(client: AsyncClient, auth_headers: dict):
 
 @pytest.mark.asyncio
 @pytest.mark.integration
-async def test_create_observation_message(client: AsyncClient, auth_headers: dict):
+async def test_create_observation_message(client: AsyncClient, admin_auth_headers: dict):
     """Test creating ORU^R01 (Observation Result) message"""
     observation_data = {
         "patient_id": "PATIENT123",
@@ -50,7 +50,7 @@ async def test_create_observation_message(client: AsyncClient, auth_headers: dic
     response = await client.post(
         "/api/v1/hl7v2/observation",
         json=observation_data,
-        headers=auth_headers
+        headers=admin_auth_headers
     )
     
     assert response.status_code == 200
@@ -61,7 +61,7 @@ async def test_create_observation_message(client: AsyncClient, auth_headers: dic
 
 @pytest.mark.asyncio
 @pytest.mark.integration
-async def test_create_lab_result_message(client: AsyncClient, auth_headers: dict):
+async def test_create_lab_result_message(client: AsyncClient, admin_auth_headers: dict):
     """Test creating lab result message"""
     lab_data = {
         "patient_id": "PATIENT123",
@@ -76,7 +76,7 @@ async def test_create_lab_result_message(client: AsyncClient, auth_headers: dict
     response = await client.post(
         "/api/v1/hl7v2/lab-result",
         json=lab_data,
-        headers=auth_headers
+        headers=admin_auth_headers
     )
     
     assert response.status_code == 200
@@ -87,7 +87,7 @@ async def test_create_lab_result_message(client: AsyncClient, auth_headers: dict
 
 @pytest.mark.asyncio
 @pytest.mark.integration
-async def test_create_vital_signs_message(client: AsyncClient, auth_headers: dict):
+async def test_create_vital_signs_message(client: AsyncClient, admin_auth_headers: dict):
     """Test creating vital signs message"""
     vital_signs_data = {
         "patient_id": "PATIENT123",
@@ -103,7 +103,7 @@ async def test_create_vital_signs_message(client: AsyncClient, auth_headers: dic
     response = await client.post(
         "/api/v1/hl7v2/vital-signs",
         json=vital_signs_data,
-        headers=auth_headers
+        headers=admin_auth_headers
     )
     
     assert response.status_code == 200
@@ -114,14 +114,14 @@ async def test_create_vital_signs_message(client: AsyncClient, auth_headers: dic
 
 @pytest.mark.asyncio
 @pytest.mark.integration
-async def test_parse_hl7_message(client: AsyncClient, auth_headers: dict):
+async def test_parse_hl7_message(client: AsyncClient, admin_auth_headers: dict):
     """Test parsing HL7 v2 message"""
     message = "MSH|^~\\&|NEUROPREDICT|HOSPITAL|LAB|LAB|20240115100000||ORU^R01^ORU_R01|MSG002|P|2.5\rPID|1||PATIENT123|||||||\rOBR|1|OBS001||8480-6^Systolic BP||||20240115100000|||||||||||F||||||\rOBX|1|NM|8480-6^Systolic BP||120|mmHg||||F|||20240115100000\r"
     
     response = await client.post(
         "/api/v1/hl7v2/parse",
-        json={"message": message},
-        headers=auth_headers
+        json=message,
+        headers=admin_auth_headers
     )
     
     assert response.status_code == 200
@@ -134,14 +134,14 @@ async def test_parse_hl7_message(client: AsyncClient, auth_headers: dict):
 
 @pytest.mark.asyncio
 @pytest.mark.integration
-async def test_validate_hl7_message(client: AsyncClient, auth_headers: dict):
+async def test_validate_hl7_message(client: AsyncClient, admin_auth_headers: dict):
     """Test validating HL7 v2 message"""
     message = "MSH|^~\\&|NEUROPREDICT|HOSPITAL|LAB|LAB|20240115100000||ORU^R01^ORU_R01|MSG002|P|2.5\rPID|1||PATIENT123|||||||\r"
     
     response = await client.post(
         "/api/v1/hl7v2/validate",
-        json={"message": message},
-        headers=auth_headers
+        json=message,
+        headers=admin_auth_headers
     )
     
     assert response.status_code == 200

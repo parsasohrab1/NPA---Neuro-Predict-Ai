@@ -15,8 +15,10 @@ from ..models.prediction import DiseaseType, Prediction, RiskLevel
 from ..models.user import User
 from ..schemas.reports import ClinicalReport, ManagementReport, ResearchReport
 from ..services.reporting_service import ReportingService
+from .patient_access import require_patient
 
 router = APIRouter(prefix="/reports", tags=["Reports"])
+patient_router = APIRouter(prefix="/reports", tags=["Reports"])
 
 reporting_service = ReportingService()
 
@@ -144,7 +146,7 @@ async def get_risk_distribution(
     }
 
 
-@router.get("/clinical", response_model=ClinicalReport)
+@patient_router.get("/clinical", dependencies=[Depends(require_patient)], response_model=ClinicalReport)
 async def get_clinical_report(
     patient_id: int,
     from_date: Optional[datetime] = Query(None, alias="from"),

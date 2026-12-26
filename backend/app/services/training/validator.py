@@ -22,6 +22,8 @@ from sklearn.metrics import (
     roc_curve,
 )
 
+from ...core.research import MODEL_WARNING
+
 logger = logging.getLogger(__name__)
 
 
@@ -62,7 +64,7 @@ class ClinicalValidator:
             auc_roc = 0.0
         
         # Confusion matrix
-        cm = confusion_matrix(y_true, y_pred)
+        cm = confusion_matrix(y_true, y_pred, labels=[0, 1])
         tn, fp, fn, tp = cm.ravel() if cm.size == 4 else (0, 0, 0, 0)
         
         # Clinical metrics
@@ -217,9 +219,8 @@ class ClinicalValidator:
             test_loader: Test data loader (must be shuffle=False so
                 subgroup_features stays aligned to the iteration order)
             device: Device to run on
-            threshold: Classification threshold. If None (default), the
-                clinical operating point is computed per-disease via Youden's J
-                instead of assuming 0.5 is the right cutoff.
+            threshold: Prespecified cutoff or a cutoff fitted on separate validation data.
+                Defaults to 0.5. Never optimize a cutoff on the held-out test labels.
             subgroup_features: Optional dict of arrays (e.g. {'gender': ...,
                 'age_band': ...}) aligned with the test set, for fairness
                 breakdown. Typically trainer.test_subgroups after prepare_data().
@@ -249,14 +250,15 @@ class ClinicalValidator:
                 all_parkinson_labels.extend(parkinson_labels.cpu().numpy())
 
         # Convert to numpy arrays
-        alzheimer_labels = np.array(all_alzheimer_labels).astype(int)
-        parkinson_labels = np.array(all_parkinson_labels).astype(int)
+        alzheimer_labels = np.asarray(all_alzheimer_labels, dtype=int).ravel()
+        parkinson_labels = np.asarray(all_parkinson_labels, dtype=int).ravel()
         alzheimer_proba = np.array(all_alzheimer_proba).flatten()
         parkinson_proba = np.array(all_parkinson_proba).flatten()
 
-        # Clinical operating point — per disease, not a shared blind 0.5
-        alzheimer_threshold = threshold if threshold is not None else self.compute_optimal_threshold(alzheimer_labels, alzheimer_proba)
-        parkinson_threshold = threshold if threshold is not None else self.compute_optimal_threshold(parkinson_labels, parkinson_proba)
+        cutoff = 0.5 if threshold is None else float(threshold)
+        if not 0 <= cutoff <= 1:
+            raise ValueError("Threshold must be between zero and one")
+        alzheimer_threshold = parkinson_threshold = cutoff
 
         alzheimer_preds = (alzheimer_proba >= alzheimer_threshold).astype(int)
         parkinson_preds = (parkinson_proba >= parkinson_threshold).astype(int)
@@ -298,7 +300,8 @@ class ClinicalValidator:
         
         report_lines = []
         report_lines.append("=" * 80)
-        report_lines.append("CLINICAL VALIDATION REPORT")
+        report_lines.append("RESEARCH EVALUATION REPORT")
+        report_lines.append(MODEL_WARNING)
         report_lines.append("=" * 80)
         report_lines.append(f"Generated: {datetime.now().strftime('%Y-%m-%d %H:%M:%S')}")
         report_lines.append("")
@@ -343,8 +346,7 @@ class ClinicalValidator:
             report_lines.append("")
 
             if 'operating_threshold' in metrics:
-                report_lines.append(f"Clinical Operating Threshold (Youden's J): {metrics['operating_threshold']:.4f}")
-                report_lines.append("(Sensitivity/Specificity above are reported at this threshold, not a blind 0.5)")
+                report_lines.append(f"Prespecified threshold: {metrics['operating_threshold']:.4f}")
                 report_lines.append("")
 
             calibration = metrics.get('calibration')
@@ -372,9 +374,7 @@ class ClinicalValidator:
                 report_lines.append("")
 
         report_lines.append("=" * 80)
-        report_lines.append("FDA/Regulatory Compliance Notes:")
-        report_lines.append("- This validation report is for clinical evaluation purposes")
-        report_lines.append("- All metrics should be interpreted in clinical context")
+        report_lines.append("Interpretation limits")
         report_lines.append("- Sensitivity and Specificity are key metrics for diagnostic tools")
         report_lines.append("- PPV and NPV depend on disease prevalence in the population")
         report_lines.append("=" * 80)

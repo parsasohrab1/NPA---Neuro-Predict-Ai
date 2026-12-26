@@ -84,8 +84,7 @@ class TestDataFusionAPI:
         
         response = await test_client.post("/api/v1/data-fusion/generate", json=payload)
         
-        assert response.status_code == 500  # Should return error
-        # The service raises ValueError which becomes 500
+        assert response.status_code == 404
     
     @pytest.mark.asyncio
     async def test_generate_fusion_report_medical_record_not_found(
@@ -99,7 +98,7 @@ class TestDataFusionAPI:
         
         response = await test_client.post("/api/v1/data-fusion/generate", json=payload)
         
-        assert response.status_code == 500  # Should return error
+        assert response.status_code == 404
     
     @pytest.mark.asyncio
     async def test_get_patient_fusion_reports(

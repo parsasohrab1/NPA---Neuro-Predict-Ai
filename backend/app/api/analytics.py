@@ -7,13 +7,16 @@ from fastapi import APIRouter, Depends
 from sqlalchemy import func, select
 from sqlalchemy.ext.asyncio import AsyncSession
 
+from ..core.research import MODEL_WARNING
 from ..core.security import get_current_user
 from ..db.session import get_db
 from ..models.patient import Patient
 from ..models.prediction import Prediction
 from ..models.user import User
+from .patient_access import require_patient
 
 router = APIRouter(prefix="/analytics", tags=["Analytics"])
+patient_router = APIRouter(prefix="/analytics", tags=["Analytics"])
 
 
 @router.get("/population/age-distribution")
@@ -117,7 +120,7 @@ async def get_population_statistics(
     }
 
 
-@router.get("/longitudinal/{patient_id}")
+@patient_router.get("/longitudinal/{patient_id}", dependencies=[Depends(require_patient)])
 async def get_longitudinal_data(
     patient_id: int,
     db: AsyncSession = Depends(get_db),
@@ -144,6 +147,7 @@ async def get_longitudinal_data(
     
     return {
         "patient_id": patient_id,
+        "warning": MODEL_WARNING,
         "timeline": timeline,
         "total_predictions": len(predictions)
     }

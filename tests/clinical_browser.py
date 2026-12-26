@@ -66,6 +66,9 @@ def exercise(browser, width):
     page.locator("#list button").first.click()
     expect(page.locator("meter")).to_have_attribute("value", "0")
     expect(page.locator("#results")).to_contain_text("نتیجه کامل")
+    expect(page.locator(".entry .warning")).to_be_visible()
+    expect(page.locator(".entry .warning")).to_contain_text("مدل اعتبارسنجی نشده")
+    expect(page.locator(".entry")).not_to_contain_text("اطمینان مدل")
     assert page.evaluate("document.documentElement.scrollWidth <= innerWidth")
     assert page.evaluate("localStorage.length + sessionStorage.length") == 0
     mode["case"] = "mismatch"
