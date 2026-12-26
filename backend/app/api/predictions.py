@@ -1,25 +1,26 @@
 """
 AI Prediction API Endpoints
 """
-from fastapi import APIRouter, Depends, HTTPException, status, Query, Request
-from sqlalchemy.ext.asyncio import AsyncSession
-from sqlalchemy import select
 import logging
-from typing import List, Optional, Any
 from datetime import datetime
+from typing import Any, List, Optional
 
-from ..db.session import get_db
-from ..models.user import User
-from ..models.patient import Patient
-from ..models.medical_record import MedicalRecord
-from ..models.prediction import Prediction, DiseaseType
-from ..models.audit import AuditLog
-from ..schemas.prediction import PredictionRequest, PredictionResponse, PredictionReview
+from fastapi import APIRouter, Depends, HTTPException, Query, Request, status
+from sqlalchemy import select
+from sqlalchemy.ext.asyncio import AsyncSession
+
 from ..core.security import require_role
-from ..services.ai_model_service import ai_model_service, ModelUnavailableError
-from ..services.prediction_access import can_access_patient, scoped_predictions
-from ..services.prediction_inputs import build_prediction_inputs, InvalidPredictionInputs
+from ..db.session import get_db
+from ..models.audit import AuditLog
+from ..models.medical_record import MedicalRecord
+from ..models.patient import Patient
+from ..models.prediction import Prediction
+from ..models.user import User
+from ..schemas.prediction import PredictionRequest, PredictionResponse, PredictionReview
+from ..services.ai_model_service import ModelUnavailableError, ai_model_service
 from ..services.clinical_explainability_service import clinical_explainability_service
+from ..services.prediction_access import can_access_patient, scoped_predictions
+from ..services.prediction_inputs import InvalidPredictionInputs, build_prediction_inputs
 
 router = APIRouter(prefix="/predictions", tags=["Predictions"])
 
@@ -34,7 +35,8 @@ def _json_safe_metadata(obj: Any) -> Any:
     return obj
 
 
-@router.post("/", response_model=PredictionResponse, status_code=status.HTTP_201_CREATED)
+@router.post("", response_model=PredictionResponse, status_code=status.HTTP_201_CREATED)
+@router.post("/", response_model=PredictionResponse, status_code=status.HTTP_201_CREATED, include_in_schema=False)
 async def create_prediction(
     request: PredictionRequest,
     http_request: Request,
@@ -85,7 +87,7 @@ async def create_prediction(
             status_code=status.HTTP_422_UNPROCESSABLE_ENTITY,
             detail={"message": "Required prediction inputs are missing or invalid.",
                     "fields": exc.fields},
-        )
+        ) from exc
 
     # Run AI prediction
     try:
@@ -94,13 +96,13 @@ async def create_prediction(
         raise HTTPException(
             status_code=status.HTTP_503_SERVICE_UNAVAILABLE,
             detail="Prediction service unavailable: a trained model is required."
-        )
+        ) from None
     except Exception:
         logging.getLogger(__name__).exception("Prediction failed")
         raise HTTPException(
             status_code=status.HTTP_500_INTERNAL_SERVER_ERROR,
             detail="Prediction failed."
-        )
+        ) from None
     
     # Build clinical explainability (feature importance with clinical labels, cohort comparison, progression)
     try:
@@ -168,7 +170,8 @@ async def create_prediction(
     return new_prediction
 
 
-@router.get("/", response_model=List[PredictionResponse])
+@router.get("", response_model=List[PredictionResponse])
+@router.get("/", response_model=List[PredictionResponse], include_in_schema=False)
 async def get_predictions(
     patient_id: Optional[int] = Query(None),
     skip: int = Query(0, ge=0),

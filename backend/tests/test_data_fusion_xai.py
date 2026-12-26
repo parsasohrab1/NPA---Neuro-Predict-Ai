@@ -219,6 +219,10 @@ class TestDataFusionXAIService:
 
 
 class TestXAIAPIIntegration:
+    @pytest.fixture(autouse=True)
+    def authorized_client(self, test_client, admin_auth_headers):
+        test_client.headers.update(admin_auth_headers)
+
     """Test XAI API integration"""
     
     @pytest.mark.asyncio
