@@ -4,8 +4,8 @@ Model Registry for Versioning and Management
 import json
 import logging
 import math
-from numbers import Real
 from datetime import datetime
+from numbers import Real
 from pathlib import Path
 from typing import Dict, List, Optional
 
