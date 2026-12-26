@@ -38,6 +38,10 @@ def test_imports():
     
     try:
         import tensorflow as tf
+        import keras
+        if keras.backend.backend() != "tensorflow":
+            print("Expected Keras to use the TensorFlow backend")
+            return False
         print(f"✓ TensorFlow {tf.__version__} imported successfully")
     except ImportError as e:
         print(f"✗ TensorFlow import failed: {e}")
@@ -98,11 +102,11 @@ def main():
     
     # Check installed packages
     print("\n=== Installed Packages ===")
-    torch_version = check_package('torch')
-    tf_version = check_package('tensorflow')
-    numpy_version = check_package('numpy')
-    check_package('scikit-learn')
-    
+    packages = ("torch", "torchvision", "tensorflow", "keras", "protobuf", "numpy", "scikit-learn")
+    versions = [check_package(package) for package in packages]
+    if not all(versions):
+        sys.exit(1)
+
     # Test imports
     if not test_imports():
         print("\n❌ Import tests failed!")
@@ -120,15 +124,6 @@ def main():
     print("✓ Compatibility checks passed")
     print("\n✅ All checks passed!")
     
-    # Recommendations
-    print("\n=== Recommendations ===")
-    if torch_version and torch_version.startswith('2.1'):
-        print("⚠ PyTorch 2.1.1 - Consider testing upgrade to 2.5.x")
-    if tf_version and tf_version.startswith('2.15'):
-        print("⚠ TensorFlow 2.15.0 - Consider testing upgrade to 2.18.x")
-    if numpy_version and not numpy_version.startswith('1.26.4'):
-        print("💡 NumPy can be safely updated to 1.26.4 (patch update)")
-
 if __name__ == '__main__':
     main()
 

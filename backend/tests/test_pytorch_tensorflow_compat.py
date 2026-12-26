@@ -6,12 +6,8 @@ import pytest
 import torch
 import numpy as np
 
-try:
-    import tensorflow as tf
-    TF_AVAILABLE = True
-except ImportError:
-    TF_AVAILABLE = False
-    pytest.skip("TensorFlow not available", allow_module_level=True)
+import tensorflow as tf
+import keras
 
 
 class TestPyTorchCompatibility:
@@ -61,7 +57,7 @@ class TestPyTorchCompatibility:
                 nn.ReLU(),
                 nn.Linear(5, 1)
             )
-            new_model.load_state_dict(torch.load(f.name))
+            new_model.load_state_dict(torch.load(f.name, weights_only=True))
             
             # Verify weights are loaded
             assert torch.allclose(
@@ -91,6 +87,26 @@ class TestTensorFlowCompatibility:
         print("✓ TensorFlow tensor creation OK")
 
 
+    def test_keras_train_save_and_reload(self, tmp_path):
+        """Check numerical parity across standalone Keras and tf.keras."""
+        x = np.array([[1.0, 0.0], [0.0, 1.0]], dtype=np.float32)
+        y = np.array([[2.0], [-1.0]], dtype=np.float32)
+        model = keras.Sequential([
+            keras.Input(shape=(2,)),
+            keras.layers.Dense(1, kernel_initializer="zeros", use_bias=False),
+        ])
+        model.compile(optimizer=keras.optimizers.SGD(learning_rate=0.1), loss="mse")
+        loss = model.train_on_batch(x, y)
+        assert np.isfinite(loss)
+        expected = model(x, training=False).numpy()
+        np.testing.assert_allclose(expected, y * 0.1, atol=1e-6)
+
+        path = tmp_path / "synthetic.keras"
+        model.save(path)
+        loaded = tf.keras.models.load_model(path, compile=False, safe_mode=True)
+        np.testing.assert_allclose(loaded(x, training=False).numpy(), expected, atol=1e-6)
+
+
 class TestNumPyCompatibility:
     """Test NumPy compatibility with PyTorch and TensorFlow"""
     
@@ -110,7 +126,6 @@ class TestNumPyCompatibility:
         
         print("✓ PyTorch <-> NumPy interop OK")
     
-    @pytest.mark.skipif(not TF_AVAILABLE, reason="TensorFlow not available")
     def test_tensorflow_numpy_interop(self):
         """Test TensorFlow <-> NumPy interoperability"""
         # TensorFlow to NumPy
@@ -130,7 +145,6 @@ class TestNumPyCompatibility:
     def test_numpy_version(self):
         """Verify NumPy version is compatible"""
         version = np.__version__
-        # NumPy 1.26.x is compatible with both PyTorch 2.1.x and TensorFlow 2.15.x
         assert version.startswith('1.26.'), f"NumPy version {version} should be 1.26.x"
         print(f"✓ NumPy {version} detected and compatible")
 
@@ -168,18 +182,12 @@ class TestVersionCompatibility:
         pytorch_version = torch.__version__
         numpy_version = np.__version__
         
-        if TF_AVAILABLE:
-            tf_version = tf.__version__
-            print(f"Versions: PyTorch {pytorch_version}, TensorFlow {tf_version}, NumPy {numpy_version}")
-        else:
-            print(f"Versions: PyTorch {pytorch_version}, NumPy {numpy_version}")
-        
+        tf_version = tf.__version__
         # Basic compatibility checks
         assert pytorch_version.startswith('2.'), "PyTorch should be 2.x"
         assert numpy_version.startswith('1.26.'), "NumPy should be 1.26.x"
         
-        if TF_AVAILABLE:
-            assert tf_version.startswith('2.'), "TensorFlow should be 2.x"
+        assert tf_version.startswith('2.'), "TensorFlow should be 2.x"
         
         print("✓ Version compatibility OK")
     
@@ -192,9 +200,7 @@ class TestVersionCompatibility:
         from torch import nn, optim
         from torchvision import transforms
         
-        if TF_AVAILABLE:
-            import tensorflow as tf
-            from tensorflow import keras
+        assert keras.backend.backend() == "tensorflow"
         
         print("✓ All imports successful")
 
