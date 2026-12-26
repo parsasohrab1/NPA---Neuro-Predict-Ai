@@ -75,9 +75,8 @@ async def test_cache_expiration():
     await asyncio.sleep(2)
     
     # Should be None after expiration (if Redis is working)
-    # Note: This test may pass even if Redis is not available
     cached_after = await get_cached_response(test_key)
-    # Result depends on Redis availability
+    assert cached_after is None
 
 
 @pytest.mark.asyncio
@@ -94,5 +93,8 @@ async def test_cache_invalidation():
     await invalidate_cache_pattern("test:patient:*")
     
     # Patient keys should be gone, other should remain
-    # Note: This depends on Redis availability
+    assert await get_cached_response("test:patient:1") is None
+    assert await get_cached_response("test:patient:2") is None
+    assert await get_cached_response("test:other:1") == {"data": 3}
+    await cache_service.delete("test", "other:1")
 
