@@ -12,6 +12,27 @@ permissions:
   contents: read
 
 jobs:
+  access-tests:
+    name: Clinical access regression
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+      - name: Run isolated access checks
+        working-directory: backend
+        env:
+          ENVIRONMENT: test
+          DATABASE_URL: sqlite+aiosqlite://
+        run: |
+          grep -Ei '^(fastapi|pydantic(\[email\])?|pydantic-settings|sqlalchemy|python-jose\[cryptography\]|passlib\[bcrypt\]|python-multipart|pytest|pytest-asyncio|httpx|aiosqlite)==' requirements.txt > "$RUNNER_TEMP/access.txt"
+          python -m pip install -r "$RUNNER_TEMP/access.txt"
+          export SECRET_KEY="$(python -c 'import secrets; print(secrets.token_hex(32))')"
+          python -m pytest -c /dev/null --noconftest -q tests/test_auth_registration.py tests/unit/services/test_prediction_access.py
+
   python-security:
     name: Python security tools
     runs-on: ubuntu-latest
@@ -47,8 +68,7 @@ jobs:
 
       - name: pip-audit
         working-directory: backend
-        run: pip-audit -r requirements.txt --format json --output security_reports/pip_audit_report.json
-        continue-on-error: true
+        run: pip-audit --strict -r requirements.txt --format json --output security_reports/pip_audit_report.json
 
       - name: Semgrep (SAST)
         working-directory: backend

@@ -2,7 +2,7 @@
 NeuroPredict-AI Main Application
 FastAPI Backend for Alzheimer's and Parkinson's Disease Prediction
 """
-from fastapi import FastAPI, Request, status, HTTPException
+from fastapi import Depends, FastAPI, Request, status, HTTPException
 from fastapi.middleware.cors import CORSMiddleware
 from fastapi.responses import JSONResponse
 from contextlib import asynccontextmanager
@@ -10,6 +10,7 @@ import logging
 from pathlib import Path
 
 from .core.config import settings
+from .core.security import require_role
 from .db.session import init_db, close_db
 from .core.cache import cache_service
 from .api import (
@@ -184,9 +185,14 @@ app.add_middleware(
 from fastapi.middleware.gzip import GZipMiddleware
 app.add_middleware(GZipMiddleware, minimum_size=1000)
 
-# Cache Middleware for GET responses (patients, predictions, analytics)
-from .middleware.cache_middleware import CacheMiddleware
-app.add_middleware(CacheMiddleware, cache_ttl=300)
+# Authorization must be evaluated on every request, including repeated GETs.
+@app.middleware("http")
+async def prevent_api_caching(request: Request, call_next):
+    response = await call_next(request)
+    if request.url.path.startswith(settings.API_V1_PREFIX):
+        response.headers["Cache-Control"] = "private, no-store"
+    return response
+
 
 # Rate limiting for sensitive endpoints (POST /predictions, POST /auth)
 from .middleware.rate_limit_middleware import RateLimitMiddleware
@@ -309,27 +315,31 @@ async def root():
     }
 
 
-# Include routers
+# Until these additional clinical routers enforce assignment per record,
+# restrict their HTTP endpoints to administrators.
+admin_only = [Depends(require_role("admin"))]
+
 app.include_router(auth.router, prefix=settings.API_V1_PREFIX)
 app.include_router(patients.router, prefix=settings.API_V1_PREFIX)
 app.include_router(predictions.router, prefix=settings.API_V1_PREFIX)
-app.include_router(reports.router, prefix=settings.API_V1_PREFIX)
+app.include_router(reports.router, prefix=settings.API_V1_PREFIX, dependencies=admin_only)
 app.include_router(models.router, prefix=settings.API_V1_PREFIX)
 app.include_router(model_metrics.router, prefix=settings.API_V1_PREFIX)
-app.include_router(analytics.router, prefix=settings.API_V1_PREFIX)
+app.include_router(analytics.router, prefix=settings.API_V1_PREFIX, dependencies=admin_only)
 app.include_router(users.router, prefix=settings.API_V1_PREFIX)
 app.include_router(monitoring.router, prefix=settings.API_V1_PREFIX)
 app.include_router(websocket.router, prefix=settings.API_V1_PREFIX)
-app.include_router(mock_data.router, prefix=settings.API_V1_PREFIX)  # Mock data for development
+if settings.ENVIRONMENT in {"development", "test"} and settings.ALLOW_MOCK_PREDICTIONS:
+    app.include_router(mock_data.router, prefix=settings.API_V1_PREFIX, dependencies=admin_only)
 app.include_router(optimization.router, prefix=settings.API_V1_PREFIX)
-app.include_router(disease_tracking.router, prefix=settings.API_V1_PREFIX)
-app.include_router(data_monitoring.router, prefix=settings.API_V1_PREFIX)
+app.include_router(disease_tracking.router, prefix=settings.API_V1_PREFIX, dependencies=admin_only)
+app.include_router(data_monitoring.router, prefix=settings.API_V1_PREFIX, dependencies=admin_only)
 app.include_router(admin.router, prefix=settings.API_V1_PREFIX)
-app.include_router(longitudinal.router, prefix=settings.API_V1_PREFIX)
-app.include_router(data_fusion.router, prefix=settings.API_V1_PREFIX)
-app.include_router(imaging.router, prefix=settings.API_V1_PREFIX)
-app.include_router(analysis_3d.router, prefix=settings.API_V1_PREFIX)
-app.include_router(backup.router, prefix=settings.API_V1_PREFIX)
+app.include_router(longitudinal.router, prefix=settings.API_V1_PREFIX, dependencies=admin_only)
+app.include_router(data_fusion.router, prefix=settings.API_V1_PREFIX, dependencies=admin_only)
+app.include_router(imaging.router, prefix=settings.API_V1_PREFIX, dependencies=admin_only)
+app.include_router(analysis_3d.router, prefix=settings.API_V1_PREFIX, dependencies=admin_only)
+app.include_router(backup.router, prefix=settings.API_V1_PREFIX, dependencies=admin_only)
 app.include_router(privacy.router, prefix=settings.API_V1_PREFIX)
 app.include_router(security.router, prefix=settings.API_V1_PREFIX)
 app.include_router(ops.router, prefix=settings.API_V1_PREFIX)
@@ -341,20 +351,20 @@ app.include_router(legal.router, prefix=settings.API_V1_PREFIX)
 app.include_router(products.router, prefix=settings.API_V1_PREFIX)
 app.include_router(support.router, prefix=settings.API_V1_PREFIX)
 app.include_router(rum.router, prefix=settings.API_V1_PREFIX)
-app.include_router(comments.router, prefix=settings.API_V1_PREFIX)
+app.include_router(comments.router, prefix=settings.API_V1_PREFIX, dependencies=admin_only)
 app.include_router(system.router, prefix=settings.API_V1_PREFIX)
 logger.info("All routers registered")
 
 # Integration routers (optional)
 if _integration_hub:
-    app.include_router(_integration_hub.router, prefix=settings.API_V1_PREFIX)
+    app.include_router(_integration_hub.router, prefix=settings.API_V1_PREFIX, dependencies=admin_only)
 
 if _integration:
     fhir, pacs, ehr, hl7v2, devices = _integration
-    app.include_router(fhir.router, prefix=settings.API_V1_PREFIX)
-    app.include_router(pacs.router, prefix=settings.API_V1_PREFIX)
-    app.include_router(ehr.router, prefix=settings.API_V1_PREFIX)
-    app.include_router(hl7v2.router, prefix=settings.API_V1_PREFIX)
+    app.include_router(fhir.router, prefix=settings.API_V1_PREFIX, dependencies=admin_only)
+    app.include_router(pacs.router, prefix=settings.API_V1_PREFIX, dependencies=admin_only)
+    app.include_router(ehr.router, prefix=settings.API_V1_PREFIX, dependencies=admin_only)
+    app.include_router(hl7v2.router, prefix=settings.API_V1_PREFIX, dependencies=admin_only)
     app.include_router(devices.router, prefix=settings.API_V1_PREFIX)
 
 # Streaming routers (optional)
