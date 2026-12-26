@@ -17,7 +17,6 @@ sys.path.insert(0, str(Path(__file__).parent.parent))
 import torch
 from app.services.training import DataLoader, ModelTrainer, ModelEvaluator, ModelRegistry
 from app.services.ai_model_service import MultiModalNeuralNetwork
-from app.core.config import settings
 
 # Configure logging
 logging.basicConfig(
@@ -85,6 +84,8 @@ Examples:
                        help='Set active only for explicitly provided, separately reviewed non-demo data; not clinical certification')
     
     args = parser.parse_args()
+    if args.set_active:
+        parser.error("--set-active is prohibited; use the research-only training pipeline")
     
     # Create logs directory
     Path("logs").mkdir(parents=True, exist_ok=True)
@@ -310,19 +311,6 @@ Examples:
     )
     
     logger.info(f"✅ Model registered as version: {version}")
-    
-    # Set as active if requested
-    if args.set_active:
-        registry.set_active_model(version)
-        logger.info(f"✅ Set model version {version} as active")
-        
-        # Copy best model to default location
-        if training_results['best_model_path']:
-            default_model_path = Path(settings.ENSEMBLE_MODEL_PATH)
-            default_model_path.parent.mkdir(parents=True, exist_ok=True)
-            import shutil
-            shutil.copy(training_results['best_model_path'], default_model_path)
-            logger.info(f"📋 Copied model to default location: {default_model_path}")
     
     # Final summary
     logger.info("=" * 80)

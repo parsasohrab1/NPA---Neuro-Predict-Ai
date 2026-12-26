@@ -9,10 +9,11 @@ from typing import Dict, Optional, Tuple
 import numpy as np
 import pandas as pd
 import torch
-from sklearn.model_selection import GroupShuffleSplit, train_test_split
 from sklearn.preprocessing import StandardScaler
 from torch.utils.data import DataLoader as TorchDataLoader
 from torch.utils.data import Dataset
+
+from .research_split import dual_labels, holdout_indices, require_patient_ids
 
 logger = logging.getLogger(__name__)
 
@@ -77,7 +78,7 @@ class DataLoader:
             raise FileNotFoundError(f"Data file not found: {csv_path}")
         
         logger.info(f"Loading data from {csv_path}")
-        df = pd.read_csv(csv_path)
+        df = pd.read_csv(csv_path, dtype={"patient_id": "string"})
         logger.info(f"Loaded {len(df)} samples")
         
         return df
@@ -94,17 +95,8 @@ class DataLoader:
         """
         logger.info("Preprocessing data...")
 
-        # Track patient_id (when present) so split_data() can split by patient
-        # instead of by row — a patient with multiple visits must land entirely
-        # in one split, or the model leaks identity-specific signal from
-        # train into test.
-        self.last_patient_ids = df['patient_id'].values if 'patient_id' in df.columns else None
-        if self.last_patient_ids is None:
-            logger.warning(
-                "No 'patient_id' column found. Falling back to row-level splitting, "
-                "which risks train/val/test leakage if any patient contributes more "
-                "than one row (e.g. multiple visits)."
-            )
+        # No fallback: participant IDs and labels are mandatory.
+        self.last_patient_ids = require_patient_ids(df.get("patient_id"), len(df))
 
         # Extract features (same as in ai_model_service.py)
         features_list = []
@@ -161,24 +153,8 @@ class DataLoader:
             *[f'imaging_feature_{i}' for i in range(32)]
         ]
         
-        # Extract labels from diagnosis column
-        # Label encoding: Normal=0, Alzheimer=1, Parkinson=2
-        diagnosis_map = {
-            'Normal': 0,
-            'Alzheimer': 1,
-            'Parkinson': 2,
-            'normal': 0,
-            'alzheimer': 1,
-            'parkinson': 2
-        }
-        
-        # Create binary labels for Alzheimer's (1 if Alzheimer, 0 otherwise)
-        diagnoses = df['diagnosis'].map(diagnosis_map)
-        if diagnoses.isna().any():
-            raise ValueError("Missing or unsupported diagnosis in training data")
-        alzheimer_labels = (diagnoses == 1).astype(float).values
-        parkinson_labels = (diagnoses == 2).astype(float).values
-        
+        alzheimer_labels, parkinson_labels = dual_labels(df)
+
         logger.info(f"Features shape: {features.shape}")
         logger.info(f"Alzheimer labels - Positive: {alzheimer_labels.sum()}, Negative: {len(alzheimer_labels) - alzheimer_labels.sum()}")
         logger.info(f"Parkinson labels - Positive: {parkinson_labels.sum()}, Negative: {len(parkinson_labels) - parkinson_labels.sum()}")
@@ -202,61 +178,24 @@ class DataLoader:
             test_ratio: Ratio for test set
             random_state: Random seed
             patient_ids: Per-row patient identifier. If omitted, falls back to
-                self.last_patient_ids (set by preprocess_data). When available,
-                all rows for a given patient are kept in the same split — this
-                is a group split, not a per-row split.
+                self.last_patient_ids (set by preprocess_data). Required. All
+                rows for a patient are kept in the same split.
 
         Returns:
             Dictionary with train, val, test splits
         """
-        assert abs(train_ratio + val_ratio + test_ratio - 1.0) < 1e-6, "Ratios must sum to 1.0"
-
-        logger.info(f"Splitting data: Train={train_ratio}, Val={val_ratio}, Test={test_ratio}")
-
-        if patient_ids is None:
-            patient_ids = self.last_patient_ids
-
-        if patient_ids is not None:
-            n_unique_patients = len(np.unique(patient_ids))
-            logger.info(f"Splitting by patient_id ({n_unique_patients} unique patients) to prevent leakage")
-
-            # First split: train + val vs test, grouped by patient
-            gss = GroupShuffleSplit(n_splits=1, test_size=test_ratio, random_state=random_state)
-            temp_idx, test_idx = next(gss.split(features, alzheimer_labels, groups=patient_ids))
-
-            # Second split: train vs val, grouped by patient (within the remaining group)
-            val_size = val_ratio / (train_ratio + val_ratio)
-            gss_val = GroupShuffleSplit(n_splits=1, test_size=val_size, random_state=random_state)
-            train_rel_idx, val_rel_idx = next(
-                gss_val.split(features[temp_idx], alzheimer_labels[temp_idx], groups=patient_ids[temp_idx])
-            )
-            train_idx = temp_idx[train_rel_idx]
-            val_idx = temp_idx[val_rel_idx]
-
-            assert set(np.unique(patient_ids[train_idx])).isdisjoint(patient_ids[val_idx]), \
-                "Patient leakage between train and val"
-            assert set(np.unique(patient_ids[train_idx])).isdisjoint(patient_ids[test_idx]), \
-                "Patient leakage between train and test"
-            assert set(np.unique(patient_ids[val_idx])).isdisjoint(patient_ids[test_idx]), \
-                "Patient leakage between val and test"
-
-            X_train, X_val, X_test = features[train_idx], features[val_idx], features[test_idx]
-            y_alz_train, y_alz_val, y_alz_test = alzheimer_labels[train_idx], alzheimer_labels[val_idx], alzheimer_labels[test_idx]
-            y_park_train, y_park_val, y_park_test = parkinson_labels[train_idx], parkinson_labels[val_idx], parkinson_labels[test_idx]
-        else:
-            # No patient identifier available — fall back to stratified row-level
-            # split (see the warning logged in preprocess_data about leakage risk).
-            test_size = test_ratio
-            X_temp, X_test, y_alz_temp, y_alz_test, y_park_temp, y_park_test = train_test_split(
-                features, alzheimer_labels, parkinson_labels,
-                test_size=test_size, random_state=random_state, stratify=alzheimer_labels
-            )
-
-            val_size = val_ratio / (train_ratio + val_ratio)
-            X_train, X_val, y_alz_train, y_alz_val, y_park_train, y_park_val = train_test_split(
-                X_temp, y_alz_temp, y_park_temp,
-                test_size=val_size, random_state=random_state, stratify=y_alz_temp
-            )
+        if abs(train_ratio + val_ratio + test_ratio - 1.0) >= 1e-6:
+            raise ValueError("Ratios must sum to 1.0")
+        ids = require_patient_ids(
+            self.last_patient_ids if patient_ids is None else patient_ids, len(features)
+        )
+        train_idx, val_idx, test_idx = holdout_indices(
+            ids, alzheimer_labels, parkinson_labels, test_size=test_ratio,
+            val_size=val_ratio, seed=random_state,
+        )
+        X_train, X_val, X_test = features[train_idx], features[val_idx], features[test_idx]
+        y_alz_train, y_alz_val, y_alz_test = alzheimer_labels[train_idx], alzheimer_labels[val_idx], alzheimer_labels[test_idx]
+        y_park_train, y_park_val, y_park_test = parkinson_labels[train_idx], parkinson_labels[val_idx], parkinson_labels[test_idx]
 
         # Normalize features
         X_train_scaled = self.scaler.fit_transform(X_train)
@@ -284,7 +223,7 @@ class DataLoader:
                 'parkinson_labels': y_park_test
             },
             'scaler': self.scaler,
-            'split_method': 'group_by_patient_id' if patient_ids is not None else 'row_level_fallback',
+            'split_method': 'group_by_patient_id',
             'random_state': random_state
         }
     

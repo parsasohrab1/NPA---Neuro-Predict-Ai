@@ -263,10 +263,9 @@ async def activate_model(
     if ModelRegistry is None:
         raise HTTPException(status_code=400, detail="ModelRegistry unavailable")
     registry = ModelRegistry()
-    ok = registry.set_active_model(body["version"])
-    if not ok:
+    if registry.get_model(body["version"]) is None:
         raise HTTPException(status_code=404, detail="Model version not found")
-    return {"message": "Model activated", "version": body["version"]}
+    raise HTTPException(status_code=409, detail="Model promotion disabled pending independent evaluation")
 
 
 # -------- Audit Logs --------

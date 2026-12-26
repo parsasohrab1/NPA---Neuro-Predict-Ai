@@ -17,7 +17,6 @@ sys.path.insert(0, str(Path(__file__).parent.parent))
 import torch
 from app.services.training import DataLoader, ModelTrainer, ModelEvaluator, ModelRegistry
 from app.services.ai_model_service import MultiModalNeuralNetwork
-from app.core.config import settings
 
 # Configure logging
 logging.basicConfig(
@@ -165,6 +164,8 @@ def main():
                        help='Set trained model as active')
     
     args = parser.parse_args()
+    if args.set_active:
+        parser.error("--set-active is prohibited; use the research-only training pipeline")
     
     # Create directories
     output_dir = Path(args.output_dir) if args.output_dir else Path("data/synthetic")
@@ -228,7 +229,7 @@ def main():
     model.to(device)
     
     # Initialize trainer
-    model_dir = Path("models")
+    model_dir = Path(__file__).resolve().parents[2] / "models" / "local" / "synthetic_training"
     trainer = ModelTrainer(model, device, model_dir=model_dir)
     
     # Train model
@@ -281,18 +282,6 @@ def main():
         version=f"synthetic_{datetime.now().strftime('%Y%m%d_%H%M%S')}",
         description=f"Model trained on {args.samples} synthetic samples"
     )
-    
-    # Set as active if requested
-    if args.set_active:
-        registry.set_active_model(version)
-        logger.info(f"Set model version {version} as active")
-        
-        # Copy to default location
-        if training_results['best_model_path']:
-            default_model_path = Path(settings.ENSEMBLE_MODEL_PATH)
-            import shutil
-            shutil.copy(training_results['best_model_path'], default_model_path)
-            logger.info(f"Copied model to default location: {default_model_path}")
     
     logger.info("=" * 80)
     logger.info("TRAINING COMPLETE!")

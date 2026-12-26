@@ -40,7 +40,7 @@ def frame_matrix(frame):
     import pandas as pd
     result = frame.copy()
     if "gender_encoded" not in result and "gender" in result:
-        result["gender_encoded"] = (result["gender"] == "male").astype(float)
+        result["gender_encoded"] = (result["gender"].astype("string").str.strip().str.lower().isin(["male", "m"])).astype(float)
     cols = []
     for name in FEATURE_NAMES:
         if name in result and name != "padding_feature_0":

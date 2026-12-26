@@ -5,6 +5,7 @@ Model Training Service
 import json
 import logging
 import pickle
+from copy import deepcopy
 from pathlib import Path
 from typing import Dict, List, Optional, Sequence, Tuple
 
@@ -14,13 +15,13 @@ import pandas as pd
 import torch
 import torch.nn as nn
 import torch.optim as optim
-from sklearn.model_selection import GroupShuffleSplit, StratifiedGroupKFold, StratifiedKFold
 from sklearn.preprocessing import RobustScaler
 from torch.utils.data import DataLoader, Dataset
 
 from ...core.config import settings
 from ..ai_model_service import MultiModalNeuralNetwork
 from ..feature_preprocessing import fit_training_scaler, frame_matrix, save_preprocessing
+from .research_split import dual_labels, fold_indices, holdout_indices, require_patient_ids
 
 logger = logging.getLogger(__name__)
 
@@ -51,7 +52,8 @@ class ModelTrainer:
     def __init__(self, 
                  input_dim: int = 50,
                  hidden_dims: Sequence[int] = (256, 128, 64),
-                 device: Optional[torch.device] = None):
+                 device: Optional[torch.device] = None,
+                 models_dir: Optional[Path] = None):
         self.input_dim = input_dim
         self.hidden_dims = list(hidden_dims)
         self.device = device or torch.device("cuda" if torch.cuda.is_available() else "cpu")
@@ -71,7 +73,7 @@ class ModelTrainer:
         self.pos_weights: Dict[str, float] = {}
         
         # Create models directory
-        self.models_dir = Path(settings.MODELS_DIR if hasattr(settings, 'MODELS_DIR') else "models")
+        self.models_dir = Path(models_dir) if models_dir is not None else Path(settings.MODELS_DIR) / "local" / "research"
         self.models_dir.mkdir(parents=True, exist_ok=True)
         
         logger.info(f"ModelTrainer initialized on device: {self.device}")
@@ -85,16 +87,15 @@ class ModelTrainer:
         if self.input_dim != 50:
             raise ValueError("The clinical feature schema requires input_dim=50")
         X = frame_matrix(df)
-        y_alzheimer = df['alzheimer_label'].values.astype(np.float32) if 'alzheimer_label' in df.columns else np.zeros(len(df), dtype=np.float32)
-        y_parkinson = df['parkinson_label'].values.astype(np.float32) if 'parkinson_label' in df.columns else np.zeros(len(df), dtype=np.float32)
-        X = np.nan_to_num(X, nan=0.0, posinf=1.0, neginf=0.0)
+        y_alzheimer, y_parkinson = dual_labels(df)
         return X, y_alzheimer, y_parkinson
 
     def prepare_data(self,
                     data_path: str,
                     test_size: float = 0.2,
                     val_size: float = 0.1,
-                    random_seed: int = 42) -> Tuple[DataLoader, DataLoader, DataLoader]:
+                    random_seed: int = 42,
+                    batch_size: int = 32) -> Tuple[DataLoader, DataLoader, DataLoader]:
         """
         Load and prepare training data
         
@@ -107,64 +108,32 @@ class ModelTrainer:
         Returns:
             Tuple of (train_loader, val_loader, test_loader)
         """
+        if batch_size < 2:
+            raise ValueError("Training batch size must be at least 2")
         logger.info(f"Loading data from {data_path}")
 
         # Load data
-        df = pd.read_csv(data_path)
+        df = pd.read_csv(data_path, dtype={"patient_id": "string"})
         logger.info(f"Loaded {len(df)} samples")
 
-        patient_ids = df['patient_id'].values if 'patient_id' in df.columns else None
-        if patient_ids is None:
-            logger.warning(
-                "No 'patient_id' column found. Falling back to row-level splitting, "
-                "which risks train/val/test leakage if any patient contributes more "
-                "than one row (e.g. multiple visits)."
-            )
-
-        # Extract features and labels (shared with cross_validate())
+        patient_ids = require_patient_ids(df.get("patient_id"), len(df))
         X, y_alzheimer, y_parkinson = self._extract_features_labels(df)
-
-        # Split data
         np.random.seed(random_seed)
         torch.manual_seed(random_seed)
         self.last_seed = random_seed
-
-        n_total = len(X)
-
-        if patient_ids is not None:
-            n_unique_patients = len(np.unique(patient_ids))
-            logger.info(f"Splitting by patient_id ({n_unique_patients} unique patients) to prevent leakage")
-
-            gss_test = GroupShuffleSplit(n_splits=1, test_size=test_size, random_state=random_seed)
-            temp_indices, test_indices = next(gss_test.split(X, y_alzheimer, groups=patient_ids))
-
-            val_fraction_of_temp = val_size / (1.0 - test_size)
-            gss_val = GroupShuffleSplit(n_splits=1, test_size=val_fraction_of_temp, random_state=random_seed)
-            train_rel, val_rel = next(
-                gss_val.split(X[temp_indices], y_alzheimer[temp_indices], groups=patient_ids[temp_indices])
-            )
-            train_indices = temp_indices[train_rel]
-            val_indices = temp_indices[val_rel]
-
-            assert set(np.unique(patient_ids[train_indices])).isdisjoint(patient_ids[val_indices]), \
-                "Patient leakage between train and val"
-            assert set(np.unique(patient_ids[train_indices])).isdisjoint(patient_ids[test_indices]), \
-                "Patient leakage between train and test"
-            assert set(np.unique(patient_ids[val_indices])).isdisjoint(patient_ids[test_indices]), \
-                "Patient leakage between val and test"
-
-            self.split_method = 'group_by_patient_id'
-        else:
-            n_test = int(n_total * test_size)
-            n_val = int(n_total * val_size)
-            n_train = n_total - n_test - n_val
-
-            indices = np.random.permutation(n_total)
-            train_indices = indices[:n_train]
-            val_indices = indices[n_train:n_train + n_val]
-            test_indices = indices[n_train + n_val:]
-
-            self.split_method = 'row_level_fallback'
+        train_indices, val_indices, test_indices = holdout_indices(
+            patient_ids, y_alzheimer, y_parkinson,
+            test_size=test_size, val_size=val_size, seed=random_seed,
+        )
+        self.split_method = "group_by_patient_id"
+        # Retain row indices only in memory. CV uses training subjects only.
+        self.training_rows = train_indices.copy()
+        self.validation_rows = val_indices.copy()
+        self.test_rows = test_indices.copy()
+        self.split_patient_counts = {
+            key: len(set(patient_ids[indices]))
+            for key, indices in zip(("train", "val", "test"), (train_indices, val_indices, test_indices))
+        }
 
         # Fit on training data only. Holdout rows never influence preprocessing.
         self.scaler, X = fit_training_scaler(X, train_indices)
@@ -206,9 +175,10 @@ class ModelTrainer:
         )
         
         # Create data loaders
-        train_loader = DataLoader(train_dataset, batch_size=32, shuffle=True, num_workers=2)
-        val_loader = DataLoader(val_dataset, batch_size=32, shuffle=False, num_workers=2)
-        test_loader = DataLoader(test_dataset, batch_size=32, shuffle=False, num_workers=2)
+        train_loader = DataLoader(train_dataset, batch_size=batch_size, shuffle=True, num_workers=0,
+                                  drop_last=len(train_dataset) % batch_size == 1)
+        val_loader = DataLoader(val_dataset, batch_size=batch_size, shuffle=False, num_workers=0)
+        test_loader = DataLoader(test_dataset, batch_size=batch_size, shuffle=False, num_workers=0)
         
         logger.info(
             f"Data split ({self.split_method}, seed={random_seed}): "
@@ -383,6 +353,9 @@ class ModelTrainer:
         Returns:
             Dictionary with training history and best metrics
         """
+        self.best_model_state = None
+        self.best_metrics = {}
+        self.training_history = []
         if self.model is None:
             self.create_model()
 
@@ -424,7 +397,7 @@ class ModelTrainer:
             # Save best model
             if val_metrics['loss'] < best_val_loss:
                 best_val_loss = val_metrics['loss']
-                self.best_model_state = self.model.state_dict().copy()
+                self.best_model_state = deepcopy(self.model.state_dict())
                 self.best_metrics = val_metrics.copy()
                 patience_counter = 0
                 
@@ -464,42 +437,20 @@ class ModelTrainer:
                        n_splits: int = 5,
                        epochs: int = 30,
                        learning_rate: float = 0.001,
-                       random_seed: int = 42) -> Dict:
-        """
-        K-fold cross-validation, grouped by patient_id and stratified by the
-        Alzheimer's label, so no single train/val/test split can make the
-        reported metrics look better (or worse) than the model actually is.
-
-        A single split is cheap to get lucky (or unlucky) on with a dataset this
-        small; folding over the whole dataset and reporting mean +/- std is what
-        makes the eventual go/no-go registry decision (see ModelRegistry.
-        passes_quality_gate) trustworthy.
-
-        Falls back to plain StratifiedKFold (no grouping) if patient_id is
-        missing — with the same leakage caveat as prepare_data().
-
-        Returns:
-            Dict with per-fold metrics, per-metric mean/std, and the seed used
-            for the fold assignment (for reproducibility).
-        """
-        logger.info(f"Loading data from {data_path} for {n_splits}-fold cross-validation")
-        df = pd.read_csv(data_path)
+                       random_seed: int = 42,
+                       training_rows: Optional[np.ndarray] = None,
+                       batch_size: int = 32) -> Dict:
+        """Exploratory grouped CV. Pass locked training indices for a holdout run."""
+        if batch_size < 2:
+            raise ValueError("Training batch size must be at least 2")
+        df = pd.read_csv(data_path, dtype={"patient_id": "string"})
+        if training_rows is not None:
+            df = df.iloc[training_rows].reset_index(drop=True)
         X, y_alzheimer, y_parkinson = self._extract_features_labels(df)
-        patient_ids = df['patient_id'].values if 'patient_id' in df.columns else None
-
-        if patient_ids is not None:
-            splitter = StratifiedGroupKFold(n_splits=n_splits, shuffle=True, random_state=random_seed)
-            split_iter = splitter.split(X, y_alzheimer, groups=patient_ids)
-            split_method = 'stratified_group_k_fold'
-        else:
-            logger.warning(
-                "No 'patient_id' column found. Cross-validating with plain "
-                "StratifiedKFold, which risks train/val leakage if any patient "
-                "contributes more than one row."
-            )
-            splitter = StratifiedKFold(n_splits=n_splits, shuffle=True, random_state=random_seed)
-            split_iter = splitter.split(X, y_alzheimer)
-            split_method = 'stratified_k_fold_row_level'
+        patient_ids = require_patient_ids(df.get("patient_id"), len(df))
+        split_iter = fold_indices(patient_ids, y_alzheimer, y_parkinson,
+                                  n_splits=n_splits, seed=random_seed)
+        split_method = "joint_stratified_patient_k_fold"
 
         fold_metrics: List[Dict] = []
         for fold_idx, (train_idx, val_idx) in enumerate(split_iter, start=1):
@@ -516,14 +467,17 @@ class ModelTrainer:
 
             train_loader = DataLoader(
                 NeuroDataset(X_train, y_alzheimer[train_idx], y_parkinson[train_idx]),
-                batch_size=32, shuffle=True
+                batch_size=batch_size, shuffle=True,
+                drop_last=len(train_idx) % batch_size == 1
             )
             val_loader = DataLoader(
                 NeuroDataset(X_val, y_alzheimer[val_idx], y_parkinson[val_idx]),
-                batch_size=32, shuffle=False
+                batch_size=batch_size, shuffle=False
             )
 
             # Fresh model per fold — folds must not share learned weights.
+            torch.manual_seed(random_seed + fold_idx)
+            np.random.seed(random_seed + fold_idx)
             self.create_model()
             result = self.train(
                 train_loader, val_loader,
@@ -574,6 +528,8 @@ class ModelTrainer:
             'split_method': self.split_method,
             'pos_weights': self.pos_weights,
             **(metadata or {}),
+            'scope': 'research',
+            'not_for_clinical_use': True,
         }
         metadata_path = self.models_dir / filename.replace('.pth', '_metadata.json')
         with open(metadata_path, 'w') as f:
