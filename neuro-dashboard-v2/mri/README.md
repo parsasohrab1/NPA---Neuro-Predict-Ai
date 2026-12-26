@@ -20,10 +20,10 @@ From the dashboard source directory, install Python dependencies and run
 ```sh
 python3 -m pip install nibabel numpy pillow
 python3 mri/fetch_mri.py
-python3 build.py
+python3 scripts/build.py
 ```
 
 The original NIfTI is downloaded to `mri/raw/` and verified by SHA-256.
 It is excluded from Git to avoid redistributing a full head image. The
-dashboard embeds one display-only superior slice, with intensity scaling
+dashboard embeds one display-only superior slice in `src/data/mri-preview.js`, with intensity scaling
 and in-plane aspect correction. It is not a segmentation or clinical result.

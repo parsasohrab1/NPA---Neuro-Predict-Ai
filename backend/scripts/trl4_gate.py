@@ -2,7 +2,7 @@
 """TRL-4 gate: laboratory breadboard evidence only.
 
 Exit 0 when the integrated component has been validated in the laboratory.
-Passing this gate is not a clinical or TRL 5 claim. See docs/TRL4_READINESS.md.
+Passing this gate is not a clinical or TRL 5 claim. See docs/regulatory/TRL4_READINESS.md.
 """
 import json
 import sys
@@ -82,7 +82,7 @@ def main() -> int:
     for name, passed in results:
         print(f"{'PASS' if passed else 'FAIL'}  {name}")
         ok = ok and passed
-    print("\nTRL 4 laboratory evidence:", "COMPLETE" if ok else "NOT YET (see docs/TRL4_READINESS.md)")
+    print("\nTRL 4 laboratory evidence:", "COMPLETE" if ok else "NOT YET (see docs/regulatory/TRL4_READINESS.md)")
     print("This gate does not establish clinical validity or TRL 5.")
     return 0 if ok else 1
 

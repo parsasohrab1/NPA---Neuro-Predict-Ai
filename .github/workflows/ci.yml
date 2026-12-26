@@ -55,6 +55,12 @@ jobs:
           cache: "pip"
           cache-dependency-path: backend/requirements.txt
 
+      - name: Validate migration history (offline)
+        run: python backend/scripts/database/validate_migration_history.py
+
+      - name: Test migration URL and graph logic (offline)
+        run: python -m unittest discover -s backend/tests/unit -p 'test_migration_*.py'
+
       - name: Install backend dependencies
         working-directory: backend
         run: |
@@ -62,6 +68,9 @@ jobs:
           pip install -r requirements.txt
           pip install ruff bandit
           pipx install pip-audit
+
+      - name: Check canonical Alembic head
+        run: alembic -c backend/alembic.ini heads
 
       - name: Lint (ruff)
         working-directory: backend
@@ -173,23 +182,36 @@ jobs:
           file: ./backend/Dockerfile
           push: false
           tags: neuropredict/backend:ci-${{ github.sha }}
-      - name: Build frontend image
-        uses: docker/build-push-action@v5
+
+  research-browser:
+    name: Research dashboard in Chromium
+    needs: frontend
+    runs-on: ubuntu-latest
+    timeout-minutes: 12
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
         with:
-          context: ./frontend
-          file: ./frontend/Dockerfile
-          push: false
-          tags: neuropredict/frontend:ci-${{ github.sha }}
-      - name: Build admin-dashboard image
-        uses: docker/build-push-action@v5
-        with:
-          context: ./admin-dashboard
-          file: ./admin-dashboard/Dockerfile
-          push: false
-          tags: neuropredict/admin:ci-${{ github.sha }}
+          node-version: "22"
+          cache: npm
+          cache-dependency-path: tests/e2e/package-lock.json
+      - name: Start only the static dashboard and wait for health
+        run: docker compose up -d --wait --wait-timeout 90 dashboard
+      - name: Exercise the dashboard served by Compose
+        working-directory: tests/e2e
+        env:
+          FRONTEND_URL: http://127.0.0.1:3000
+        run: |
+          npm ci
+          npx playwright install --with-deps chromium
+          npx playwright test dashboard.spec.ts --project=chromium
+      - name: Stop the test container
+        if: always()
+        run: docker compose down
 
   e2e-playwright:
-    name: E2E (Playwright)
+    name: Legacy clinician app E2E (requires restored sources)
+    if: vars.LEGACY_CLINICIAN_E2E == 'true'
     runs-on: ubuntu-latest
     needs: [backend, frontend]
     timeout-minutes: 30
@@ -287,7 +309,7 @@ jobs:
 
       - name: Run Playwright E2E tests
         working-directory: tests/e2e
-        run: npx playwright test --config=playwright.config.ts --project=chromium
+        run: npx playwright test auth.spec.ts patients.spec.ts predictions.spec.ts --config=playwright.config.ts --project=chromium
 
       - name: Upload Playwright report
         if: always()

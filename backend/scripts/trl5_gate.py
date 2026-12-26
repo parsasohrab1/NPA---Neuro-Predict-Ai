@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""TRL-5 gate: checks measured evidence against docs/TRL5_READINESS.md criteria.
+"""TRL-5 gate: checks measured evidence against docs/regulatory/TRL5_READINESS.md criteria.
 
 Stdlib only. Exit 0 only if every machine-checkable criterion passes.
 """
@@ -44,7 +44,7 @@ def main() -> int:
     for name, passed in results:
         print(f"{'PASS' if passed else 'FAIL'}  {name}")
         ok &= passed
-    print("\nTRL 5 evidence:", "COMPLETE" if ok else "NOT YET (see docs/TRL5_READINESS.md)")
+    print("\nTRL 5 evidence:", "COMPLETE" if ok else "NOT YET (see docs/regulatory/TRL5_READINESS.md)")
     return 0 if ok else 1
 
 

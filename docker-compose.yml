@@ -1,7 +1,5 @@
-version: '3.8'
-
-# Core stack (always): postgres, redis, backend, frontend, admin-dashboard.
-# Host ports: Frontend 3000 | Admin 3001 | Backend 8001 (container backend listens on 8000)
+# Local development. The dashboard can run alone without patient services.
+# docker compose up -d dashboard
 # Optional profiles:
 #   --profile observability → Prometheus + Grafana
 #   --profile elk           → Elasticsearch + Logstash + Kibana
@@ -17,7 +15,7 @@ services:
       POSTGRES_USER: postgres
       POSTGRES_PASSWORD: postgres
     ports:
-      - "5432:5432"
+      - "127.0.0.1:5432:5432"
     volumes:
       - postgres_data:/var/lib/postgresql/data
     healthcheck:
@@ -43,7 +41,7 @@ services:
     image: redis:7-alpine
     container_name: neuropredict-redis
     ports:
-      - "6379:6379"
+      - "127.0.0.1:6379:6379"
     volumes:
       - redis_data:/data
     healthcheck:
@@ -72,9 +70,10 @@ services:
     container_name: neuropredict-backend
     command: uvicorn app.main:app --host 0.0.0.0 --port 8000 --reload
     ports:
-      - "8001:8000"
+      - "127.0.0.1:8001:8000"
     environment:
       - DATABASE_URL=postgresql+asyncpg://postgres:postgres@postgres:5432/neuropredict_db
+      - NPA_DATA_DIR=/app/data
       - REDIS_HOST=redis
       - ENVIRONMENT=development
       - DEBUG=True
@@ -83,7 +82,7 @@ services:
       - ./backend:/app
       - ./models:/app/models
       - ./uploads:/app/uploads
-      - ./data:/app/data
+      - ./data:/app/data:ro
     depends_on:
       postgres:
         condition: service_healthy
@@ -108,75 +107,20 @@ services:
           cpus: '0.5'
           memory: 512M
 
-  # Clinician Frontend
-  frontend:
-    build:
-      context: ./frontend
-      dockerfile: Dockerfile
-    container_name: neuropredict-frontend
+  # Static research bundle only. No patient API credentials or host directory.
+  dashboard:
+    image: nginx:stable-alpine
     ports:
-      - "3000:3000"
-    environment:
-      - VITE_PROXY_TARGET=http://backend:8000
-      - VITE_USE_MOCK_DATA=false
+      - "127.0.0.1:3000:80"
     volumes:
-      - ./frontend:/app
-      - /app/node_modules
-    depends_on:
-      backend:
-        condition: service_healthy
-    restart: unless-stopped
+      - ./neuro-dashboard-v2/dist/neuropredict-dashboard.html:/usr/share/nginx/html/index.html:ro
     healthcheck:
-      test: ["CMD", "curl", "-f", "http://localhost:3000"]
+      test: ["CMD", "wget", "-q", "-O", "/dev/null", "http://127.0.0.1/"]
       interval: 10s
       timeout: 5s
       retries: 5
-      start_period: 30s
     security_opt:
       - no-new-privileges:true
-    deploy:
-      resources:
-        limits:
-          cpus: '1.0'
-          memory: 1G
-        reservations:
-          cpus: '0.25'
-          memory: 256M
-
-  # Admin Dashboard
-  admin-dashboard:
-    build:
-      context: ./admin-dashboard
-      dockerfile: Dockerfile
-    container_name: neuropredict-admin
-    ports:
-      - "3001:3000"
-    environment:
-      - VITE_PROXY_TARGET=http://backend:8000
-    volumes:
-      - ./admin-dashboard:/app
-      - /app/node_modules
-    depends_on:
-      backend:
-        condition: service_healthy
-    restart: unless-stopped
-    healthcheck:
-      test: ["CMD", "curl", "-f", "http://localhost:3000"]
-      interval: 10s
-      timeout: 5s
-      retries: 5
-      start_period: 30s
-    security_opt:
-      - no-new-privileges:true
-    # Resource limits
-    deploy:
-      resources:
-        limits:
-          cpus: '1.0'
-          memory: 1G
-        reservations:
-          cpus: '0.25'
-          memory: 256M
 
   # Prometheus - Metrics Collection
   prometheus:
@@ -186,7 +130,7 @@ services:
     ports:
       - "9090:9090"
     volumes:
-      - ./monitoring/prometheus.yml:/etc/prometheus/prometheus.yml
+      - ./infra/monitoring/prometheus.yml:/etc/prometheus/prometheus.yml
       - prometheus_data:/prometheus
     command:
       - '--config.file=/etc/prometheus/prometheus.yml'
@@ -210,8 +154,8 @@ services:
       - GF_USERS_ALLOW_SIGN_UP=false
     volumes:
       - grafana_data:/var/lib/grafana
-      - ./monitoring/grafana/dashboards:/etc/grafana/provisioning/dashboards
-      - ./monitoring/grafana/datasources:/etc/grafana/provisioning/datasources
+      - ./infra/monitoring/grafana/dashboards:/etc/grafana/provisioning/dashboards
+      - ./infra/monitoring/grafana/datasources:/etc/grafana/provisioning/datasources
     depends_on:
       - prometheus
     restart: unless-stopped
@@ -239,8 +183,8 @@ services:
     image: docker.elastic.co/logstash/logstash:8.11.0
     container_name: neuropredict-logstash
     volumes:
-      - ./monitoring/logstash/pipeline:/usr/share/logstash/pipeline
-      - ./monitoring/logstash/config:/usr/share/logstash/config
+      - ./infra/monitoring/logstash/pipeline:/usr/share/logstash/pipeline
+      - ./infra/monitoring/logstash/config:/usr/share/logstash/config
     ports:
       - "5044:5044"
       - "9600:9600"

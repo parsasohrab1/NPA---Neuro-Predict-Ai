@@ -39,7 +39,7 @@ from app.services.training.validator import ClinicalValidator
 logging.basicConfig(level=logging.INFO, format="%(levelname)s %(message)s")
 logger = logging.getLogger("trl4")
 
-DEFAULT_DATA = ROOT / "data" / "large_dataset" / "synthetic" / "synthetic_patients_complete.csv"
+DEFAULT_DATA = ROOT / "data" / "synthetic" / "large" / "generated" / "synthetic_patients_complete.csv"
 EVIDENCE_PATH = ROOT / "models" / "validation" / "laboratory_trl4.json"
 CHECKPOINT = ROOT / "models" / "laboratory" / "trl4_breadboard.pth"
 DRIFT_PATH = ROOT / "models" / "laboratory" / "drift_state.json"

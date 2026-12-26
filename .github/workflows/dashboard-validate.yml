@@ -1,0 +1,41 @@
+name: Standalone dashboard validation
+
+on:
+  pull_request:
+    paths:
+      - 'neuro-dashboard-v2/**'
+      - '.github/workflows/dashboard-validate.yml'
+  push:
+    branches: [main, develop]
+    paths:
+      - 'neuro-dashboard-v2/**'
+      - '.github/workflows/dashboard-validate.yml'
+
+permissions:
+  contents: read
+
+jobs:
+  dashboard:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    defaults:
+      run:
+        working-directory: neuro-dashboard-v2
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+          cache: npm
+          cache-dependency-path: neuro-dashboard-v2/package-lock.json
+      - name: Verify checked-in outputs
+        run: npm run check
+      - name: Install locked dependencies (without lifecycle scripts)
+        run: npm ci --ignore-scripts --no-audit --no-fund
+      - name: Build and verify portable HTML and Worker
+        run: npm run build && npm run check
+      - name: Test source, portable dashboard and Worker without deployment
+        run: npm test
