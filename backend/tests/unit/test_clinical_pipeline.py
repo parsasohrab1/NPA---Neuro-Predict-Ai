@@ -70,7 +70,11 @@ def test_splits_and_training_batches(tmp_path, grouped):
     loader = DataLoader(str(tmp_path))
     ids = np.repeat(np.arange(60), 2)
     x = np.column_stack((ids, np.arange(len(ids))))
-    splits = loader.split_data(x, ids % 2, 1 - ids % 2, patient_ids=ids if grouped else None)
+    if not grouped:
+        with pytest.raises(ValueError, match="patient_id"):
+            loader.split_data(x, ids % 2, 1 - ids % 2)
+        return
+    splits = loader.split_data(x, ids % 2, 1 - ids % 2, patient_ids=ids)
     batches = loader.create_dataloaders(splits, batch_size=8, shuffle=False)
     groups = []
     for key in ["train", "val", "test"]:
@@ -169,10 +173,14 @@ def test_registry_validation_and_persistence(tmp_path):
         assert not result["registered"]
     assert registry.list_models() == []
     result = registry.register_and_maybe_activate(artifact, {}, scores, version="fixture")
-    assert result["activated"]
+    assert result["registered"] and not result["activated"]
     registry = ModelRegistry(path)
     assert not registry.set_active_model("unknown")
-    assert registry.get_active_model()["is_active"]
+    assert not registry.set_active_model("fixture")
+    assert registry.get_active_model() is None
+    assert not registry.get_model("fixture")["is_active"]
+    with pytest.raises(ValueError, match="Force activation"):
+        registry.register_and_maybe_activate(artifact, {}, scores, force=True)
     assert registry.get_latest_model()["weights_available"]
     artifact.unlink()
     assert not registry.get_model("fixture")["weights_available"]

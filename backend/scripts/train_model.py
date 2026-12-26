@@ -14,7 +14,6 @@ sys.path.insert(0, str(Path(__file__).parent.parent))
 import torch
 from app.services.training import DataLoader, ModelTrainer, ModelEvaluator, ModelRegistry
 from app.services.ai_model_service import MultiModalNeuralNetwork
-from app.core.config import settings
 
 # Configure logging
 logging.basicConfig(
@@ -60,12 +59,14 @@ def main():
                        help='Set this model as active after training')
     
     args = parser.parse_args()
+    if args.set_active:
+        parser.error("--set-active is prohibited; use the research-only training pipeline")
     
     # Create logs directory
     Path("logs").mkdir(parents=True, exist_ok=True)
     
     # Create models directory
-    model_dir = Path(args.model_dir) if args.model_dir else Path("models")
+    model_dir = Path(args.model_dir) if args.model_dir else Path(__file__).resolve().parents[2] / "models" / "local" / "legacy_training"
     model_dir.mkdir(parents=True, exist_ok=True)
     
     logger.info("=" * 80)
@@ -169,18 +170,6 @@ def main():
         version=args.version,
         description=args.description
     )
-    
-    # Set as active if requested
-    if args.set_active:
-        registry.set_active_model(version)
-        logger.info(f"Set model version {version} as active")
-    
-    # Copy best model to default location if it's the active model
-    if args.set_active and training_results['best_model_path']:
-        default_model_path = Path(settings.ENSEMBLE_MODEL_PATH)
-        from app.services.feature_preprocessing import copy_checkpoint
-        copy_checkpoint(training_results['best_model_path'], default_model_path)
-        logger.info(f"Copied model to default location: {default_model_path}")
     
     logger.info("=" * 80)
     logger.info("TRAINING COMPLETE!")

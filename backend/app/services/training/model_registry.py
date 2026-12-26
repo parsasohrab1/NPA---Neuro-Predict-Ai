@@ -4,6 +4,8 @@ Model Registry for Versioning and Management
 import json
 import logging
 import math
+import os
+import tempfile
 from datetime import datetime
 from numbers import Real
 from pathlib import Path
@@ -15,10 +17,7 @@ logger = logging.getLogger(__name__)
 class ModelRegistry:
     """Registry for managing model versions"""
 
-    # Minimum clinical metrics a model must clear before it can become the
-    # active model. Keyed to match ClinicalValidator's flattened output
-    # (e.g. {'alzheimer_auc_roc': ..., 'parkinson_auc_roc': ...}). Callers may
-    # override per-call via register_and_maybe_activate(thresholds=...).
+    # Research screening thresholds; passing them is not clinical approval.
     DEFAULT_QUALITY_THRESHOLDS: Dict[str, float] = {
         'alzheimer_auc_roc': 0.75,
         'parkinson_auc_roc': 0.75,
@@ -44,20 +43,26 @@ class ModelRegistry:
             try:
                 with open(self.registry_path, 'r') as f:
                     return json.load(f)
-            except Exception as e:
-                logger.warning(f"Could not load registry: {e}. Creating new registry.")
-                return {'models': [], 'current_model': None}
+            except (OSError, ValueError) as exc:
+                raise ValueError("Cannot load registry; refusing to overwrite it") from exc
         else:
             return {'models': [], 'current_model': None}
     
     def _save_registry(self):
         """Save registry to file"""
+        # Atomic replacement; propagate failure rather than claiming success.
+        tmp = None
         try:
-            with open(self.registry_path, 'w') as f:
-                json.dump(self.registry, f, indent=2)
-        except Exception as e:
-            logger.error(f"Could not save registry: {e}")
-    
+            with tempfile.NamedTemporaryFile(
+                mode="w", dir=self.registry_path.parent, delete=False, encoding="utf-8"
+            ) as handle:
+                tmp = Path(handle.name)
+                json.dump(self.registry, handle, indent=2, allow_nan=False)
+            os.replace(tmp, self.registry_path)
+        finally:
+            if tmp is not None:
+                tmp.unlink(missing_ok=True)
+
     def register_model(self, model_path: Path, metrics: Dict,
                       version: Optional[str] = None,
                       description: Optional[str] = None) -> str:
@@ -76,13 +81,17 @@ class ModelRegistry:
         if version is None:
             version = datetime.now().strftime("%Y%m%d_%H%M%S")
         
+        if any(m.get('version') == version for m in self.registry['models']):
+            raise ValueError('Model version already exists')
         model_entry = {
             'version': version,
             'model_path': str(model_path),
             'created_at': datetime.now().isoformat(),
             'metrics': metrics,
             'description': description or f"Model trained on {datetime.now().strftime('%Y-%m-%d %H:%M:%S')}",
-            'is_active': False
+            'is_active': False,
+            'scope': 'research',
+            'not_for_clinical_use': True,
         }
         
         self.registry['models'].append(model_entry)
@@ -119,77 +128,22 @@ class ModelRegistry:
                                     description: Optional[str] = None,
                                     thresholds: Optional[Dict] = None,
                                     force: bool = False) -> Dict:
-        """
-        The only sanctioned path from a training run to a live model.
-
-        register_model() and set_active_model() are NOT called automatically
-        after every run — only once `gate_metrics` clears `thresholds` (or a
-        human explicitly overrides via force=True, which is logged as such). A
-        run that fails the gate is neither registered nor activated: it leaves
-        no registry entry, so registry.list_models() only ever shows models
-        that were actually considered fit to serve (or were force-activated,
-        which is visible in the logs).
-
-        Args:
-            gate_metrics: flattened metrics checked against `thresholds`,
-                e.g. {'alzheimer_auc_roc': ..., 'parkinson_auc_roc': ...}
-                (see ClinicalValidator.validate_model()).
-            force: activate despite a failed gate — an explicit human decision,
-                never a default. Still gets registered and logged with the
-                failed checks so the override is auditable.
-
-        Returns:
-            {'version': str | None, 'gate': {...}, 'registered': bool, 'activated': bool}
-        """
+        """Compatibility API: register qualifying research candidates, never activate."""
+        if force:
+            raise ValueError("Force activation is prohibited for research models")
         gate = self.passes_quality_gate(gate_metrics, thresholds)
-
-        if not gate['passed'] and not force:
-            logger.warning(f"Model NOT registered — failed quality gate: {gate['checks']}")
+        if not gate['passed']:
+            logger.warning("Research candidate failed its screening gate")
             return {'version': None, 'gate': gate, 'registered': False, 'activated': False}
-
         version = self.register_model(model_path, metrics, version=version, description=description)
-        self.set_active_model(version)
-
-        if not gate['passed'] and force:
-            logger.warning(
-                f"Model {version} registered and force-activated despite failing "
-                f"quality gate: {gate['checks']}"
-            )
-        else:
-            logger.info(f"Model {version} passed quality gate and is now active: {gate['checks']}")
-
-        return {'version': version, 'gate': gate, 'registered': True, 'activated': True}
+        logger.info("Registered inactive research candidate %s", version)
+        return {'version': version, 'gate': gate, 'registered': True, 'activated': False}
 
     def set_active_model(self, version: str) -> bool:
-        """
-        Set a model version as active
-        
-        Args:
-            version: Model version to activate
-        
-        Returns:
-            True if successful, False otherwise
-        """
-        if not any(model["version"] == version for model in self.registry["models"]):
-            logger.warning("Cannot activate an unknown model version")
-            return False
-
-        # Deactivate all models
-        for model in self.registry['models']:
-            model['is_active'] = False
-        
-        # Activate specified model
-        for model in self.registry['models']:
-            if model['version'] == version:
-                model['is_active'] = True
-                self.registry['current_model'] = version
-                self._save_registry()
-                logger.info(f"Activated model version {version}")
-                return True
-        
-        logger.warning(f"Model version {version} not found")
+        """Promotion is disabled until independent evaluation and approval are implemented."""
+        logger.warning("Model activation for %s is disabled pending independent evaluation", version)
         return False
-    
+
     def get_active_model(self) -> Optional[Dict]:
         """Get the currently active model"""
         if self.registry['current_model']:
