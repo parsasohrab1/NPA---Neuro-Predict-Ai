@@ -7,7 +7,6 @@ import pandas as pd
 import numpy as np
 from datetime import datetime, timedelta
 import random
-import uuid
 from pathlib import Path
 
 print("="*80)

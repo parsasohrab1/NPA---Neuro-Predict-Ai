@@ -5,13 +5,12 @@
 
 const fs = require('fs');
 const path = require('path');
-const { execSync } = require('child_process');
+const { execFileSync } = require('child_process');
 
 // Configuration
 const config = {
     sourceDir: path.join(__dirname, '..', '..', 'docs', 'patent', 'drawings'),
     outputBaseDir: path.join(__dirname, '..', '..', 'docs', 'patent', 'drawings', 'exports'),
-    tempDir: path.join(require('os').tmpdir(), 'mermaid_exports'),
     formats: {
         svg: { width: 2400, height: 1800, scale: 2 },
         png: { dpi: 600, scale: 3 },
@@ -28,34 +27,16 @@ outputDirs.forEach(dir => {
     }
 });
 
-// Create temp directory
-if (!fs.existsSync(config.tempDir)) {
-    fs.mkdirSync(config.tempDir, { recursive: true });
-}
-
-/**
- * Check if Mermaid CLI is installed
- */
 function checkMermaidCLI() {
     try {
-        execSync('mmdc --version', { stdio: 'ignore' });
+        execFileSync('mmdc', ['--version'], { stdio: 'ignore' });
         return true;
-    } catch (error) {
-        console.log('⚠️  Mermaid CLI not found. Installing...');
-        try {
-            execSync('npm install -g @mermaid-js/mermaid-cli', { stdio: 'inherit' });
-            return true;
-        } catch (installError) {
-            console.error('❌ Failed to install Mermaid CLI');
-            console.error('   Please install manually: npm install -g @mermaid-js/mermaid-cli');
-            return false;
-        }
+    } catch {
+        console.error('Install @mermaid-js/mermaid-cli before exporting.');
+        return false;
     }
 }
 
-/**
- * Extract Mermaid code from markdown file
- */
 function extractMermaidCode(filePath) {
     const content = fs.readFileSync(filePath, 'utf-8');
     const mermaidPattern = /```mermaid([\s\S]*?)```/;
@@ -73,8 +54,9 @@ function extractMermaidCode(filePath) {
  */
 function exportToSVG(mermaidFile, outputFile, width, height, scale) {
     try {
-        execSync(
-            `mmdc -i "${mermaidFile}" -o "${outputFile}" -b white -w ${width} -H ${height} -s ${scale}`,
+        execFileSync(
+            'mmdc', ['-i', mermaidFile, '-o', outputFile, '-b', 'white',
+                     '-w', String(width), '-H', String(height), '-s', String(scale)],
             { stdio: 'inherit' }
         );
         return true;
@@ -91,8 +73,9 @@ function exportToPNG(mermaidFile, outputFile, dpi, scale) {
     const height = Math.round(11 * dpi);   // 11 inches
     
     try {
-        execSync(
-            `mmdc -i "${mermaidFile}" -o "${outputFile}" -b white -w ${width} -H ${height} -s ${scale}`,
+        execFileSync(
+            'mmdc', ['-i', mermaidFile, '-o', outputFile, '-b', 'white',
+                     '-w', String(width), '-H', String(height), '-s', String(scale)],
             { stdio: 'inherit' }
         );
         return { success: true, width, height };
@@ -105,7 +88,7 @@ function exportToPNG(mermaidFile, outputFile, dpi, scale) {
  * Export figure to PDF (via PNG conversion)
  */
 function exportToPDF(mermaidFile, outputFile, dpi, scale) {
-    const tempPng = path.join(config.tempDir, path.basename(outputFile, '.pdf') + '.png');
+    const tempPng = path.join(path.dirname(mermaidFile), 'render.png');
     
     // First export to PNG
     const pngResult = exportToPNG(mermaidFile, tempPng, dpi, scale);
@@ -116,13 +99,13 @@ function exportToPDF(mermaidFile, outputFile, dpi, scale) {
     
     // Convert PNG to PDF using ImageMagick if available
     try {
-        execSync(`magick "${tempPng}" -quality 100 "${outputFile}"`, { stdio: 'ignore' });
+        execFileSync('magick', [tempPng, '-quality', '100', outputFile], { stdio: 'ignore' });
         fs.unlinkSync(tempPng); // Cleanup temp file
         return true;
     } catch (error) {
         // Try convert command (older ImageMagick)
         try {
-            execSync(`convert "${tempPng}" -quality 100 "${outputFile}"`, { stdio: 'ignore' });
+            execFileSync('convert', [tempPng, '-quality', '100', outputFile], { stdio: 'ignore' });
             fs.unlinkSync(tempPng);
             return true;
         } catch (convertError) {
@@ -150,10 +133,23 @@ function exportFigure(figurePath, figureName, format) {
         return false;
     }
     
-    // Save to temporary file
-    const tempFile = path.join(config.tempDir, `${figureName}.mmd`);
-    fs.writeFileSync(tempFile, mermaidCode, 'utf-8');
-    
+    if (!figureName || /[\\/\0]/.test(figureName)) return false;
+    if (format.toLowerCase() === 'all') {
+        return ['svg', 'png', 'pdf']
+            .map(type => exportFigure(figurePath, figureName, type))
+            .every(Boolean);
+    }
+    const dir = fs.mkdtempSync(path.join(require('os').tmpdir(), 'mermaid-'));
+    try {
+        const input = path.join(dir, 'diagram.mmd');
+        fs.writeFileSync(input, mermaidCode, { flag: 'wx', mode: 0o600 });
+        return render(input, figureName, format);
+    } finally {
+        fs.rmSync(dir, { recursive: true, force: true });
+    }
+}
+
+function render(tempFile, figureName, format) {
     let success = false;
     
     switch (format.toLowerCase()) {
@@ -207,22 +203,9 @@ function exportFigure(figurePath, figureName, format) {
             }
             break;
             
-        case 'all':
-            // Export to all formats
-            exportFigure(figurePath, figureName, 'svg');
-            exportFigure(figurePath, figureName, 'png');
-            exportFigure(figurePath, figureName, 'pdf');
-            success = true;
-            break;
-            
         default:
             console.log(`   ❌ Unknown format: ${format}`);
             success = false;
-    }
-    
-    // Cleanup
-    if (fs.existsSync(tempFile)) {
-        fs.unlinkSync(tempFile);
     }
     
     return success;
@@ -243,6 +226,11 @@ function main() {
             case '--figure':
             case '-f':
                 figureName = args[++i];
+                if (!figureName || /[\\/\0]/.test(figureName)) {
+                    console.error('Expected a figure name without directories');
+                    process.exitCode = 1;
+                    return;
+                }
                 break;
             case '--all':
             case '-a':
@@ -350,10 +338,7 @@ Options:
     console.log('   5. Export to TIFF (600 DPI) for Patent submission');
     console.log('');
     
-    // Cleanup
-    if (fs.existsSync(config.tempDir)) {
-        fs.rmSync(config.tempDir, { recursive: true, force: true });
-    }
+    if (failCount || !successCount) process.exitCode = 1;
 }
 
 // Run main function

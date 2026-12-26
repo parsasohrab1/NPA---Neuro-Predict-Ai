@@ -1,10 +1,6 @@
 import numpy as np
 import pandas as pd
-from sklearn.datasets import make_classification
-from sklearn.preprocessing import StandardScaler
 import torch
-from torchvision import transforms
-from torchvision.utils import save_image
 import os
 from datetime import datetime, timedelta
 import random
@@ -320,7 +316,6 @@ if __name__ == "__main__":
 
 
 import kaggle
-import zipfile
 import os
 
 def download_real_datasets():

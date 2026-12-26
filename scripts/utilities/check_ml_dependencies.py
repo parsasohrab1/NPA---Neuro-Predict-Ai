@@ -23,7 +23,7 @@ def check_package(package_name, min_version=None):
                 return version
     except subprocess.CalledProcessError:
         print(f"✗ {package_name}: Not installed")
-        return None
+    return None
 
 def test_imports():
     """Test if packages can be imported"""
@@ -101,7 +101,7 @@ def main():
     torch_version = check_package('torch')
     tf_version = check_package('tensorflow')
     numpy_version = check_package('numpy')
-    sklearn_version = check_package('scikit-learn')
+    check_package('scikit-learn')
     
     # Test imports
     if not test_imports():

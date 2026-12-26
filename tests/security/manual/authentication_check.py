@@ -8,7 +8,7 @@ import requests
 import json
 import time
 import argparse
-from typing import Dict, List, Optional
+from typing import Dict
 from datetime import datetime
 import urllib3
 
@@ -101,13 +101,13 @@ class AuthenticationTester:
                     self.add_finding(
                         "CRITICAL",
                         "Weak Password Accepted",
-                        f"System accepted weak password: '{pwd}'",
-                        {"password": pwd, "response": response.json()}
+                        "System accepted a weak password",
+                        {"status_code": response.status_code}
                     )
                     return  # Stop after first weak password accepted
                     
-            except Exception as e:
-                self.log(f"Error testing password '{pwd}': {e}", "ERROR")
+            except Exception:
+                self.log("Password policy request failed", "ERROR")
         
         self.log("Weak password test completed", "SUCCESS")
     
@@ -217,12 +217,12 @@ class AuthenticationTester:
         self.log("Testing session fixation...")
         
         # Get initial session
-        response1 = self.session.get(f"{self.base_url}/api/v1/health")
+        self.session.get(f"{self.base_url}/api/v1/health")
         cookie1 = self.session.cookies.get_dict()
         
         # Login
         try:
-            response2 = self.session.post(
+            self.session.post(
                 f"{self.base_url}/api/v1/auth/login",
                 json={
                     "email": "test@example.com",
@@ -284,7 +284,7 @@ class AuthenticationTester:
                 timeout=10
             )
             
-            token2 = response2.json().get("access_token")
+            _ = response2.json().get("access_token")
             
             # Try to use first token
             response3 = session1.get(
@@ -312,7 +312,7 @@ class AuthenticationTester:
         
         try:
             # Test password reset request
-            response = self.session.post(
+            self.session.post(
                 f"{self.base_url}/api/v1/auth/password-reset",
                 json={"email": "test@example.com"},
                 timeout=10
