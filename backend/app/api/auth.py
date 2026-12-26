@@ -1,22 +1,24 @@
 """
 Authentication API Endpoints
 """
-from fastapi import APIRouter, Depends, HTTPException, status
-from fastapi.security import OAuth2PasswordRequestForm
-from sqlalchemy.ext.asyncio import AsyncSession
-from sqlalchemy import select
 from datetime import datetime
 
-from ..db.session import get_db
-from ..models.user import User, UserRole
-from ..schemas.user import UserCreate, UserResponse, Token
+from fastapi import APIRouter, Depends, HTTPException, status
+from fastapi.security import OAuth2PasswordRequestForm
+from sqlalchemy import or_, select
+from sqlalchemy.ext.asyncio import AsyncSession
+
 from ..core.security import (
-    verify_password,
-    get_password_hash,
     create_access_token,
     create_refresh_token,
-    get_current_user
+    decode_token,
+    get_current_user,
+    get_password_hash,
+    verify_password,
 )
+from ..db.session import get_db
+from ..models.user import User, UserRole
+from ..schemas.user import AccessToken, RefreshRequest, Token, UserCreate, UserResponse
 
 router = APIRouter(prefix="/auth", tags=["Authentication"])
 
@@ -31,7 +33,7 @@ async def register(
     result = await db.execute(
         select(User).where(
             (User.email == user_data.email) | (User.username == user_data.username)
-        )
+        ).limit(1)
     )
     existing_user = result.scalar_one_or_none()
     
@@ -69,11 +71,15 @@ async def login(
     db: AsyncSession = Depends(get_db)
 ):
     """Login and get access token"""
-    # Find user
+    # Find user (the login form's "username" field accepts a username or an email)
     result = await db.execute(
-        select(User).where(User.username == form_data.username)
+        select(User).where(
+            or_(User.username == form_data.username, User.email == form_data.username)
+        )
     )
-    user = result.scalar_one_or_none()
+    # Legacy accounts can have a username matching another account's email.
+    matches = result.scalars().fetchmany(2)
+    user = matches[0] if len(matches) == 1 else None
     
     if not user or not verify_password(form_data.password, user.hashed_password):
         raise HTTPException(
@@ -100,6 +106,35 @@ async def login(
         "access_token": access_token,
         "refresh_token": refresh_token,
         "token_type": "bearer"
+    }
+
+
+@router.post("/refresh", response_model=AccessToken)
+async def refresh_access_token(
+    payload: RefreshRequest,
+    db: AsyncSession = Depends(get_db)
+):
+    """Exchange a valid refresh token for a new access token"""
+    invalid = HTTPException(
+        status_code=status.HTTP_401_UNAUTHORIZED,
+        detail="Invalid refresh token",
+        headers={"WWW-Authenticate": "Bearer"},
+    )
+    claims = decode_token(payload.refresh_token)
+    subject = claims.get("sub")
+    if (claims.get("type") != "refresh" or not isinstance(subject, str)
+            or not subject.isascii() or not subject.isdigit() or len(subject) > 10
+            or not 0 < int(subject) <= 2147483647):
+        raise invalid
+
+    result = await db.execute(select(User).where(User.id == int(subject)))
+    user = result.scalar_one_or_none()
+    if user is None or not user.is_active:
+        raise invalid
+
+    return {
+        "access_token": create_access_token(data={"sub": str(user.id)}),
+        "token_type": "bearer",
     }
 
 

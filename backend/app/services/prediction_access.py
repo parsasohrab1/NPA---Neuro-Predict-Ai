@@ -1,7 +1,9 @@
 """Patient-scoped access for prediction records."""
 from sqlalchemy import select
-from ..models.prediction import Prediction
+
 from ..models.patient import Patient
+from ..models.prediction import Prediction
+
 
 def can_access_patient(user, patient):
     """Prediction access is limited to the assigned clinician or an administrator."""

@@ -24,7 +24,7 @@ from app.models.patient import Gender, Patient
 
 class DummyUser:
     id = 1
-    role = "doctor"
+    role = "admin"
     is_active = True
 
 

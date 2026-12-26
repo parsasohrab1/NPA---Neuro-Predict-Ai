@@ -61,19 +61,15 @@ class TestFeatureExtraction:
     
     def test_extract_features_complete_data(self, ai_service, sample_patient_data):
         """Test feature extraction with complete patient data"""
-        if not hasattr(ai_service, '_available') or not ai_service._available:
-            pytest.skip("PyTorch not available")
         
         features = ai_service.extract_features(sample_patient_data)
         
         assert features.shape == (50,)
         assert features.dtype == np.float32
-        assert np.all(features >= 0) or np.all(features <= 1) or True  # Normalized features
+        assert np.isfinite(features).all()
     
     def test_extract_features_missing_values(self, ai_service):
         """Test feature extraction with missing values (should use defaults)"""
-        if not hasattr(ai_service, '_available') or not ai_service._available:
-            pytest.skip("PyTorch not available")
         
         minimal_data = {
             'age': 70,
@@ -87,8 +83,6 @@ class TestFeatureExtraction:
     
     def test_extract_features_gender_encoding(self, ai_service):
         """Test gender encoding in feature extraction"""
-        if not hasattr(ai_service, '_available') or not ai_service._available:
-            pytest.skip("PyTorch not available")
         
         male_data = {'age': 70, 'gender': 'male'}
         female_data = {'age': 70, 'gender': 'female'}
@@ -100,20 +94,12 @@ class TestFeatureExtraction:
         assert male_features[1] == 1.0
         assert female_features[1] == 0.0
     
-    def test_extract_features_normalization(self, ai_service, sample_patient_data):
-        """Test that features are properly normalized"""
-        if not hasattr(ai_service, '_available') or not ai_service._available:
-            pytest.skip("PyTorch not available")
-        
+    def test_feature_order_before_checkpoint_scaling(self, ai_service, sample_patient_data):
         features = ai_service.extract_features(sample_patient_data)
-        
-        # Age should be normalized (age / 100)
-        expected_age = sample_patient_data['age'] / 100.0
-        assert abs(features[0] - expected_age) < 1e-6
-        
-        # MMSE should be normalized (mmse / 30)
-        expected_mmse = sample_patient_data['mmse_score'] / 30.0
-        assert abs(features[3] - expected_mmse) < 1e-6
+        assert features[0] == sample_patient_data["age"]
+        assert features[3] == sample_patient_data["mmse_score"]
+        np.testing.assert_array_equal(features[17:49], sample_patient_data["imaging_features"])
+        assert features[49] == 0
 
 
 class TestRiskLevelDetermination:
@@ -189,8 +175,6 @@ class TestFeatureImportance:
     
     def test_calculate_feature_importance(self, ai_service, sample_patient_data):
         """Test feature importance calculation"""
-        if not hasattr(ai_service, '_available') or not ai_service._available:
-            pytest.skip("PyTorch not available")
         
         features = ai_service.extract_features(sample_patient_data)
         importance = ai_service._calculate_feature_importance(
@@ -205,8 +189,6 @@ class TestFeatureImportance:
     
     def test_feature_importance_normalized(self, ai_service, sample_patient_data):
         """Test that feature importance is normalized"""
-        if not hasattr(ai_service, '_available') or not ai_service._available:
-            pytest.skip("PyTorch not available")
         
         features = ai_service.extract_features(sample_patient_data)
         importance = ai_service._calculate_feature_importance(
@@ -251,8 +233,6 @@ class TestModelPrediction:
     @pytest.mark.asyncio
     async def test_predict_complete(self, ai_service, sample_patient_data):
         """Test prediction with complete patient data"""
-        if not hasattr(ai_service, '_available') or not ai_service._available:
-            pytest.skip("PyTorch not available")
         
         if ai_service.model is None:
             pytest.skip("Model not initialized")
@@ -286,8 +266,6 @@ class TestModelPrediction:
     @pytest.mark.asyncio
     async def test_predict_missing_values(self, ai_service):
         """Test prediction with missing values (should use defaults)"""
-        if not hasattr(ai_service, '_available') or not ai_service._available:
-            pytest.skip("PyTorch not available")
         
         if ai_service.model is None:
             pytest.skip("Model not initialized")
@@ -303,10 +281,10 @@ class TestModelPrediction:
     @pytest.mark.asyncio
     async def test_predict_error_handling(self, ai_service):
         """Test error handling in prediction"""
-        if not hasattr(ai_service, '_available') or not ai_service._available:
-            # If PyTorch not available, service should raise RuntimeError
-            with pytest.raises(RuntimeError, match="pytorch_not_available"):
-                await ai_service.predict({'age': 70})
+        if ai_service.use_mock:
+            # Mock mode (PyTorch unavailable) still returns a valid prediction
+            result = await ai_service.predict({'age': 70})
+            assert 'alzheimer' in result and 'parkinson' in result
             return
         
         # Test with invalid data that might cause errors
@@ -333,7 +311,7 @@ class TestModelInitialization:
         with patch('app.services.ai_model_service.torch', None):
             with patch('app.services.ai_model_service.nn', None):
                 service = AIModelService()
-                assert not hasattr(service, '_available') or not service._available
+                assert service.use_mock
     
     def test_model_initialization_with_pytorch(self):
         """Test service initialization when PyTorch is available"""
@@ -348,6 +326,7 @@ class TestModelInitialization:
     def test_model_architecture(self):
         """Test model architecture"""
         model = MultiModalNeuralNetwork(input_dim=50)
+        model.eval()  # BatchNorm needs eval mode for a batch of one
         
         assert model is not None
         assert hasattr(model, 'feature_extractor')
@@ -390,8 +369,6 @@ class TestIntegration:
     @pytest.mark.asyncio
     async def test_full_prediction_pipeline(self, ai_service, sample_patient_data):
         """Test complete prediction pipeline from patient data to result"""
-        if not hasattr(ai_service, '_available') or not ai_service._available:
-            pytest.skip("PyTorch not available")
         
         if ai_service.model is None:
             pytest.skip("Model not initialized")

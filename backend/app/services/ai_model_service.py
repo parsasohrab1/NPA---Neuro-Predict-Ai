@@ -11,14 +11,15 @@ except ImportError:
     nn = None
 
 import asyncio
-import numpy as np
-from typing import Dict, Tuple, Optional
 import logging
 from pathlib import Path
+from typing import Dict
+
+import numpy as np
 
 from ..core.config import settings
 from ..models.prediction import RiskLevel
-from .feature_preprocessing import FEATURE_NAMES, patient_vector, load_preprocessing, transform_vector
+from .feature_preprocessing import FEATURE_NAMES, load_preprocessing, patient_vector, transform_vector
 
 logger = logging.getLogger(__name__)
 
@@ -32,7 +33,7 @@ class MultiModalNeuralNetwork(nn.Module if TORCH_AVAILABLE else object):
     Multi-modal deep learning model for Alzheimer's and Parkinson's prediction
     Combines imaging features, clinical data, biomarkers, and genetic information
     """
-    def __init__(self, input_dim: int = 50, hidden_dims: list = [256, 128, 64]):
+    def __init__(self, input_dim: int = 50, hidden_dims: tuple = (256, 128, 64)):
         if not TORCH_AVAILABLE:
             raise ModelUnavailableError("PyTorch is not installed")
         super(MultiModalNeuralNetwork, self).__init__()
@@ -76,7 +77,7 @@ class AIModelService:
     """Service for AI-powered disease prediction"""
 
     def __init__(self):
-        self.use_mock = not TORCH_AVAILABLE
+        self.use_mock = not TORCH_AVAILABLE or torch is None
         if not self.use_mock:
             self.device = torch.device("cuda" if torch.cuda.is_available() else "cpu")
         self.model = None
@@ -158,7 +159,7 @@ class AIModelService:
         
         # Simple feature importance based on feature values and prediction
         # This is a placeholder - in production use proper explainability methods
-        for i, (feat_name, feat_value) in enumerate(zip(self.feature_names, features)):
+        for _i, (feat_name, feat_value) in enumerate(zip(self.feature_names, features, strict=False)):
             # Simple heuristic importance
             if 'alzheimer' in feat_name.lower() or feat_name in ['mmse_score', 'hippocampal_volume', 'tau_protein']:
                 importance[feat_name] = float(abs(feat_value - 0.5) * alzheimer_prob)
