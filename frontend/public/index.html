@@ -1,0 +1,39 @@
+<!doctype html>
+<html lang="fa" dir="rtl">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>مرور پرونده‌ها | NeuroPredict</title>
+<link rel="stylesheet" href="style.css">
+<script src="app.js" defer></script>
+<header><div class="brand"><svg width="40" height="40" viewBox="0 0 40 40" aria-hidden="true"><rect width="40" height="40" rx="13" fill="#08786d"/><path d="M5 21h7l4-11 7 21 4-10h8" stroke="white" stroke-width="2.6" fill="none" stroke-linejoin="round"/></svg>NeuroPredict</div><div class="account"><span id="who"></span><button hidden id="exit">خروج</button></div></header>
+<main>
+<section id="gate">
+<p class="tag">فضای پژوهشی · فقط خواندنی</p>
+<h1>ورود به پنل پزشک</h1>
+<p>برای دیدن پرونده‌های مجاز با حساب پزشک یا مدیر وارد شوید.</p>
+<form id="login">
+<label>نام کاربری یا ایمیل<input name="username" autocomplete="username" required dir="auto"></label>
+<label>رمز عبور<input name="password" type="password" autocomplete="current-password" required dir="ltr"></label>
+<button class="primary">ورود به پرونده‌ها</button>
+</form>
+<p id="error" role="alert"></p>
+</section>
+<section hidden id="workspace">
+<div class="intro"><h1>مرور پرونده‌ها</h1><span class="tag">فقط خواندنی</span></div>
+<div class="layout">
+<aside>
+<h2>بیماران مجاز</h2>
+<input type="search" id="search" aria-label="جست‌وجو در این صفحه" placeholder="نام یا کد در این صفحه">
+<div id="list" aria-live="polite"></div>
+<nav><button id="prev">قبلی</button><span id="page"></span><button id="next">بعدی</button></nav>
+</aside>
+<article>
+<div id="subject"></div>
+<div id="results" aria-live="polite"></div>
+<button hidden id="more">نتایج قدیمی‌تر</button>
+</article>
+</div>
+</section>
+<footer>این سامانه برای بررسی پژوهشی است. امتیاز مدل به‌تنهایی مبنای تشخیص یا درمان نیست.</footer>
+</main>
+</html>

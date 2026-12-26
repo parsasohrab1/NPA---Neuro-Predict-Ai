@@ -105,6 +105,18 @@ services:
           cpus: '0.5'
           memory: 512M
 
+  # Optional read-only clinician workspace. Local synthetic testing only.
+  clinician:
+    profiles: ["clinical"]
+    build: ./frontend
+    ports:
+      - "127.0.0.1:3080:8080"
+    depends_on:
+      backend:
+        condition: service_healthy
+    security_opt:
+      - no-new-privileges:true
+
   # Static research bundle only. No patient API credentials or host directory.
   dashboard:
     image: nginx:stable-alpine

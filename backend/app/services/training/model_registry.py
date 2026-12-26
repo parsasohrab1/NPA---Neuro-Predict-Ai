@@ -3,7 +3,9 @@ Model Registry for Versioning and Management
 """
 import json
 import logging
+import math
 from datetime import datetime
+from numbers import Real
 from pathlib import Path
 from typing import Dict, List, Optional
 
@@ -103,7 +105,11 @@ class ModelRegistry:
             checks[key] = {
                 'required': min_value,
                 'actual': actual,
-                'passed': actual is not None and actual >= min_value,
+                'passed': (
+                    isinstance(actual, Real) and not isinstance(actual, bool)
+                    and math.isfinite(actual) and actual >= min_value
+                    and (not key.endswith("auc_roc") or actual <= 1.0)
+                ),
             }
         return {'passed': all(c['passed'] for c in checks.values()), 'checks': checks}
 
@@ -164,6 +170,10 @@ class ModelRegistry:
         Returns:
             True if successful, False otherwise
         """
+        if not any(model["version"] == version for model in self.registry["models"]):
+            logger.warning("Cannot activate an unknown model version")
+            return False
+
         # Deactivate all models
         for model in self.registry['models']:
             model['is_active'] = False

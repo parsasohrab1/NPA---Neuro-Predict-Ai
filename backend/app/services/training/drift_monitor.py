@@ -85,6 +85,10 @@ class DriftMonitor:
         training-time feature distribution and validated metrics that future
         drift checks are compared against.
         """
+        features = np.asarray(features)
+        if (features.ndim != 2 or features.shape[1] != len(feature_names)
+                or not features.size or not np.isfinite(features).all()):
+            raise ValueError("Expected a non-empty finite reference matrix")
         self.state['reference'] = {
             'model_version': model_version,
             'feature_names': list(feature_names),
@@ -110,6 +114,9 @@ class DriftMonitor:
 
         reference = np.array(ref['samples'])
         current_features = np.asarray(current_features)
+        if (current_features.ndim != 2 or current_features.shape[1] != len(ref["feature_names"])
+                or not current_features.size or not np.isfinite(current_features).all()):
+            raise ValueError("Expected a non-empty finite matrix matching reference features")
         per_feature = {}
         for i, name in enumerate(ref['feature_names']):
             psi = population_stability_index(reference[:, i], current_features[:, i])
@@ -143,6 +150,8 @@ class DriftMonitor:
         confirmed) so check_performance_drift() has ground truth to compare
         live predictions against.
         """
+        if not 0 <= predicted_proba <= 1 or actual_label not in (0, 1):
+            raise ValueError("Expected a finite probability and binary outcome")
         self.state.setdefault('performance_log', []).append({
             'model_version': model_version,
             'predicted_proba': float(predicted_proba),
@@ -162,6 +171,9 @@ class DriftMonitor:
         log = self.state.get('performance_log', [])
         if not ref:
             return {'status': 'no_reference', 'message': 'No reference distribution recorded'}
+        if window <= 0:
+            raise ValueError("window must be positive")
+        log = [entry for entry in log if entry.get("model_version") == ref["model_version"]]
         if len(log) < window:
             return {'status': 'insufficient_data', 'have': len(log), 'need': window}
 

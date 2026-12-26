@@ -13,13 +13,12 @@ import pyotp
 import qrcode
 import redis.asyncio as redis
 from fastapi import HTTPException, Request, status
-from jose import jwt as jose_jwt
 from sqlalchemy import and_, delete, or_, select
 from sqlalchemy.ext.asyncio import AsyncSession
 
 from ..core.config import settings
 from ..core.crypto import decrypt_text, encrypt_text
-from ..core.security import verify_password
+from ..core.security import decode_token, verify_password
 from ..models.security import (
     FailedLoginAttempt,
     IPWhitelist,
@@ -64,7 +63,7 @@ class SecurityService:
         else:
             # Try to decode JWT to get exp
             try:
-                payload = jose_jwt.get_unverified_claims(token)  # type: ignore
+                payload = decode_token(token)
                 exp = int(payload.get("exp", 0))
                 now = int(time.time())
                 ttl = max(exp - now, 0)

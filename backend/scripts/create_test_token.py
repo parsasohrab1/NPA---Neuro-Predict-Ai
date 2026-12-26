@@ -7,7 +7,7 @@ from pathlib import Path
 # Add parent directory to path
 sys.path.append(str(Path(__file__).parent.parent))
 
-from jose import jwt
+import jwt
 from datetime import datetime, timedelta
 from app.core.config import settings
 
