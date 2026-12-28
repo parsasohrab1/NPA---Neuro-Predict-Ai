@@ -1,0 +1,38 @@
+{
+  "source": "UCI Parkinsons, https://archive.ics.uci.edu/dataset/174/parkinsons; public mirror ncdingari/Datasets/oxford-parkinsons/parkinsons_classification_data.csv",
+  "mirror_blob_sha": "33494c65adbb26fe4ad62bacf977c43f81889fa5",
+  "sha256": "a36116c2deac07895b79ce97a2f99a1b3720ac4892995ff5c3b9ccb397ed2bc5",
+  "n_recordings": 195,
+  "n_identifier_groups": 32,
+  "n_pd_groups": 24,
+  "n_control_groups": 8,
+  "n_features": 22,
+  "sklearn": "1.8.0",
+  "protocol": "Leave-one-identifier-prefix-group-out; 32 observed groups versus 31 individuals stated in UCI documentation; identity discrepancy unresolved, so no claimed verified participant independence; fixed predeclared models; preprocessing fitted only on training groups; average probabilities across held-out participant recordings; threshold 0.5; no hyperparameter tuning on OOF results.",
+  "majority_baseline_balanced_accuracy": 0.5,
+  "identifier_group_level": {
+    "logistic": {
+      "balanced_accuracy": 0.6666666666666667,
+      "auc": 0.703125,
+      "brier": 0.18812312005463827,
+      "sensitivity": 0.8333333333333334,
+      "specificity": 0.5,
+      "tp": 20,
+      "tn": 4,
+      "fp": 4,
+      "fn": 4
+    },
+    "extra_trees": {
+      "balanced_accuracy": 0.6458333333333333,
+      "auc": 0.75,
+      "brier": 0.1424664293179162,
+      "sensitivity": 0.9166666666666666,
+      "specificity": 0.375,
+      "tp": 22,
+      "tn": 3,
+      "fp": 5,
+      "fn": 2
+    }
+  },
+  "limits": "Small public case-control voice cohort. UCI documentation states 31 individuals but mirror contains 32 identifier prefixes; group equivalence cannot be independently established; not MRI, prodromal risk, or prospective clinical validation. No external cohort and no verified clinical TRL5. Mirror hash pinned, dataset source attribution checked; bytes not independently compared against UCI download."
+}
